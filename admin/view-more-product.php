@@ -132,9 +132,9 @@ if(isset($_GET['d_id']))
 
                   <a href="edit-product.php?e_id=<?php echo $row['id']; ?>" class="btn btn-primary">Edit Product Details</a>
                   <br>
-                  <a href="view-product.php?d_id=<?php echo $row['id']; ?>" class="btn btn-primary">Delete Product</a>
+                  <a href="products.php?d_id=<?php echo $row['id']; ?>" class="btn btn-primary">Delete Product</a>
                    <br>
-                  <a href="view-product.php" class="btn btn-primary">Back to List of Products</a>
+                  <a href="products.php" class="btn btn-primary">Back to List of Products</a>
  
             </div>
             <!-- /.card -->

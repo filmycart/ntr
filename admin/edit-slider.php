@@ -29,7 +29,7 @@
       $sql_update = "update `slider` set `title`='$title',`details`='$details',`image`='$image' where `id`='$edit_id'";
       mysqli_query($conn,$sql_update);
 
-      header('location:view-slider.php');
+      header('location:sliders.php');
   }
 ?>  
   <!-- Content Wrapper. Contains page content -->

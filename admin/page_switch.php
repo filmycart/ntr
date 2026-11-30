@@ -84,7 +84,7 @@
 		      $pgMsg = $_GET['msg'];
 		    }
 
-	        $pageName = 'view-slider.php';
+	        $pageName = 'sliders.php';
 	        $pgTitle = 'Sliders';
 	        $slidersTreeMenu = 'menu-open';
 	        $sliderParentActive = 'active';
@@ -129,7 +129,7 @@
 		      $pgMsg = $_GET['msg'];
 		    }
 
-	        $pageName = 'view-product.php';
+	        $pageName = 'products.php';
 	        $pgTitle = 'Products';
 	        $productsTreeMenu = 'menu-open';
 	        $productsActive = 'active';
