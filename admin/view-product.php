@@ -267,7 +267,7 @@
                           </div>                                               
                         </div>
                         <div class="row">
-                          <div id="productImagePreview" class="row"></div>  
+                          <div id="productImagePreview" class="col-md-4 col-4"></div>  
                         </div>
                         <div class="row">
                             <div class="col-md-12 col-12">
