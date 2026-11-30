@@ -174,19 +174,19 @@
                         <div class="row">
                             <div class="col-md-4 col-4">
                                 <div class="form-group">
-                                  <label>Name</label>
+                                  <label>Name<span class="text-danger">*</span></label>
                                   <input type="text" class="form-control" id="productName" name="productName">
                                 </div>
                             </div>
                             <div class="col-md-4 col-4">
                                 <div class="form-group">
-                                  <label>Slug</label>
+                                  <label>Slug<span class="text-danger">*</span></label>
                                   <input type="text" class="form-control" id="productSlug" name="productSlug">
                                 </div>
                             </div>
                             <div class="col-md-4 col-4">
                                 <div class="form-group">
-                                  <label>Type</label>
+                                  <label>Type<span class="text-danger">*</span></label>
                                   <input type="text" class="form-control" id="productType" name="productType">
                                 </div>
                             </div>                                                    
@@ -194,19 +194,19 @@
                         <div class="row">    
                             <div class="col-md-4 col-4">
                                 <div class="form-group">
-                                  <label>Material</label>
+                                  <label>Material<span class="text-danger">*</span></label>
                                   <input type="text" class="form-control" id="productMaterial" name="productMaterial">
                                 </div>
                             </div>
                             <div class="col-md-4 col-4">
                                 <div class="form-group">
-                                  <label>Weight</label>
+                                  <label>Weight<span class="text-danger">*</span></label>
                                   <input type="text" class="form-control" id="productWeight" name="productWeight">
                                 </div>
                             </div>
                             <div class="col-md-4 col-4">
                                 <div class="form-group">
-                                  <label>Dimension</label>
+                                  <label>Dimension<span class="text-danger">*</span></label>
                                   <input type="text" class="form-control" id="productDimension" name="productDimension">
                                 </div>
                             </div>
@@ -214,7 +214,7 @@
                           <div class="row">
                             <div class="col-md-4 col-4">
                               <div class="form-group">
-                                  <label>Category</label>
+                                  <label>Category<span class="text-danger">*</span></label>
                                   <div id="productCategoryList">
                                       <span class="text-muted">
                                           Loading Category...
@@ -225,7 +225,7 @@
                             </div>
                             <div class="col-md-4 col-4">
                               <div class="form-group">
-                                  <label>Product Images</label>
+                                  <label>Product Images<span class="text-danger">*</span></label>
                                   <input type="file"
                                            class="form-control"
                                            name="productImages[]"
