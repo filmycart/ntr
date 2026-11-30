@@ -169,6 +169,7 @@
                     <div class="modal-body">
                       <form name="frmProduct" id="frmProduct" method="POST" enctype="multipart/form-data">
                         <input type="hidden" name="productId" id="productId" value="">
+                        <input type="hidden" name="primaryImageId" id="primaryImageId" value="">
                         <input type="hidden" name="productAction" id="productAction" value="">
                         <div class="row">
                             <div class="col-md-4 col-4">
@@ -234,8 +235,7 @@
                                     <small class="text-muted">
                                         Select multiple images (Max 2 MB per image)
                                     </small>
-                                </div>
-                                <div id="productImagePreview" class="row"></div>
+                                </div>                                
                             </div>
                             <div class="col-md-4 col-4">
                               <div class="form-group">
@@ -265,6 +265,9 @@
                                   </div>
                               </div>
                           </div>                                               
+                        </div>
+                        <div class="row">
+                          <div id="productImagePreview" class="row"></div>  
                         </div>
                         <div class="row">
                             <div class="col-md-12 col-12">
@@ -495,29 +498,54 @@
   <!-- AdminLTE App -->
   <!-- <script src="dist/js/adminlte.min.js"></script> -->
   <!-- AdminLTE for demo purposes -->
-  <script src="dist/js/demo.js"></script>
+  <!-- <script src="dist/js/demo.js"></script> -->
   <!-- Page specific script -->
   <script>
     $(function () {
-      $("#example1").DataTable({
-        "responsive": true, "lengthChange": false, "autoWidth": false,
-        "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
-      }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
-
-      /*$('#sliderList').DataTable({
-        "paging": true,
-        "lengthChange": false,
-        "searching": false,
-        "ordering": true,
-        "info": true,
-        "autoWidth": false,
-        "responsive": true
-      });*/
-
-      $("#productList").DataTable({
-        "responsive": true, "lengthChange": false, "autoWidth": false,
-        "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
-      }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
+      $('#productList').DataTable({
+          paging: true,
+          lengthChange: false,
+          searching: false,
+          ordering: true,
+          order: [[0, 'desc']],
+          columnDefs: [
+              {
+                  targets: [0, 1, 2, 3],
+                  orderable: true
+              },
+              {
+                  targets: [4],
+                  orderable: false
+              }
+          ],
+          info: true,
+          autoWidth: false,
+          responsive: true,
+          buttons: [
+              "copy",
+              {
+                  extend: "csvHtml5",
+                  text: "CSV",
+                  filename: "Product",
+                  title: "Product"
+              },
+              {
+                  extend: "excelHtml5",
+                  text: "Excel",
+                  filename: "Product",
+                  title: "Product"
+              },
+              {
+                  extend: "pdfHtml5",
+                  text: "PDF",
+                  filename: "Product",
+                  title: "Product"
+              },
+              "print",
+              "colvis"
+          ]
+      }).buttons().container()
+        .appendTo('#productList_wrapper .col-md-6:eq(0)');
     });
 
     function viewProduct(pId, pAction) {
@@ -617,8 +645,9 @@
                 $('#productMaterial').val(product.material);
                 $('#productWeight').val(product.weight);
                 $('#productDimension').val(product.dimension);
-                $('#productCategory').text(product.category_names);
-
+                $('#productCategory').text(product.category_names);                
+                $('#primaryImageId').val(images.primaryImageId);
+                
                 // Set modal title
                 $('#edit-product-modal-title').text(' ' + product.name);
 
@@ -668,81 +697,17 @@
                     });
                 }
 
-                // Load existing product images
-                /*const imageContainer = $('#productImagePreview');
-
-                imageContainer.empty();
-
-                if (images.length > 0) {
-                    $.each(images, function (index, image) {
-                        const imagePath =
-                            'image/products/' +
-                            encodeURIComponent(image.image);
-                        const wrapper = $('<div>', {
-                            class: 'col-md-3 col-sm-4 col-6 mb-3'
-                        });
-
-                        const imageCard = $('<div>', {
-                            class: 'border rounded p-2 text-center h-100'
-                        });
-
-                        const imageElement = $('<img>', {
-                            src: imagePath,
-                            alt: image.image,
-                            class: 'img-thumbnail'
-                        }).css({
-                            width: '100%',
-                            height: '130px',
-                            objectFit: 'contain'
-                        });
-
-                        const imageLink = $('<a>', {
-                            href: imagePath,
-                            target: '_blank',
-                            rel: 'noopener noreferrer'
-                        }).append(imageElement);
-
-                        const imageName = $('<div>', {
-                            class: 'small text-muted text-truncate mt-2'
-                        }).text(image.image);
-
-                        imageCard.append(imageLink, imageName);
-
-                        // Display primary image badge
-                        if (String(image.is_primary) === '1') {
-
-                            const primaryBadge = $('<span>', {
-                                class: 'badge badge-success mt-2'
-                            }).text('Primary Image');
-
-                            imageCard.append(primaryBadge);
-                        }
-
-                        wrapper.append(imageCard);
-                        imageContainer.append(wrapper);
-                    });
-                } else {
-                    imageContainer.append(
-                        $('<div>', {
-                            class: 'col-12 text-muted'
-                        }).text('No images available')
-                    );
-                }*/
-
                 const imageContainer = $('#productImagePreview');
 
                 imageContainer.empty();
-
                 if (images.length > 0) {
-
                     $.each(images, function (index, image) {
-
                         const imagePath =
                             'image/products/' +
                             encodeURIComponent(image.image);
 
                         const wrapper = $('<div>', {
-                            class: 'col-md-6 col-sm-6 col-6 mb-6'
+                            class: 'col-md-2 col-sm-2 col-2 mb-2'
                         });
 
                         const imageCard = $('<div>', {
@@ -783,13 +748,13 @@
                         );
 
                         radio.on('change', function () {
-                            setPrimaryImage(product.id, image.id);
+                            setPrimaryImage(image.id);
                         });
 
                         const label = $('<label>', {
                             class: 'custom-control-label',
                             for: radioId
-                        }).text('Primary');
+                        }).text('Is Primary');
 
                         radioWrapper.append(radio, label);
 
@@ -867,6 +832,10 @@
       }
     }
 
+    function setPrimaryImage(imageId) {
+      $('#primaryImageId').val(imageId);
+    }
+
     function addProduct(sAction) {
       if (sAction === 'add') {
         $('#productId').val('');
@@ -881,6 +850,8 @@
         $('#productCategory').val('');                    
 
         $('#productAction').val('create');
+
+        setPrimaryImage(1);
 
         $.ajax({
             url: 'product-src.php',
@@ -935,6 +906,79 @@
                     $('#productCategoryList').text(
                         response.message || 'Unable to load categories'
                     );
+                }
+
+                const imageContainer = $('#productImagePreview');
+
+                var images = $('#productImages').val();
+
+                  imageContainer.empty();
+                if (images.length > 0) {
+                    $.each(images, function (index, image) {
+                        const imagePath =
+                            'image/products/' +
+                            encodeURIComponent(image.image);
+
+                        const wrapper = $('<div>', {
+                            class: 'col-md-2 col-sm-2 col-2 mb-2'
+                        });
+
+                        const imageCard = $('<div>', {
+                            class: 'border rounded p-2 text-center h-100'
+                        });
+
+                        const imageElement = $('<img>', {
+                            src: imagePath,
+                            alt: image.image,
+                            class: 'img-thumbnail'
+                        }).css({
+                            width: '100%',
+                            height: '130px',
+                            objectFit: 'contain'
+                        });
+
+                        const imageLink = $('<a>', {
+                            href: imagePath,
+                            target: '_blank',
+                            rel: 'noopener noreferrer'
+                        }).append(imageElement);
+
+                        const radioId = 'primaryImage_' + image.id;
+
+                        const radioWrapper = $('<div>', {
+                            class: 'custom-control custom-radio mt-2'
+                        });
+
+                        const radio = $('<input>', {
+                            type: 'radio',
+                            class: 'custom-control-input primary-image-radio',
+                            name: 'primaryImage',
+                            id: radioId,
+                            value: image.id
+                        }).prop(
+                            'checked',
+                            String(image.is_primary) === '1'
+                        );
+
+                        radio.on('change', function () {
+                            setPrimaryImage(image.id);
+                        });
+
+                        const label = $('<label>', {
+                            class: 'custom-control-label',
+                            for: radioId
+                        }).text('Is Primary');
+
+                        radioWrapper.append(radio, label);
+
+                        imageCard.append(imageLink, radioWrapper);
+
+                        wrapper.append(imageCard);
+                        imageContainer.append(wrapper);
+                    });
+
+                } else {
+                    imageContainer.text('No images available');
                 }
 
                 pAction = 'create';
@@ -1160,35 +1204,94 @@
 
     $('#productImages').on('change', function () {
 
-      const preview = $('#productImagePreview');
-      preview.empty();
+      setPrimaryImage(1);
 
-      $.each(this.files, function (index, file) {
+      const imageContainer = $('#productImagePreview');
 
-          if (!['image/jpeg', 'image/png', 'image/webp']
-                  .includes(file.type)) {
-              return;
+      // Release previous preview URLs
+      imageContainer.find('img').each(function () {
+          if (this.src.startsWith('blob:')) {
+              URL.revokeObjectURL(this.src);
           }
+      });
 
-          const reader = new FileReader();
+      imageContainer.empty();
 
-          reader.onload = function (e) {
+      if (this.files.length > 0) {
 
-              const image = $('<img>', {
-                  src: e.target.result,
-                  class: 'img-thumbnail mb-2'
-              }).css({
-                  width: '120px',
-                  height: '120px',
-                  objectFit: 'cover'
+          $.each(this.files, function (index, image) {
+
+              const imageValue = index + 1;
+              const imagePath = URL.createObjectURL(image);
+
+              const wrapper = $('<div>', {
+                  class: 'col-md-2 col-sm-4 col-6 mb-2'
               });
 
-              $('<div>', {
-                  class: 'col-md-3 col-6'
-              }).append(image).appendTo(preview);
-          };
+              const imageCard = $('<div>', {
+                  class: 'image-card border rounded p-2 text-center h-100'
+              });
 
-          reader.readAsDataURL(file);
-      });
+              const imageElement = $('<img>', {
+                  src: imagePath,
+                  alt: image.name,
+                  class: 'img-thumbnail'
+              }).css({
+                  width: '100%',
+                  height: '130px',
+                  objectFit: 'contain'
+              });
+
+              const imageLink = $('<a>', {
+                  href: imagePath,
+                  target: '_blank',
+                  rel: 'noopener noreferrer'
+              }).append(imageElement);
+
+              const radioId = 'newPrimaryImage_' + imageValue;
+
+              const radioWrapper = $('<div>', {
+                  class: 'custom-control custom-radio mt-2'
+              });
+
+              const radio = $('<input>', {
+                  type: 'radio',
+                  class: 'custom-control-input primary-image-radio',
+                  name: 'primaryImage',
+                  id: radioId,
+                  value: imageValue
+              }).prop('checked', index === 0);
+
+              radio.on('change', function () {
+
+                  $('.primary-image-radio')
+                      .closest('.image-card')
+                      .removeClass('border-success');
+
+                  imageCard.addClass('border-success');
+
+                  setPrimaryImage($(this).val());
+
+                  console.log('Primary image:', $(this).val());
+              });
+
+              const label = $('<label>', {
+                  class: 'custom-control-label',
+                  for: radioId
+              }).text('Is Primary');
+
+              if (index === 0) {
+                  imageCard.addClass('border-success');
+              }
+
+              radioWrapper.append(radio, label);
+              imageCard.append(imageLink, radioWrapper);
+              wrapper.append(imageCard);
+              imageContainer.append(wrapper);
+          });
+
+      } else {
+          imageContainer.text('No images available');
+      }
   });
   </script>

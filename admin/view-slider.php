@@ -417,29 +417,54 @@
   <!-- AdminLTE App -->
   <!-- <script src="dist/js/adminlte.min.js"></script> -->
   <!-- AdminLTE for demo purposes -->
-  <script src="dist/js/demo.js"></script>
+  <!-- <script src="dist/js/demo.js"></script> -->
   <!-- Page specific script -->
   <script>
     $(function () {
-      $("#example1").DataTable({
-        "responsive": true, "lengthChange": false, "autoWidth": false,
-        "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
-      }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
-
-      /*$('#sliderList').DataTable({
-        "paging": true,
-        "lengthChange": false,
-        "searching": false,
-        "ordering": true,
-        "info": true,
-        "autoWidth": false,
-        "responsive": true
-      });*/
-
-      $("#sliderList").DataTable({
-        "responsive": true, "lengthChange": false, "autoWidth": false,
-        "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
-      }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
+      $('#sliderList').DataTable({
+          paging: true,
+          lengthChange: false,
+          searching: false,
+          ordering: true,
+          order: [[0, 'desc']],
+          columnDefs: [
+              {
+                  targets: [0, 1, 2, 3],
+                  orderable: true
+              },
+              {
+                  targets: [4],
+                  orderable: false
+              }
+          ],
+          info: true,
+          autoWidth: false,
+          responsive: true,
+          buttons: [
+              "copy",
+              {
+                  extend: "csvHtml5",
+                  text: "CSV",
+                  filename: "Slider",
+                  title: "Slider"
+              },
+              {
+                  extend: "excelHtml5",
+                  text: "Excel",
+                  filename: "Slider",
+                  title: "Slider"
+              },
+              {
+                  extend: "pdfHtml5",
+                  text: "PDF",
+                  filename: "Slider",
+                  title: "Slider"
+              },
+              "print",
+              "colvis"
+          ]
+      }).buttons().container()
+        .appendTo('#sliderList_wrapper .col-md-6:eq(0)');
     });
 
     function viewSlider(sId, sAction) {
