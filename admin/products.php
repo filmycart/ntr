@@ -161,7 +161,7 @@
                 <div class="modal-dialog modal-lg">
                   <div class="modal-content">
                     <div class="modal-header">
-                      <h4 class="modal-title"><span id="add-product-modal-title">Add Product</span></h4>
+                      <h4 class="modal-title"><span id="product-modal-title"></span></h4>
                       <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                       </button>
@@ -617,7 +617,12 @@
                     }
 
                     $('#viewProductStatus').html(viewStatus);
-                    $('#view-product-modal-title').html(response.data.name);
+                    
+                    // Set modal title
+                    $('#view-product-modal-title').text(
+                        pAction.charAt(0).toUpperCase() + pAction.slice(1) 
+                        + ' Product - ' + product.name
+                    );
 
                     //Reset file input
                     $('#productImage').val('');
@@ -674,7 +679,10 @@
                 $('#primaryImageId').val(images.primaryImageId);
                 
                 // Set modal title
-                $('#edit-product-modal-title').text(' ' + product.name);
+                $('#product-modal-title').text(
+                    pAction.charAt(0).toUpperCase() + pAction.slice(1) 
+                    + ' Product - ' + product.name
+                );
 
                 // Get selected category IDs
                 const selectedCategories = String(product.category_id || '')
@@ -861,8 +869,8 @@
       $('#primaryImageId').val(imageId);
     }
 
-    function addProduct(sAction) {
-      if (sAction === 'add') {
+    function addProduct(pAction) {
+      if (pAction === 'add') {
         $('#productId').val('');
         $('#productAction').val('');
         $('#productName').val('');
@@ -875,6 +883,12 @@
         $('#productCategory').val('');                    
 
         $('#productAction').val('create');
+
+        // Set modal title
+        $('#product-modal-title').text(
+            pAction.charAt(0).toUpperCase() + pAction.slice(1) 
+            + ' Product'
+        );
 
         setPrimaryImage(1);
 
@@ -1019,7 +1033,7 @@
         return;
       }   
 
-      if(sAction == 'create'){
+      if(pAction == 'create'){
           // Get form element
           var form = $('#frmProduct')[0];
           if (!form) {
