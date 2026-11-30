@@ -40,7 +40,6 @@
         'status'  => 'error',
         'message' => 'Unable to fetch categories'
         ]);
-
         exit;
     }
 
@@ -66,6 +65,7 @@
     $productCategory = $_POST['productCategory'];
     $productDimension = $_POST['productDimension'];
     $productDesc = $_POST['productDesc'];
+    $primaryImageId = $_POST['primaryImageId'];
 
     $productStatus = (int) $_POST['productStatus'];
 
@@ -73,16 +73,6 @@
     if(!empty($productCategory)){
         $productCategoryStr = implode(",",$productCategory);
     }
-
-    $extension = strtolower(
-      pathinfo($_FILES['productImage']['name'], PATHINFO_EXTENSION)
-    );    
-
-    $productImage = bin2hex(random_bytes(4)) . '.' . $extension;
-
-    $path = 'image/products/'.$productImage;
-
-    move_uploaded_file($_FILES['productImage']['tmp_name'], $path);
     
     $createdBy = (int) $_SESSION['login_id'];
 
@@ -117,10 +107,7 @@
             // Get last inserted product ID
             $productId = mysqli_insert_id($conn);
 
-            $uploadedImages = uploadProductImages(
-                $conn,
-                $productId
-            );
+            $uploadedImages = uploadProductImages($conn, $productId, $primaryImageId, $pgAction);
         } else {
             echo "Error: " . mysqli_error($conn);
         }
@@ -210,9 +197,14 @@
             $resultImages = mysqli_stmt_get_result($stmtImages);
 
             $images = [];
+            $primaryImageId = null;
 
             while ($imageRow = mysqli_fetch_assoc($resultImages)) {
                 $images[] = $imageRow;
+
+                if ((int)$imageRow['is_primary'] === 1) {
+                    $primaryImageId = $imageRow['id'];
+                }
             }
 
             mysqli_stmt_close($stmtImages);
@@ -227,6 +219,10 @@
 
             if(!empty($images)){
                 $data['images'] = $images;
+            }
+
+            if(!empty($primaryImageId)){
+                $data['primaryImageId'] = $primaryImageId;
             }
 
             if ($row) {
@@ -324,6 +320,7 @@
         $productDimension = $_POST['productDimension'];
         $productDesc = $_POST['productDesc'];
         $productStatus = $_POST['productStatus'];
+        $primaryImageId = $_POST['primaryImageId'];
 
         $productCategory = $_POST['productCategoryList'];        
         $productCategoryStr = "";
@@ -375,10 +372,7 @@
        
             mysqli_query($conn,$sql_update);
 
-            $uploadedImages = uploadProductImages(
-                $conn,
-                $pgid
-            );
+            $uploadedImages = uploadProductImages($conn, $pgid, $primaryImageId, $pgAction);
 
             if ($sql_update) {
                 echo json_encode([
@@ -400,21 +394,24 @@
       ]);
   }
 
-  function uploadProductImages($conn, $productId) {
+  function uploadProductImages($conn, $productId, $primaryImageId, $pgAction) {
+        if($pgAction == 'update') {
+            if (!empty($_FILES['productImages']['name'][0])) {
+                //Delete product image records
+                $stmt = mysqli_prepare(
+                $conn,
+                    "DELETE FROM product_images WHERE product_id = ?"
+                );
 
-        //Delete product image records
-        $stmt = mysqli_prepare(
-        $conn,
-            "DELETE FROM product_images WHERE product_id = ?"
-        );
-
-        mysqli_stmt_bind_param($stmt, "i", $productId);
-        mysqli_stmt_execute($stmt);
-        mysqli_stmt_close($stmt);
-
-        if (empty($_FILES['productImages']['name'][0])) {
-            return [];
+                mysqli_stmt_bind_param($stmt, "i", $productId);
+                mysqli_stmt_execute($stmt);
+                mysqli_stmt_close($stmt);
+            }
         }
+
+        /*if (empty($_FILES['productImages']['name'][0])) {
+            return [];
+        }*/
 
         $uploadDir = __DIR__ . '/image/products/';
 
@@ -437,8 +434,8 @@
         $stmt = mysqli_prepare(
             $conn,
             "INSERT INTO product_images
-            (product_id, image, is_primary)
-            VALUES (?, ?, ?)"
+            (product_id, image)
+            VALUES (?, ?)"
         );
 
         foreach ($_FILES['productImages']['name'] as $key => $name) {
@@ -468,16 +465,12 @@
             $imagePath = $uploadDir . $imageName;
 
             if (move_uploaded_file($tmpName, $imagePath)) {
-
-                $isPrimary = 0;
-
                 try {
                     mysqli_stmt_bind_param(
                         $stmt,
-                        "isi",
+                        "is",
                         $productId,
-                        $imageName,
-                        $isPrimary
+                        $imageName
                     );
 
                     if (!mysqli_stmt_execute($stmt)) {
@@ -495,6 +488,136 @@
 
         mysqli_stmt_close($stmt);
 
+        if(($pgAction == "create") || ($pgAction == "update")){
+            updateProductPrimaryImage($conn, $productId, $primaryImageId, $pgAction);
+        }
+
         return $uploadedImages;
+    }
+
+    function updateProductPrimaryImage($conn, $productId, $primaryImageId, $pgAction) {
+
+        if($pgAction == "create") {
+            $stmt = mysqli_prepare(
+                $conn,
+                "SELECT * FROM product_images 
+                 WHERE product_id = ?"
+            );
+
+            mysqli_stmt_bind_param($stmt, "i", $productId);
+
+            mysqli_stmt_execute($stmt);
+
+            $result = mysqli_stmt_get_result($stmt);
+
+            $image_data = mysqli_fetch_all($result, MYSQLI_ASSOC);
+
+            mysqli_stmt_close($stmt);
+
+            $primaryImgId = "";
+            $primaryImgIdArr = array();
+            if(!empty($image_data)){
+                foreach($image_data as $key=>$image_val) {
+                    $primaryImgIdArr[$key+1] = $image_val['id'];                    
+                }
+            }
+
+            if((isset($primaryImgIdArr[$primaryImageId])) && (!empty($primaryImgIdArr[$primaryImageId]))){
+                $primaryImgId = $primaryImgIdArr[$primaryImageId];
+            }
+
+            $updstmt = mysqli_prepare(
+                $conn,
+                "UPDATE product_images
+                 SET is_primary = 1
+                 WHERE id = ? AND product_id = ?"
+            );
+
+            mysqli_stmt_bind_param(
+                $updstmt,
+                "ii",
+                $primaryImgId,
+                $productId
+            );
+
+            mysqli_stmt_execute($updstmt);
+            mysqli_stmt_close($updstmt);
+        } elseif ($pgAction == "update") {
+            $hasImages = false;
+            foreach ($_FILES['productImages']['error'] ?? [] as $error) {
+                if ($error === UPLOAD_ERR_OK) {
+                    $hasImages = true;
+                    break;
+                }
+            }
+
+            if ($hasImages) {
+                $stmt = mysqli_prepare(
+                    $conn,
+                    "SELECT * FROM product_images 
+                     WHERE product_id = ?"
+                );
+
+                mysqli_stmt_bind_param($stmt, "i", $productId);
+
+                mysqli_stmt_execute($stmt);
+
+                $result = mysqli_stmt_get_result($stmt);
+
+                $image_data = mysqli_fetch_all($result, MYSQLI_ASSOC);
+
+                mysqli_stmt_close($stmt);
+
+                $primaryImgId = "";
+                $primaryImgIdArr = array();
+                if(!empty($image_data)){
+                    foreach($image_data as $key=>$image_val) {
+                        $primaryImgIdArr[$key+1] = $image_val['id'];                    
+                    }
+                }
+
+                if((isset($primaryImgIdArr[$primaryImageId])) && (!empty($primaryImgIdArr[$primaryImageId]))){
+                    $primaryImgId = $primaryImgIdArr[$primaryImageId];
+                }
+
+                $updstmt = mysqli_prepare(
+                    $conn,
+                    "UPDATE product_images
+                     SET is_primary = 1
+                     WHERE id = ? AND product_id = ?"
+                );
+
+                mysqli_stmt_bind_param(
+                    $updstmt,
+                    "ii",
+                    $primaryImgId,
+                    $productId
+                );
+
+                mysqli_stmt_execute($updstmt);
+                mysqli_stmt_close($updstmt);
+            } else {
+                //Handle existing images
+                $stmt = mysqli_prepare(
+                $conn,
+                    "UPDATE product_images
+                     SET is_primary = CASE
+                         WHEN id = ? THEN 1
+                         ELSE 0
+                     END
+                     WHERE product_id = ?"
+                );
+
+                mysqli_stmt_bind_param(
+                    $stmt,
+                    "ii",
+                    $primaryImageId,
+                    $productId
+                );
+
+                mysqli_stmt_execute($stmt);
+                mysqli_stmt_close($stmt);
+            }            
+        }
     }
 ?>
