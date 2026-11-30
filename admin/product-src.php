@@ -269,11 +269,46 @@
         $result = mysqli_stmt_get_result($stmt);
         $row = mysqli_fetch_assoc($result);
 
+        // Get all product images
+        $stmtImages = mysqli_prepare(
+            $conn,
+            "SELECT id, product_id, image, is_primary
+             FROM product_images
+             WHERE product_id = ?
+             ORDER BY is_primary DESC, id ASC"
+        );
+
+        mysqli_stmt_bind_param($stmtImages, "i", $pgid);
+        mysqli_stmt_execute($stmtImages);
+
+        $resultImages = mysqli_stmt_get_result($stmtImages);
+
+        $images = [];
+        $primaryImageId = null;
+
+        while ($imageRow = mysqli_fetch_assoc($resultImages)) {
+            $images[] = $imageRow;
+
+            if ((int)$imageRow['is_primary'] === 1) {
+                $primaryImageId = $imageRow['id'];
+            }
+        }
+
+        mysqli_stmt_close($stmtImages);
+
+        if(!empty($row)){
+            $data['product'] = $row;
+        }
+
+        if(!empty($images)){
+            $data['images'] = $images;
+        }
+
         if ($row) {
             echo json_encode([
                 'status' => 'success',
                 'message' => 'Product fetched successfully',
-                'data' => $row
+                'data' => $data
             ]);
         } else {
             echo json_encode([
@@ -408,10 +443,6 @@
                 mysqli_stmt_close($stmt);
             }
         }
-
-        /*if (empty($_FILES['productImages']['name'][0])) {
-            return [];
-        }*/
 
         $uploadDir = __DIR__ . '/image/products/';
 
