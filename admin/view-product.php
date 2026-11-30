@@ -267,7 +267,7 @@
                           </div>                                               
                         </div>
                         <div class="row">
-                          <div id="productImagePreview" class="col-md-4 col-4"></div>  
+                          <div id="productImagePreview" class="row"></div>  
                         </div>
                         <div class="row">
                             <div class="col-md-12 col-12">
@@ -353,24 +353,19 @@
                               </div>
                               <div class="col-md-4 col-4">
                                   <div class="form-group">
-                                      <label>Image</label>
-                                      <span id="viewProductImageLink"></span>
-                                  </div>
-                              </div>
-                              <div class="col-md-4 col-4">
-                                  <div class="form-group">
                                       <label>Category</label>
                                       <p id="viewProductCategory"></p>
                                   </div>
                               </div>
-                          </div>
-                          <div class="row">
                               <div class="col-md-4 col-4">
                                   <div class="form-group">
                                       <label>Status</label>
                                       <p id="viewProductStatus"></p>
                                   </div>
                               </div>
+                          </div>
+                          <div class="row">
+                            <span id="viewProductImageLink"></span>
                           </div>
                           <div class="row">
                               <div class="col-md-4 col-4">
@@ -559,16 +554,61 @@
             },
             success: function (response) {
                 if (response.status === 'success') {
-                    $('#viewProductId').html(response.data.id);
-                    $('#viewProductName').html(response.data.name);
-                    $('#viewProductSlug').html(response.data.slug);
-                    $('#viewProductType').html(response.data.type);
-                    $('#viewProductMaterial').html(response.data.material);
-                    $('#viewProductWeight').html(response.data.weight);
-                    $('#viewProductDimension').html(response.data.dimension);
-                    $('#viewProductDesc').html(response.data.description);
-                    $('#viewProductCategory').html(response.data.category_names);
-                      
+
+                    const product = response.data.product;
+                    const images = response.data.images || [];
+
+                    $('#viewProductId').html(product.id);
+                    $('#viewProductName').html(product.name);
+                    $('#viewProductSlug').html(product.slug);
+                    $('#viewProductType').html(product.type);
+                    $('#viewProductMaterial').html(product.material);
+                    $('#viewProductWeight').html(product.weight);
+                    $('#viewProductDimension').html(product.dimension);
+                    $('#viewProductDesc').html(product.description);
+                    $('#viewProductCategory').html(product.category_names);
+
+                      const imageContainer = $('#viewProductImageLink');
+                      var imageHtml = ``;
+                      imageHtml += `<div class="row">`;
+                      imageContainer.empty();
+
+                      if (images.length > 0) {
+                        $.each(images, function (index, image) {
+                            const imagePath = 'image/products/' +
+                                              encodeURIComponent(image.image);
+                            const isPrimary = Number(image.is_primary) === 1;
+                            imageHtml += `
+                                <div class="col-md-4 col-sm-4 col-4 mb-3">
+                                    <div class="border rounded p-2 text-center h-100">
+                                        <a href="${imagePath}" target="_blank"
+                                           rel="noopener noreferrer">
+
+                                            <img src="${imagePath}"
+                                                 class="img-thumbnail"
+                                                 alt="Product Image"
+                                                 style="width:100%;
+                                                        height:130px;
+                                                        object-fit:contain;">
+                                        </a>
+                                        <div class="mt-2">
+                                            ${isPrimary
+                                                ? '<span class="badge badge-success">Primary Image</span>'
+                                                : '<span class="badge badge-secondary">Product Image</span>'
+                                            }
+                                        </div>
+
+                                    </div>
+                                </div>`;                            
+                        });
+                        imageHtml += `</div>`;
+                        imageContainer.append(imageHtml);
+                    } else {
+                        imageContainer.html(
+                            '<div class="col-12 text-muted">No images available</div>'
+                        );
+                    }
+
                     var viewStatus = '';  
                     if(response.data.status == 1){
                       viewStatus = 'Active'
@@ -579,28 +619,13 @@
                     $('#viewProductStatus').html(viewStatus);
                     $('#view-product-modal-title').html(response.data.name);
 
-                    // Set current product image
-                    var productImage = response.data.image;
-
-                    var imageLinkHtml = '';
-
-                    if (productImage) {
-                        var imagePath = window.location.origin + '/ntr/admin/image/products/' + productImage;
-                        imageLinkHtml = '<label for="exampleInputFile">Image</label><div><a href="'+imagePath+'" target="_blank">'+productImage+'</a></div>';
-
-                        $('#viewProductImageLink').html(imageLinkHtml);
-                    } else {
-                        imageLinkHtml = '';
-                        $('#viewProductImageLink').html(imageLinkHtml);
-                    }
-
                     //Reset file input
                     $('#productImage').val('');
 
                     $('.custom-file-label').text('Choose image');
 
                 } else {
-                    alert(response.message || 'Slider not found');
+                    alert(response.message || 'Product not found');
                 }
             },
             error: function (xhr) {
