@@ -8,7 +8,23 @@
 
 $_SESSION['short']='default';
 
-$sql_select_data = "select * from `product` where `stock`='In Stock'";
+//$sql_select_data = "select * from `product` where `stock`='In Stock'";
+
+$sql_select_data = "SELECT 
+    p.*,
+    pv.id AS stock_id,
+    pv.stock,
+    pv.price,
+    pv.sale_price,
+    pi.image,
+    pi.is_primary 
+FROM product AS p
+LEFT JOIN product_variants AS pv 
+    ON p.id = pv.product_id
+LEFT JOIN product_images AS pi 
+    ON p.id = pi.product_id    
+ORDER BY p.id DESC";
+
 $data_data = mysqli_query($conn,$sql_select_data);
 $data_count = mysqli_num_rows($data_data);
 
@@ -34,22 +50,96 @@ if(isset($_SESSION['short']))
 {
 	if($_SESSION['short']=='default')
 	{
-		$sql_select = "select * from `product` where `stock`='In Stock' limit $start,$limit";
+		//$sql_select = "select * from `product` where `stock`='In Stock' limit $start,$limit";
+		
+		$start = max(0, (int)$start);
+		$limit = max(1, (int)$limit);
+
+		$sql_select = "SELECT 
+		                    p.*,
+		                    pv.id AS stock_id,
+		                    pv.stock,
+		                    pv.price,
+		                    pv.sale_price,
+		                    pi.image,
+    						pi.is_primary 
+		                FROM product AS p
+		                INNER JOIN product_variants AS pv 
+		                    ON p.id = pv.product_id
+		                LEFT JOIN product_images AS pi 
+    						ON p.id = pi.product_id       
+		                WHERE pv.stock > 0
+		                    AND p.status = 1
+		                ORDER BY p.id DESC, pv.id DESC
+		                LIMIT $start, $limit";
+
 		$data = mysqli_query($conn,$sql_select);
 	}
 	if($_SESSION['short']=='newness')
 	{
-		$sql_select = "select * from `product` where `stock`='In Stock' order by `id` asc limit $start,$limit";
+		//$sql_select = "select * from `product` where `stock`='In Stock' order by `id` asc limit $start,$limit";
+		
+		$start = max(0, (int)$start);
+		$limit = max(1, (int)$limit);
+
+		$sql_select = "SELECT 
+		                    p.*,
+		                    pv.id AS stock_id,
+		                    pv.stock,
+		                    pv.price,
+		                    pv.sale_price
+		                FROM product AS p
+		                INNER JOIN product_variants AS pv 
+		                    ON p.id = pv.product_id
+		                WHERE pv.stock > 0
+		                    AND p.status = 1
+		                ORDER BY p.id DESC, pv.id ASC
+		                LIMIT $start, $limit";
+
 		$data = mysqli_query($conn,$sql_select);
 	}
 	if($_SESSION['short']=='low_high')
 	{
-		$sql_select = "select * from `product` where `stock`='In Stock' order by `price` asc limit $start,$limit";
+		//$sql_select = "select * from `product` where `stock`='In Stock' order by `price` DESC limit $start,$limit";
+		
+		$start = max(0, (int)$start);
+		$limit = max(1, (int)$limit);
+
+		$sql_select = "SELECT 
+		                    p.*,
+		                    pv.id AS stock_id,
+		                    pv.stock,
+		                    pv.price,
+		                    pv.sale_price
+		                FROM product AS p
+		                INNER JOIN product_variants AS pv 
+		                    ON p.id = pv.product_id
+		                WHERE pv.stock > 0
+		                    AND p.status = 1
+		                ORDER BY pv.price DESC
+		                LIMIT $start, $limit";
 		$data = mysqli_query($conn,$sql_select);
 	}
 	if($_SESSION['short']=='high_low')
 	{
-		$sql_select = "select * from `product` where `stock`='In Stock' order by `price` desc limit $start,$limit";
+		//$sql_select = "select * from `product` where `stock`='In Stock' order by `price` desc limit $start,$limit";
+		
+		$start = max(0, (int)$start);
+		$limit = max(1, (int)$limit);
+
+		$sql_select = "SELECT 
+		                    p.*,
+		                    pv.id AS stock_id,
+		                    pv.stock,
+		                    pv.price,
+		                    pv.sale_price
+		                FROM product AS p
+		                INNER JOIN product_variants AS pv 
+		                    ON p.id = pv.product_id
+		                WHERE pv.stock > 0
+		                    AND p.status = 1
+		                ORDER BY pv.price DESC
+		                LIMIT $start, $limit";
 		$data = mysqli_query($conn,$sql_select);
 	}
 	
@@ -255,12 +345,16 @@ if(isset($_GET['search_product']))
 	<div id="all_product_page_change_data">
 		<div class="row isotope-grid" >
 
-			<?php while ($row = mysqli_fetch_assoc($data)) { ?>	
+			<?php 
+				while ($row = mysqli_fetch_assoc($data)) { 
+					/*print"<pre>";
+					print_r($row);
+					exit;*/
+				?>	
 				<div class="col-sm-6 col-md-4 col-lg-3 p-b-35 isotope-item">
 					<div class="block2">
 						<div class="block2-pic hov-img0">
-							<img src="admin/image/<?php echo $row['image1']; ?>" alt="IMG-PRODUCT">
-
+							<img src="admin/image/products/<?=$row['image']?>" alt="IMG-PRODUCT">
 							<!-- <a href="javascript:void(0)" class="block2-btn flex-c-m stext-103 cl2 size-102 bg0 bor2 hov-btn1 p-lr-15 trans-04 js-show-modal1 quick_view" attr_id="<?php echo $row['id']; ?>">
 								Quick View
 							</a> -->

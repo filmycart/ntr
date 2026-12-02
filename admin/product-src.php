@@ -1,654 +1,897 @@
 <?php
-  header('Content-Type: application/json');
 
-  require_once 'connection.php';
+header('Content-Type: application/json; charset=utf-8');
 
-  $pgid = "";
-  if ((isset($_GET['id'])) && (!empty($_GET['id']))) {
-      $pgid = $_GET['id'];
-  } elseif ((isset($_POST['productId'])) && (!empty($_POST['productId']))) {
-      $pgid = $_POST['productId'];
-  }
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-  $pgAction = "";
-  if ((isset($_GET['action'])) && (!empty($_GET['action']))) {
-      $pgAction = $_GET['action'];
-  } elseif ((isset($_POST['productAction'])) && (!empty($_POST['productAction']))) {
-      $pgAction = $_POST['productAction'];
-  }
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
-  if ($pgAction === 'add') {
+/**
+ * Return JSON response.
+ */
+function productResponse($status, $message, $data = null, $code = 200)
+{
+    http_response_code($code);
 
-    header('Content-Type: application/json; charset=utf-8');
-
-    $sql = "SELECT
-        id,
-        parent_id,
-        name,
-        slug,
-        status
-        FROM product_categories
-        WHERE status = 1
-        ORDER BY name ASC";
-
-    $result = mysqli_query($conn, $sql);
-
-    if ($result === false) {
-        http_response_code(500);
-
-        echo json_encode([
-        'status'  => 'error',
-        'message' => 'Unable to fetch categories'
-        ]);
-        exit;
-    }
-
-    $categories = mysqli_fetch_all(
-        $result,
-        MYSQLI_ASSOC
+    echo json_encode(
+        compact('status', 'message', 'data'),
+        JSON_INVALID_UTF8_SUBSTITUTE
     );
 
-    echo json_encode([
-        'status'  => 'success',
-        'message' => 'Categories fetched successfully',
-        'data'    => $categories
-    ]);
     exit;
-  }
+}
 
-  if($pgAction === 'create') {
-    $productName = $_POST['productName'];
-    $productSlug = $_POST['productSlug'];
-    $productType = $_POST['productType'];
-    $productMaterial = $_POST['productMaterial'];
-    $productWeight = $_POST['productWeight'];
-    $productCategory = $_POST['productCategory'];
-    $productDimension = $_POST['productDimension'];
-    $productDesc = $_POST['productDesc'];
-    $primaryImageId = $_POST['primaryImageId'];
+/**
+ * Execute prepared SQL query.
+ */
+function productQuery($conn, $sql, $types = '', ...$params)
+{
+    $stmt = $conn->prepare($sql);
 
-    $productStatus = (int) $_POST['productStatus'];
-
-    $productCategoryStr = "";
-    if(!empty($productCategory)){
-        $productCategoryStr = implode(",",$productCategory);
+    if ($types !== '') {
+        $stmt->bind_param($types, ...$params);
     }
-    
-    $createdBy = (int) $_SESSION['login_id'];
 
-    $sql = "SELECT * FROM product WHERE slug = ?";
+    $stmt->execute();
 
-    $stmt = mysqli_prepare($conn, $sql);
+    $result = $stmt->get_result();
 
-    mysqli_stmt_bind_param($stmt, "s", $productSlug);
+    $stmt->close();
 
-    // Display SQL query for debugging
-    $debugSql = "SELECT * FROM product WHERE slug = '" .
-        mysqli_real_escape_string($conn, $productSlug) . "'";
+    return $result;
+}
 
-    // Execute query
-    mysqli_stmt_execute($stmt);
+/**
+ * Validate product or category ID.
+ */
+function productId($value)
+{
+    if (
+        !is_scalar($value) ||
+        !preg_match('/^[1-9][0-9]*$/D', (string) $value)
+    ) {
+        throw new InvalidArgumentException('Invalid ID');
+    }
 
-    $result = mysqli_stmt_get_result($stmt);
-    $row = mysqli_fetch_assoc($result);
+    return (string) $value;
+}
 
-    if(!empty($row)){
-        echo json_encode([
-            'status' => 'error',
-            'message' => 'Product slug already exist'
-        ]);
-    } else {
-        $sql_insert = "INSERT INTO `product`
-        (`category_id`,`name`, `slug`, `type`, `description`, `material`, `weight`, `dimension`, `status`, `created_by`, `created_at`)
-        VALUES
-        ('$productCategoryStr','$productName', '$productSlug', '$productType','$productDesc','$productMaterial','$productWeight','$productDimension','$productStatus', $createdBy, NOW())";
+/**
+ * Get product images.
+ */
+function productImages($conn, $id)
+{
+    return productQuery(
+        $conn,
+        'SELECT
+            id,
+            image,
+            is_primary
+         FROM product_images
+         WHERE product_id = ?
+         ORDER BY is_primary DESC, id',
+        's',
+        $id
+    )->fetch_all(MYSQLI_ASSOC);
+}
 
-        if (mysqli_query($conn, $sql_insert)) {
-            // Get last inserted product ID
-            $productId = mysqli_insert_id($conn);
+/**
+ * Remove product image files.
+ */
+function productRemoveFiles($files)
+{
+    foreach ($files as $file) {
+        $path = __DIR__ . '/image/products/' . basename($file);
 
-            $uploadedImages = uploadProductImages($conn, $productId, $primaryImageId, $pgAction);
-        } else {
-            echo "Error: " . mysqli_error($conn);
+        if (
+            $file !== '' &&
+            is_file($path) &&
+            !@unlink($path)
+        ) {
+            error_log('Unable to remove product image: ' . $path);
+        }
+    }
+}
+
+/**
+ * Validate uploaded product images.
+ */
+function productUploads()
+{
+    $files = $_FILES['productImages'] ?? null;
+
+    if (!$files) {
+        return [];
+    }
+
+    if (!is_array($files['error'])) {
+        throw new InvalidArgumentException('Invalid upload');
+    }
+
+    $uploads = [];
+
+    $allowed = [
+        'image/jpeg' => 'jpg',
+        'image/png'  => 'png',
+        'image/webp' => 'webp'
+    ];
+
+    $finfo = new finfo(FILEINFO_MIME_TYPE);
+
+    foreach ($files['error'] as $i => $error) {
+
+        if ($error === UPLOAD_ERR_NO_FILE) {
+            continue;
         }
 
-        if ($sql_insert) {
-            echo json_encode([
-                'status' => 'success',
-                'message' => 'Product Created successfully',
-                'data' => $sql_insert
-            ]);
-        } else {
-            echo json_encode([
-                'status' => 'error',
-                'message' => 'Product not found'
-            ]);
+        if (
+            $error !== UPLOAD_ERR_OK ||
+            $files['size'][$i] > 2097152
+        ) {
+            throw new InvalidArgumentException(
+                'Each image must upload successfully and be at most 2 MB'
+            );
         }
-    }    
-  }elseif ($pgAction === 'edit' && $pgid) {
 
-        $data = array();
+        $tmp = $files['tmp_name'][$i];
+        $mime = $finfo->file($tmp);
 
-        if ($pgAction === 'edit') {
-
-            header('Content-Type: application/json; charset=utf-8');
-
-            $catsql = "SELECT
-                id,
-                parent_id,
-                name,
-                slug,
-                status
-                FROM product_categories
-                WHERE status = 1
-                ORDER BY name ASC";
-
-            $catresult = mysqli_query($conn, $catsql);
-
-            if ($catresult === false) {
-                http_response_code(500);
-
-                echo json_encode([
-                    'status'  => 'error',
-                    'message' => 'Unable to fetch categories'
-                ]);
-                exit;
-            }
-
-            $categories = mysqli_fetch_all(
-                $catresult,
-                MYSQLI_ASSOC
+        if (
+            !isset($allowed[$mime]) ||
+            !is_uploaded_file($tmp) ||
+            !@getimagesize($tmp)
+        ) {
+            throw new InvalidArgumentException(
+                'Only valid JPG, PNG and WEBP images are allowed'
             );
+        }
 
-            $stmt = mysqli_prepare(
-                    $conn,
-                    "SELECT
-                        p.*,
-                        GROUP_CONCAT(
-                            DISTINCT pc.name
-                            ORDER BY pc.id
-                            SEPARATOR ', '
-                        ) AS category_names
-                    FROM product AS p
-                    LEFT JOIN product_categories AS pc
-                        ON FIND_IN_SET(pc.id, p.category_id) > 0
-                    WHERE p.id = ?
-                    GROUP BY p.id"
-                );
+        $uploads[] = [
+            'tmp'  => $tmp,
+            'name' => bin2hex(random_bytes(16)) . '.' . $allowed[$mime]
+        ];
+    }
 
-            mysqli_stmt_bind_param($stmt, "i", $pgid);
-            mysqli_stmt_execute($stmt);
+    return $uploads;
+}
 
-            $result = mysqli_stmt_get_result($stmt);
-            $row = mysqli_fetch_assoc($result);
+/*
+|--------------------------------------------------------------------------
+| Initialize Transaction Variables
+|--------------------------------------------------------------------------
+*/
 
-            // Get all product images
-            $stmtImages = mysqli_prepare(
-                $conn,
-                "SELECT id, product_id, image, is_primary
-                 FROM product_images
-                 WHERE product_id = ?
-                 ORDER BY is_primary DESC, id ASC"
+$transaction = false;
+$newFiles = $oldFiles = [];
+
+try {
+
+    /*
+    |--------------------------------------------------------------------------
+    | Authentication and Database Connection
+    |--------------------------------------------------------------------------
+    */
+
+    if (empty($_SESSION['login_id'])) {
+        productResponse(
+            'error',
+            'Login required',
+            null,
+            401
+        );
+    }
+
+    require_once __DIR__ . '/connection.php';
+
+    $conn->set_charset('utf8mb4');
+
+    $method = $_SERVER['REQUEST_METHOD'];
+
+    $action = $method === 'POST'
+        ? ($_POST['productAction'] ?? '')
+        : ($_GET['action'] ?? '');
+
+    /*
+    |--------------------------------------------------------------------------
+    | Category Base Query
+    |--------------------------------------------------------------------------
+    */
+
+    $categorySql = '
+        SELECT
+            c.id,
+            c.name,
+            c.status,
+            c.parent_id,
+            p.name AS parent_name
+        FROM product_categories c
+        LEFT JOIN product_categories p
+            ON p.id = c.parent_id
+    ';
+
+    /*
+    |--------------------------------------------------------------------------
+    | GET Request - Add, View and Edit Product
+    |--------------------------------------------------------------------------
+    */
+
+    if ($method === 'GET') {
+
+        /*
+        | Load categories for add product
+        */
+
+        if ($action === 'add') {
+            productResponse(
+                'success',
+                'Categories loaded',
+                $conn->query(
+                    $categorySql . '
+                    WHERE c.status = 1
+                    ORDER BY c.name'
+                )->fetch_all(MYSQLI_ASSOC)
             );
+        }
 
-            mysqli_stmt_bind_param($stmtImages, "i", $pgid);
-            mysqli_stmt_execute($stmtImages);
+        /*
+        | Validate GET action
+        */
 
-            $resultImages = mysqli_stmt_get_result($stmtImages);
-
-            $images = [];
-            $primaryImageId = null;
-
-            while ($imageRow = mysqli_fetch_assoc($resultImages)) {
-                $images[] = $imageRow;
-
-                if ((int)$imageRow['is_primary'] === 1) {
-                    $primaryImageId = $imageRow['id'];
-                }
-            }
-
-            mysqli_stmt_close($stmtImages);
-
-            if(!empty($row)){
-                $data['product'] = $row;
-            }
-
-            if(!empty($categories)){
-                $data['categories'] = $categories;
-            }
-
-            if(!empty($images)){
-                $data['images'] = $images;
-            }
-
-            if(!empty($primaryImageId)){
-                $data['primaryImageId'] = $primaryImageId;
-            }
-
-            if ($row) {
-                echo json_encode([
-                    'status' => 'success',
-                    'message' => 'Product fetched successfully',
-                    'data' => $data
-                ]);
-            } else {
-                echo json_encode([
-                    'status' => 'error',
-                    'message' => 'Product not found'
-                ]);
-            }
-            mysqli_stmt_close($stmt);    
-        }        
-  } elseif ($pgAction === 'view' && $pgid) {
-        $stmt = mysqli_prepare(
-                $conn,
-                "SELECT
-                    p.*,
-                    GROUP_CONCAT(
-                        DISTINCT pi.image
-                        ORDER BY pi.image
-                        SEPARATOR ','
-                    ) AS images,
-                    GROUP_CONCAT(
-                        DISTINCT pc.name
-                        ORDER BY pc.id
-                        SEPARATOR ', '
-                    ) AS category_names
-                FROM product AS p
-                LEFT JOIN product_images AS pi
-                    ON p.id = pi.product_id
-                LEFT JOIN product_categories AS pc
-                    ON FIND_IN_SET(pc.id, p.category_id) > 0
-                WHERE p.id = ?
-                GROUP BY p.id"
+        if (!in_array($action, ['view', 'edit'], true)) {
+            productResponse(
+                'error',
+                'Invalid action',
+                null,
+                400
             );
+        }
 
-        mysqli_stmt_bind_param($stmt, "i", $pgid);
-        mysqli_stmt_execute($stmt);
+        $id = productId($_GET['id'] ?? '');
 
-        $result = mysqli_stmt_get_result($stmt);
-        $row = mysqli_fetch_assoc($result);
+        /*
+        | Get product details
+        */
 
-        // Get all product images
-        $stmtImages = mysqli_prepare(
+        $product = productQuery(
             $conn,
-            "SELECT id, product_id, image, is_primary
-             FROM product_images
-             WHERE product_id = ?
-             ORDER BY is_primary DESC, id ASC"
+            'SELECT
+                p.*,
+                (
+                    SELECT GROUP_CONCAT(
+                        c.name
+                        ORDER BY c.id
+                        SEPARATOR ", "
+                    )
+                    FROM product_categories c
+                    WHERE FIND_IN_SET(c.id, p.category_id)
+                ) AS category_names
+             FROM product p
+             WHERE p.id = ?',
+            's',
+            $id
+        )->fetch_assoc();
+
+        if (!$product) {
+            productResponse(
+                'error',
+                'Product not found',
+                null,
+                404
+            );
+        }
+
+        /*
+        | Get product categories
+        */
+
+        $categories = productQuery(
+            $conn,
+            $categorySql . '
+                WHERE c.status = 1
+                    OR FIND_IN_SET(c.id, ?)
+                ORDER BY c.name',
+            's',
+            $product['category_id']
+        )->fetch_all(MYSQLI_ASSOC);
+
+        /*
+        | Get product images
+        */
+
+        $images = productImages($conn, $id);
+
+        productResponse(
+            'success',
+            'Product loaded',
+            compact('product', 'categories', 'images')
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Validate POST Request
+    |--------------------------------------------------------------------------
+    */
+
+    if ($method !== 'POST') {
+        productResponse(
+            'error',
+            'Method not allowed',
+            null,
+            405
+        );
+    }
+
+    /*
+    | Validate CSRF token
+    */
+
+    if (
+        !is_string($_POST['csrf_token'] ?? null) ||
+        empty($_SESSION['product_csrf']) ||
+        !hash_equals(
+            $_SESSION['product_csrf'],
+            $_POST['csrf_token']
+        )
+    ) {
+        productResponse(
+            'error',
+            'Invalid security token. Reload the page.',
+            null,
+            403
+        );
+    }
+
+    /*
+    | Validate product action
+    */
+
+    if (!in_array($action, ['create', 'update', 'delete'], true)) {
+        throw new InvalidArgumentException('Invalid action');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Begin Database Transaction
+    |--------------------------------------------------------------------------
+    */
+
+    $conn->begin_transaction();
+
+    $transaction = true;
+
+    $id = $action === 'create'
+        ? '0'
+        : productId($_POST['productId'] ?? '');
+
+    /*
+    | Get existing product
+    */
+
+    $existing = $id === '0'
+        ? null
+        : productQuery(
+            $conn,
+            'SELECT *
+             FROM product
+             WHERE id = ?
+             FOR UPDATE',
+            's',
+            $id
+        )->fetch_assoc();
+
+    if ($id !== '0' && !$existing) {
+        throw new InvalidArgumentException('Product not found');
+    }
+
+    $images = $existing
+        ? productImages($conn, $id)
+        : [];
+
+    /*
+    |--------------------------------------------------------------------------
+    | Delete Product
+    |--------------------------------------------------------------------------
+    */
+
+    if ($action === 'delete') {
+
+        // Delete product image records.
+        productQuery(
+            $conn,
+            'DELETE FROM product_images
+             WHERE product_id = ?',
+            's',
+            $id
         );
 
-        mysqli_stmt_bind_param($stmtImages, "i", $pgid);
-        mysqli_stmt_execute($stmtImages);
+        // Delete product record.
+        productQuery(
+            $conn,
+            'DELETE FROM product
+             WHERE id = ?',
+            's',
+            $id
+        );
 
-        $resultImages = mysqli_stmt_get_result($stmtImages);
+        // Collect image filenames for removal after commit.
+        $oldFiles = array_column($images, 'image');
 
-        $images = [];
-        $primaryImageId = null;
+    } else {
 
-        while ($imageRow = mysqli_fetch_assoc($resultImages)) {
-            $images[] = $imageRow;
+        /*
+        |--------------------------------------------------------------------------
+        | Create / Update Product - Field Validation
+        |--------------------------------------------------------------------------
+        */
 
-            if ((int)$imageRow['is_primary'] === 1) {
-                $primaryImageId = $imageRow['id'];
-            }
-        }
-
-        mysqli_stmt_close($stmtImages);
-
-        if(!empty($row)){
-            $data['product'] = $row;
-        }
-
-        if(!empty($images)){
-            $data['images'] = $images;
-        }
-
-        if ($row) {
-            echo json_encode([
-                'status' => 'success',
-                'message' => 'Product fetched successfully',
-                'data' => $data
-            ]);
-        } else {
-            echo json_encode([
-                'status' => 'error',
-                'message' => 'Product not found'
-            ]);
-        }
-        mysqli_stmt_close($stmt);
-  } elseif($pgAction === 'update' && $pgid) {
-        $stmt = mysqli_prepare(
-                $conn,
-                "SELECT
-                    p.*,
-                    GROUP_CONCAT(
-                        DISTINCT pi.image
-                        ORDER BY pi.image
-                        SEPARATOR ','
-                    ) AS images,
-                    GROUP_CONCAT(
-                        DISTINCT pc.name
-                        ORDER BY pc.id
-                        SEPARATOR ', '
-                    ) AS category_names
-                FROM product AS p
-                LEFT JOIN product_images AS pi
-                    ON p.id = pi.product_id
-                LEFT JOIN product_categories AS pc
-                    ON FIND_IN_SET(pc.id, p.category_id) > 0
-                WHERE p.id = ?
-                GROUP BY p.id"
-            );
-
-        mysqli_stmt_bind_param($stmt, "i", $pgid);
-        mysqli_stmt_execute($stmt);
-
-        $result = mysqli_stmt_get_result($stmt);
-        $row = mysqli_fetch_assoc($result);
-
-        $productName = $_POST['productName'];
-        $productSlug = $_POST['productSlug'];
-        $productType = $_POST['productType'];
-        $productMaterial = $_POST['productMaterial'];
-        $productWeight = $_POST['productWeight'];
-        $productDimension = $_POST['productDimension'];
-        $productDesc = $_POST['productDesc'];
-        $productStatus = $_POST['productStatus'];
-        $primaryImageId = $_POST['primaryImageId'];
-
-        $productCategory = $_POST['productCategoryList'];        
-        $productCategoryStr = "";
-        if(!empty($productCategory)){
-            $productCategoryStr = implode(",",$productCategory);
-        }
-
-        if((isset($_FILES['productImage']['name'])) && (!empty($_FILES['productImage']['name']))) {
-
-            $imagePath = 'image/products/' . $row['images'];
-
-            if (!empty($row['images']) && is_file($imagePath)) {
-                unlink($imagePath);
-            }
-
-            $extension = strtolower(
-                pathinfo($_FILES['productImage']['name'], PATHINFO_EXTENSION)
-            );
-            
-            $productImage = bin2hex(random_bytes(4)) . '.' . $extension;
-            $path = 'image/products/' . $_FILES['productImage']['name'];
-            move_uploaded_file($_FILES['productImage']['tmp_name'],$path);
-        } else {
-            $productImage = $row['images'];
-        }
-
-        $updatedBy = (int) $_SESSION['login_id'];
-
-        $sql = "SELECT * FROM product WHERE slug = ? AND id != ?";
-
-        $stmt = mysqli_prepare($conn, $sql);
-
-        mysqli_stmt_bind_param($stmt, "si", $productSlug, $pgid);
-
-        mysqli_stmt_execute($stmt);
-
-        $result = mysqli_stmt_get_result($stmt);
-        $row = mysqli_fetch_assoc($result);
-
-        mysqli_stmt_close($stmt);
-
-        if(!empty($row)){
-            echo json_encode([
-                'status' => 'error',
-                'message' => 'Product slug already exist'
-            ]);
-        } else {
-            $sql_update = "UPDATE `product` SET `name`='$productName',`slug`='$productSlug',`type`='$productType',`material`='$productMaterial',`weight`='$productWeight',`dimension`='$productDimension',`description`='$productDesc',`status`='$productStatus',`category_id`='$productCategoryStr',`updated_by` = ".$updatedBy.",`updated_at`= NOW() WHERE `id`='$pgid'";        
-       
-            mysqli_query($conn,$sql_update);
-
-            $uploadedImages = uploadProductImages($conn, $pgid, $primaryImageId, $pgAction);
-
-            if ($sql_update) {
-                echo json_encode([
-                    'status' => 'success',
-                    'message' => 'Product Updated successfully.',
-                    'data' => $row
-                ]);
-            } else {
-                echo json_encode([
-                    'status' => 'error',
-                    'message' => 'Product not found'
-                ]);
-            }
-        }
-  } else {
-      echo json_encode([
-          'status' => 'error',
-          'message' => 'Invalid request'
-      ]);
-  }
-
-  function uploadProductImages($conn, $productId, $primaryImageId, $pgAction) {
-        if($pgAction == 'update') {
-            if (!empty($_FILES['productImages']['name'][0])) {
-                //Delete product image records
-                $stmt = mysqli_prepare(
-                $conn,
-                    "DELETE FROM product_images WHERE product_id = ?"
-                );
-
-                mysqli_stmt_bind_param($stmt, "i", $productId);
-                mysqli_stmt_execute($stmt);
-                mysqli_stmt_close($stmt);
-            }
-        }
-
-        $uploadDir = __DIR__ . '/image/products/';
-
-        if (!is_dir($uploadDir)) {
-            if (!mkdir($uploadDir, 0755, true)) {
-                throw new RuntimeException('Cannot create upload directory');
-            }
-        }
-
-        $allowedTypes = [
-            'image/jpeg' => 'jpg',
-            'image/png'  => 'png',
-            'image/webp' => 'webp'
+        $fields = [
+            'Name'      => [3, 100],
+            'Slug'      => [3, 30],
+            'Type'      => [3, 30],
+            'Material'  => [3, 30],
+            'Weight'    => [1, 5],
+            'Dimension' => [2, 5],
+            'Desc'      => [10, 500]
         ];
 
-        $uploadedImages = [];
-        $maxSize = 2 * 1024 * 1024;
-        $finfo = new finfo(FILEINFO_MIME_TYPE);
+        $v = [];
 
-        $stmt = mysqli_prepare(
-            $conn,
-            "INSERT INTO product_images
-            (product_id, image)
-            VALUES (?, ?)"
+        foreach ($fields as $key => [$min, $max]) {
+
+            $raw = $_POST['product' . $key] ?? '';
+
+            if (!is_string($raw)) {
+                throw new InvalidArgumentException(
+                    'Invalid ' . $key
+                );
+            }
+
+            $v[$key] = trim($raw);
+
+            $len = mb_strlen($v[$key]);
+
+            if ($len < $min || $len > $max) {
+                throw new InvalidArgumentException(
+                    $key . ' must contain ' .
+                    $min . '–' . $max . ' characters'
+                );
+            }
+        }
+
+        /*
+        | Validate product slug
+        */
+
+        if (
+            !preg_match(
+                '/^[a-z0-9]+(?:-[a-z0-9]+)*$/D',
+                $v['Slug']
+            )
+        ) {
+            throw new InvalidArgumentException('Invalid slug');
+        }
+
+        /*
+        | Validate product weight
+        */
+
+        if (
+            !is_numeric($v['Weight']) ||
+            (float) $v['Weight'] <= 0
+        ) {
+            throw new InvalidArgumentException(
+                'Weight must be positive'
+            );
+        }
+
+        /*
+        | Validate product status
+        */
+
+        $status = $_POST['productStatus'] ?? '';
+
+        if (!in_array($status, ['1', '2'], true)) {
+            throw new InvalidArgumentException('Invalid status');
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Validate Product Categories
+        |--------------------------------------------------------------------------
+        */
+
+        $selected = $_POST['productCategory'] ?? [];
+
+        if (!is_array($selected) || !$selected) {
+            throw new InvalidArgumentException(
+                'Select at least one category'
+            );
+        }
+
+        $selected = array_unique(
+            array_map('productId', $selected)
         );
 
-        foreach ($_FILES['productImages']['name'] as $key => $name) {
-            $tmpName = $_FILES['productImages']['tmp_name'][$key];
-            $fileSize = $_FILES['productImages']['size'][$key];
-            $error = $_FILES['productImages']['error'][$key];
+        $previous = explode(
+            ',',
+            $existing['category_id'] ?? ''
+        );
 
-            if ($error !== UPLOAD_ERR_OK) {
-                continue;
+        foreach ($selected as $cat) {
+
+            $row = productQuery(
+                $conn,
+                'SELECT status
+                 FROM product_categories
+                 WHERE id = ?
+                 FOR SHARE',
+                's',
+                $cat
+            )->fetch_assoc();
+
+            if (
+                !$row ||
+                (
+                    (int) $row['status'] !== 1 &&
+                    !in_array($cat, $previous, true)
+                )
+            ) {
+                throw new InvalidArgumentException(
+                    'Invalid or inactive category'
+                );
+            }
+        }
+
+        $csv = implode(',', $selected);
+
+        if (strlen($csv) > 100) {
+            throw new InvalidArgumentException(
+                'Too many selected categories'
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Check Duplicate Product Slug
+        |--------------------------------------------------------------------------
+        */
+
+        if (
+            productQuery(
+                $conn,
+                'SELECT id
+                 FROM product
+                 WHERE slug = ?
+                    AND id <> ?',
+                'ss',
+                $v['Slug'],
+                $id
+            )->fetch_assoc()
+        ) {
+            throw new InvalidArgumentException(
+                'Product slug already exists'
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Prepare Product Data
+        |--------------------------------------------------------------------------
+        */
+
+        $uploads = productUploads();
+
+        $user = (int) $_SESSION['login_id'];
+
+        $args = [
+            $csv,
+            $v['Name'],
+            $v['Slug'],
+            $v['Type'],
+            $v['Desc'],
+            $v['Material'],
+            $v['Weight'],
+            $v['Dimension'],
+            (int) $status,
+            $user
+        ];
+
+        /*
+        |--------------------------------------------------------------------------
+        | Create Product
+        |--------------------------------------------------------------------------
+        */
+
+        if ($action === 'create') {
+
+            productQuery(
+                $conn,
+                'INSERT INTO product (
+                    category_id,
+                    name,
+                    slug,
+                    type,
+                    description,
+                    material,
+                    weight,
+                    dimension,
+                    status,
+                    created_by,
+                    created_at
+                ) VALUES (
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW()
+                )',
+                'ssssssssii',
+                ...$args
+            );
+
+            $id = (string) $conn->insert_id;
+
+        } else {
+
+            /*
+            |--------------------------------------------------------------------------
+            | Update Product
+            |--------------------------------------------------------------------------
+            */
+
+            $args[] = $id;
+
+            productQuery(
+                $conn,
+                'UPDATE product
+                 SET
+                    category_id = ?,
+                    name = ?,
+                    slug = ?,
+                    type = ?,
+                    description = ?,
+                    material = ?,
+                    weight = ?,
+                    dimension = ?,
+                    status = ?,
+                    updated_by = ?,
+                    updated_at = NOW()
+                 WHERE id = ?',
+                'ssssssssiis',
+                ...$args
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Product Image and Primary Image Management
+        |--------------------------------------------------------------------------
+        */
+
+        $primary = $_POST['primaryImageId'] ?? '';
+
+        /*
+        | Upload new product images
+        */
+
+        if ($uploads) {
+
+            $index = productId($primary);
+
+            if ((int) $index > count($uploads)) {
+                throw new InvalidArgumentException(
+                    'Select a valid primary image'
+                );
             }
 
-            if ($fileSize > $maxSize) {
-                continue;
+            $dir = __DIR__ . '/image/products/';
+
+            /*
+            | Create upload directory if not available
+            */
+
+            if (
+                !is_dir($dir) &&
+                !mkdir($dir, 0755, true)
+            ) {
+                throw new RuntimeException(
+                    'Upload directory unavailable'
+                );
             }
 
-            $mimeType = $finfo->file($tmpName);
+            /*
+            | Delete existing product image records
+            */
 
-            if (!isset($allowedTypes[$mimeType])) {
-                continue;
-            }
+            productQuery(
+                $conn,
+                'DELETE FROM product_images
+                 WHERE product_id = ?',
+                's',
+                $id
+            );
 
-            $extension = $allowedTypes[$mimeType];
+            $oldFiles = array_column($images, 'image');
 
-            $imageName = bin2hex(random_bytes(16))
-                         . '.' . $extension;
+            /*
+            | Upload and insert new product images
+            */
 
-            $imagePath = $uploadDir . $imageName;
+            foreach ($uploads as $i => $file) {
 
-            if (move_uploaded_file($tmpName, $imagePath)) {
-                try {
-                    mysqli_stmt_bind_param(
-                        $stmt,
-                        "is",
-                        $productId,
-                        $imageName
+                if (
+                    !move_uploaded_file(
+                        $file['tmp'],
+                        $dir . $file['name']
+                    )
+                ) {
+                    throw new RuntimeException(
+                        'Image upload failed'
                     );
-
-                    if (!mysqli_stmt_execute($stmt)) {
-                        throw new RuntimeException('Image insert failed');
-                    }
-
-                    $uploadedImages[] = $imageName;
-
-                } catch (Throwable $e) {
-                    unlink($imagePath);
-                    throw $e;
                 }
+
+                $newFiles[] = $file['name'];
+
+                productQuery(
+                    $conn,
+                    'INSERT INTO product_images (
+                        product_id,
+                        image,
+                        is_primary
+                    ) VALUES (?, ?, ?)',
+                    'ssi',
+                    $id,
+                    $file['name'],
+                    (int) ($i + 1 === (int) $index)
+                );
             }
+
+        } elseif ($images) {
+
+            /*
+            | Update primary image without new uploads
+            */
+
+            $primary = productId($primary);
+
+            if (
+                !in_array(
+                    $primary,
+                    array_map(
+                        'strval',
+                        array_column($images, 'id')
+                    ),
+                    true
+                )
+            ) {
+                throw new InvalidArgumentException(
+                    'Invalid primary image'
+                );
+            }
+
+            productQuery(
+                $conn,
+                'UPDATE product_images
+                 SET is_primary = CASE
+                    WHEN id = ? THEN 1
+                    ELSE 0
+                 END
+                 WHERE product_id = ?',
+                'ss',
+                $primary,
+                $id
+            );
+
+        } elseif ($action === 'create') {
+
+            throw new InvalidArgumentException(
+                'Select at least one product image'
+            );
         }
-
-        mysqli_stmt_close($stmt);
-
-        if(($pgAction == "create") || ($pgAction == "update")){
-            updateProductPrimaryImage($conn, $productId, $primaryImageId, $pgAction);
-        }
-
-        return $uploadedImages;
     }
 
-    function updateProductPrimaryImage($conn, $productId, $primaryImageId, $pgAction) {
+    /*
+    |--------------------------------------------------------------------------
+    | Commit Database Transaction
+    |--------------------------------------------------------------------------
+    */
 
-        if($pgAction == "create") {
-            $stmt = mysqli_prepare(
-                $conn,
-                "SELECT * FROM product_images 
-                 WHERE product_id = ?"
-            );
+    $conn->commit();
 
-            mysqli_stmt_bind_param($stmt, "i", $productId);
+    $transaction = false;
 
-            mysqli_stmt_execute($stmt);
+    /*
+    | Remove old image files after successful commit
+    */
 
-            $result = mysqli_stmt_get_result($stmt);
+    productRemoveFiles($oldFiles);
 
-            $image_data = mysqli_fetch_all($result, MYSQLI_ASSOC);
+    /*
+    |--------------------------------------------------------------------------
+    | Return Success Response
+    |--------------------------------------------------------------------------
+    */
 
-            mysqli_stmt_close($stmt);
+    productResponse(
+        'success',
+        [
+            'create' => 'Product created successfully',
+            'update' => 'Product updated successfully',
+            'delete' => 'Product deleted successfully'
+        ][$action],
+        [
+            'id' => $id
+        ]
+    );
 
-            $primaryImgId = "";
-            $primaryImgIdArr = array();
-            if(!empty($image_data)){
-                foreach($image_data as $key=>$image_val) {
-                    $primaryImgIdArr[$key+1] = $image_val['id'];                    
-                }
-            }
+} catch (Throwable $e) {
 
-            if((isset($primaryImgIdArr[$primaryImageId])) && (!empty($primaryImgIdArr[$primaryImageId]))){
-                $primaryImgId = $primaryImgIdArr[$primaryImageId];
-            }
+    /*
+    |--------------------------------------------------------------------------
+    | Rollback Transaction and Remove Newly Uploaded Files
+    |--------------------------------------------------------------------------
+    */
 
-            $updstmt = mysqli_prepare(
-                $conn,
-                "UPDATE product_images
-                 SET is_primary = 1
-                 WHERE id = ? AND product_id = ?"
-            );
+    if ($transaction) {
+        $conn->rollback();
 
-            mysqli_stmt_bind_param(
-                $updstmt,
-                "ii",
-                $primaryImgId,
-                $productId
-            );
-
-            mysqli_stmt_execute($updstmt);
-            mysqli_stmt_close($updstmt);
-        } elseif ($pgAction == "update") {
-            $hasImages = false;
-            foreach ($_FILES['productImages']['error'] ?? [] as $error) {
-                if ($error === UPLOAD_ERR_OK) {
-                    $hasImages = true;
-                    break;
-                }
-            }
-
-            if ($hasImages) {
-                $stmt = mysqli_prepare(
-                    $conn,
-                    "SELECT * FROM product_images 
-                     WHERE product_id = ?"
-                );
-
-                mysqli_stmt_bind_param($stmt, "i", $productId);
-
-                mysqli_stmt_execute($stmt);
-
-                $result = mysqli_stmt_get_result($stmt);
-
-                $image_data = mysqli_fetch_all($result, MYSQLI_ASSOC);
-
-                mysqli_stmt_close($stmt);
-
-                $primaryImgId = "";
-                $primaryImgIdArr = array();
-                if(!empty($image_data)){
-                    foreach($image_data as $key=>$image_val) {
-                        $primaryImgIdArr[$key+1] = $image_val['id'];                    
-                    }
-                }
-
-                if((isset($primaryImgIdArr[$primaryImageId])) && (!empty($primaryImgIdArr[$primaryImageId]))){
-                    $primaryImgId = $primaryImgIdArr[$primaryImageId];
-                }
-
-                $updstmt = mysqli_prepare(
-                    $conn,
-                    "UPDATE product_images
-                     SET is_primary = 1
-                     WHERE id = ? AND product_id = ?"
-                );
-
-                mysqli_stmt_bind_param(
-                    $updstmt,
-                    "ii",
-                    $primaryImgId,
-                    $productId
-                );
-
-                mysqli_stmt_execute($updstmt);
-                mysqli_stmt_close($updstmt);
-            } else {
-                //Handle existing images
-                $stmt = mysqli_prepare(
-                $conn,
-                    "UPDATE product_images
-                     SET is_primary = CASE
-                         WHEN id = ? THEN 1
-                         ELSE 0
-                     END
-                     WHERE product_id = ?"
-                );
-
-                mysqli_stmt_bind_param(
-                    $stmt,
-                    "ii",
-                    $primaryImageId,
-                    $productId
-                );
-
-                mysqli_stmt_execute($stmt);
-                mysqli_stmt_close($stmt);
-            }            
-        }
+        productRemoveFiles($newFiles);
     }
-?>
+
+    /*
+    | Handle validation errors
+    */
+
+    if ($e instanceof InvalidArgumentException) {
+        productResponse(
+            'error',
+            $e->getMessage(),
+            null,
+            422
+        );
+    }
+
+    /*
+    | Handle duplicate record errors
+    */
+
+    if (
+        $e instanceof mysqli_sql_exception &&
+        $e->getCode() === 1062
+    ) {
+        productResponse(
+            'error',
+            'Duplicate product slug or value',
+            null,
+            409
+        );
+    }
+
+    /*
+    | Handle foreign key constraint errors
+    */
+
+    if (
+        $e instanceof mysqli_sql_exception &&
+        $e->getCode() === 1451
+    ) {
+        productResponse(
+            'error',
+            'Product has dependent records and cannot be deleted',
+            null,
+            409
+        );
+    }
+
+    /*
+    | Log unexpected errors
+    */
+
+    error_log($e->getMessage());
+
+    productResponse(
+        'error',
+        'Unable to complete product operation',
+        null,
+        500
+    );
+}
