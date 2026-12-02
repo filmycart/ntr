@@ -176,6 +176,15 @@
                       </a>
                   </li>
               </ul>
+              <ul class="nav nav-treeview">
+                  <li class="nav-item">
+                      <a href="admin.php?pg-url=categories"
+                         class="nav-link <?= $viewCategoryActive ?>">
+                          <i class="nav-icon fas fas fa-sitemap"></i>
+                          <p>Categories</p>
+                      </a>
+                  </li>
+              </ul>
           </li>
         </ul>
         <!-- Orders -->

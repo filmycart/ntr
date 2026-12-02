@@ -12,31 +12,59 @@ $sql_select = "select * from `product` where `id`='$detail_id'";
 $data = mysqli_query($conn,$sql_select);
 $row = mysqli_fetch_assoc($data);
 
-$sql_select_count = "select * from `product_comment` where `userid`='$detail_id'";
+$sql_select_count = "select * from `product_comment` where `customer_id`='$detail_id'";
 $data_count = mysqli_query($conn,$sql_select_count);
 $comment_count = mysqli_num_rows($data_count);
 
-$category_related = $row['category'];
-$sql_select_related = "select * from `product` where `category`='$category_related' AND `stock`='In Stock'";
-$data_related = mysqli_query($conn,$sql_select_related);
+//$category_related = $row['category_id'];
+//$sql_select_related = "select * from `product` where `category`='$category_related' AND `stock`='In Stock'";
 
-$sql_select_comment = "select * from `product_comment` where `userid`='$detail_id'";
-$data_comment = mysqli_query($conn,$sql_select_comment);
+$category_related = $row['category_id'];
+$productId = (int) $row['id'];
 
+$sql_select_related = "SELECT DISTINCT
+    p.*,
+    pv.id AS stock_id,
+    pv.stock,
+    pv.price,
+    pv.sale_price,
+    pi.image,
+    pi.is_primary
+FROM product AS p
+INNER JOIN product_variants AS pv
+    ON p.id = pv.product_id
+LEFT JOIN product_images AS pi
+    ON p.id = pi.product_id
+    AND pi.is_primary = 1
+INNER JOIN product_categories AS pc
+    ON FIND_IN_SET(pc.id, p.category_id) > 0
+WHERE FIND_IN_SET(pc.id, '$category_related') > 0
+    AND pv.stock > 0
+    AND p.status = 1
+    AND pv.status = 1
+    AND pc.status = 1
+    AND p.id != $productId
+ORDER BY p.id DESC
+LIMIT 8";
 	
-if (isset($_POST['cart_submit']))
-{
-	if(isset($_SESSION['login']))
-	{
+$result_related = mysqli_query($conn, $sql_select_related);
+$data_related = mysqli_query($conn, $sql_select_related);
 
-	$user_id = $_SESSION['login'];
-	$cart_id = $_POST['cart_id'];
-	$product = $_POST['num_product'];
-	$size_p = $_POST['size_select'];
-	$color_p = $_POST['color_select'];
+$sql_select_comment = "select * from `product_comment` where `customer_id`='$detail_id'";
+$data_comment = mysqli_query($conn,$sql_select_comment);
+	
+if (isset($_POST['cart_submit'])) {
 
-		if($product>0)
-		{
+	if(isset($_SESSION['login'])) {
+
+		$user_id = $_SESSION['login'];
+		$cart_id = $_POST['cart_id'];
+		$product = $_POST['num_product'];
+		$size_p = $_POST['size_select'];
+		$color_p = $_POST['color_select'];
+
+		if($product>0) {
+
 			$sql_select = "select * from `product` where `id`='$cart_id'";
 			$data = mysqli_query($conn,$sql_select);
 			$row = mysqli_fetch_assoc($data);
@@ -63,8 +91,7 @@ if (isset($_POST['cart_submit']))
 			$price = $row['price'];
 			$image = $row['image1'];
 
-			if($row_count>0)
-			{
+			if($row_count>0) {
 				$new_price = $price;
 				$new_num_product = $product + $row_data['num_product'];
 
@@ -72,29 +99,22 @@ if (isset($_POST['cart_submit']))
 				mysqli_query($conn,$sql_update);
 
 				header('location:shoping-cart.php');
-			}
-			else
-			{
+			} else {
 				$sql_insert = "insert into `cart`(`product_id`,`user_id`,`name`,`price`,`num_product`,`image`,`size`,`color`)values('$product_id','$user_id','$name','$price','$product','$image','$size_p','$color_p')";
 				mysqli_query($conn,$sql_insert);
 
 				header('location:shoping-cart.php');
+				}
 			}
-			
+		} else {
+			$_SESSION['cart_id'] = $_POST['cart_id'];
+			$_SESSION['num_product'] = $_POST['num_product'];
+			$_SESSION['size_p'] = $_POST['size_select'];
+			$_SESSION['color_p'] = $_POST['color_select'];
+			header('location:login_cart.php');
 		}
 	}
-	else
-	{
-		$_SESSION['cart_id'] = $_POST['cart_id'];
-		$_SESSION['num_product'] = $_POST['num_product'];
-		$_SESSION['size_p'] = $_POST['size_select'];
-		$_SESSION['color_p'] = $_POST['color_select'];
-		header('location:login_cart.php');
-	}
-}
-
  ?>
-
 	<!-- breadcrumb -->
 	<div class="container">
 		<div class="bread-crumb flex-w p-l-25 p-r-15 p-t-30 p-lr-0-lg">
@@ -102,28 +122,28 @@ if (isset($_POST['cart_submit']))
 				Home
 				<i class="fa fa-angle-right m-l-9 m-r-10" aria-hidden="true"></i>
 			</a>
-
-			<?php if ($row['category']=='Accessories') { ?>
-				<a href="<?php echo $row['category']; ?>-product.php" class="stext-109 cl8 hov-cl1 trans-04">
-					Fashion <?php echo $row['category']; ?>
-					<i class="fa fa-angle-right m-l-9 m-r-10" aria-hidden="true"></i>
-				</a>
-			<?php }
-			else
-			{ ?>
-				<a href="<?php echo $row['category']; ?>-product.php" class="stext-109 cl8 hov-cl1 trans-04">
-					<?php echo $row['category']; ?>-Products
-					<i class="fa fa-angle-right m-l-9 m-r-10" aria-hidden="true"></i>
-				</a>
-			<?php } ?>
-
+			<?php 
+				if ($row['category']=='Accessories') { 
+			?>
+					<a href="<?php echo $row['category']; ?>-product.php" class="stext-109 cl8 hov-cl1 trans-04">
+						Fashion <?php echo $row['category']; ?>
+						<i class="fa fa-angle-right m-l-9 m-r-10" aria-hidden="true"></i>
+					</a>
+			<?php 
+				} else { 
+			?>
+					<a href="<?php echo $row['category']; ?>-product.php" class="stext-109 cl8 hov-cl1 trans-04">
+						<?php echo $row['category']; ?>-Products
+						<i class="fa fa-angle-right m-l-9 m-r-10" aria-hidden="true"></i>
+					</a>
+			<?php 
+				} 
+			?>
 			<span class="stext-109 cl4">
 				<?php echo $row['name']; ?>
 			</span>
 		</div>
 	</div>
-		
-
 	<!-- Product Detail -->
 	<section class="sec-product-detail bg0 p-t-65 p-b-60">
 		<div class="container">
@@ -133,33 +153,28 @@ if (isset($_POST['cart_submit']))
 						<div class="wrap-slick3 flex-sb flex-w">
 							<div class="wrap-slick3-dots"></div>
 							<div class="wrap-slick3-arrows flex-sb-m flex-w"></div>
-
 							<div class="slick3 gallery-lb">
-								<div class="item-slick3" data-thumb="admin/image/<?php echo $row['image1']; ?>">
+								<div class="item-slick3" data-thumb="admin/image/product/<?=$row['image']?>">
 									<div class="wrap-pic-w pos-relative">
-										<img src="admin/image/<?php echo $row['image1']; ?>" alt="IMG-PRODUCT">
+										<img src="admin/image/product/<?=$row['image']?>" alt="IMG-PRODUCT">
 
-										<a class="flex-c-m size-108 how-pos1 bor0 fs-16 cl10 bg0 hov-btn3 trans-04" href="admin/image/<?php echo $row['image1']; ?>">
+										<a class="flex-c-m size-108 how-pos1 bor0 fs-16 cl10 bg0 hov-btn3 trans-04" href="admin/image/product/<?=$row['image1']?>">
 											<i class="fa fa-expand"></i>
 										</a>
 									</div>
 								</div>
-
-								<div class="item-slick3" data-thumb="admin/image/<?php echo $row['image2']; ?>">
+								<div class="item-slick3" data-thumb="admin/image/product/<?php echo $row['image2']; ?>">
 									<div class="wrap-pic-w pos-relative">
-										<img src="admin/image/<?php echo $row['image2']; ?>" alt="IMG-PRODUCT">
-
-										<a class="flex-c-m size-108 how-pos1 bor0 fs-16 cl10 bg0 hov-btn3 trans-04" href="admin/image/<?php echo $row['image2']; ?>">
+										<img src="admin/image/product/<?php echo $row['image2']; ?>" alt="IMG-PRODUCT">
+										<a class="flex-c-m size-108 how-pos1 bor0 fs-16 cl10 bg0 hov-btn3 trans-04" href="admin/image/product/<?php echo $row['image2']; ?>">
 											<i class="fa fa-expand"></i>
 										</a>
 									</div>
 								</div>
-
-								<div class="item-slick3" data-thumb="admin/image/<?php echo $row['image3']; ?>">
+								<div class="item-slick3" data-thumb="admin/image/product/<?php echo $row['image3']; ?>">
 									<div class="wrap-pic-w pos-relative">
-										<img src="admin/image/<?php echo $row['image3']; ?>" alt="IMG-PRODUCT">
-
-										<a class="flex-c-m size-108 how-pos1 bor0 fs-16 cl10 bg0 hov-btn3 trans-04" href="admin/image/<?php echo $row['image3']; ?>">
+										<img src="admin/image/product/<?php echo $row['image3']; ?>" alt="IMG-PRODUCT">
+										<a class="flex-c-m size-108 how-pos1 bor0 fs-16 cl10 bg0 hov-btn3 trans-04" href="admin/image/product/<?php echo $row['image3']; ?>">
 											<i class="fa fa-expand"></i>
 										</a>
 									</div>
@@ -167,58 +182,52 @@ if (isset($_POST['cart_submit']))
 							</div>
 						</div>
 					</div>
-				</div>
-					
+				</div>					
 				<div class="col-md-6 col-lg-5 p-b-30">
 					<div class="p-r-50 p-t-5 p-lr-0-lg">
 						<h4 class="mtext-105 cl2 js-name-detail p-b-14">
-							<?php echo $row['name']; ?>
+							<?=$row['name']?>
 						</h4>
-
 						<span class="mtext-106 cl2">
-							Rs.<?php echo $row['price']; ?>
+							Rs.<?=$row['price']?>
 						</span>
-
 						<p class="stext-102 cl3 p-t-23">
-							<?php echo $row['one_line_title']; ?>
+							<?=$row['one_line_title']?>
 						</p>
-					
-
 					<form method="post" id="add_cart">
 						<div class="p-t-33">
 							<div class="flex-w flex-r-m p-b-10">
 								<div class="size-203 flex-c-m respon6">
 									Size
 								</div>
-
 								<div class="size-204 respon6-next">
 									<div class="rs1-select2 bor8 bg0">
 										<select class="js-select2" name="size_select" required>
 											<option value="">Choose an option</option>
-
 												<?php 
 													$size = explode(',',$row['size']);
 													$size_length = count($size);
 												?>
-											<?php for ($i=0; $i<$size_length; $i++) { ?>
-												<option value="<?php echo $size[$i]; ?>"><?php echo $size[$i]; ?></option>
-											<?php } ?>
+												<?php 
+													for ($i=0; $i<$size_length; $i++) { 
+												?>
+													<option value="<?=$size[$i]?>"><?=$size[$i]?></option>
+												<?php 
+													} 
+												?>
 										</select>
 										<div class="dropDownSelect2"></div>
 									</div>
 								</div>
 							</div>
-
 							<div class="flex-w flex-r-m p-b-10">
 								<div class="size-203 flex-c-m respon6">
 									Color
 								</div>
-
 								<div class="size-204 respon6-next">
 									<div class="rs1-select2 bor8 bg0">
 										<select class="js-select2" name="color_select" required>
 											<option value="">Choose an option</option>
-
 												<?php 
 													$color = explode(',',$row['color']);
 													$color_length = count($color);
@@ -230,9 +239,7 @@ if (isset($_POST['cart_submit']))
 										<div class="dropDownSelect2"></div>
 									</div>
 								</div>
-							</div>
-
-							
+							</div>							
 							<div class="flex-w flex-r-m p-b-10">
 								<div class="size-204 flex-w flex-m respon6-next">
 										<input type="hidden" name="cart_id" value="<?php echo $row['id']; ?>">
@@ -506,8 +513,7 @@ if (isset($_POST['cart_submit']))
 						<!-- Block2 -->
 						<div class="block2">
 							<div class="block2-pic hov-img0">
-								<img src="admin/image/<?php echo $row['image1']; ?>" alt="IMG-PRODUCT">
-
+								<img src="admin/image/product/<?=$row['image1']?>" alt="IMG-PRODUCT">
 								<!-- <a href="#" class="block2-btn flex-c-m stext-103 cl2 size-102 bg0 bor2 hov-btn1 p-lr-15 trans-04 js-show-modal1">
 									Quick View
 								</a> -->

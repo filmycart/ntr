@@ -10,6 +10,9 @@
 	$productsTreeMenu = $productsActive = '';
 	$addProductActive = $viewProductActive = '';
 
+	$categoryTreeMenu = $categoriesActive = '';
+	$addCategoryActive = $viewCategoryActive = '';
+
 	$ordersTreeMenu = $ordersActive = '';
 	$newOrdersActive = $allOrdersActive = '';
 
@@ -134,6 +137,28 @@
 	        $productsTreeMenu = 'menu-open';
 	        $productsActive = 'active';
 	        $viewProductActive = 'active';
+	        break;
+
+	    case 'categories':
+	    	if ((isset($_GET['cid'])) && (!empty($_GET['cid']))) {
+		      $cid = $_GET['cid'];
+		    } elseif ((isset($_POST['cId'])) && (!empty($_POST['cId']))) {
+		      $cid = $_POST['cId'];
+		    }
+
+		    if ((isset($_GET['catAction'])) && (!empty($_GET['catAction']))) {
+		      $pgCatAction = $_GET['catAction'];
+		    }
+
+		    if ((isset($_GET['msg'])) && (!empty($_GET['msg']))) {
+		      $pgMsg = $_GET['msg'];
+		    }
+
+	        $pageName = 'product-categories.php';
+	        $pgTitle = 'Categories';
+	        $productsTreeMenu = 'menu-open';
+	        $productsActive = 'active';
+	        $viewCategoryActive = 'active';
 	        break;
 
 	    // Orders
