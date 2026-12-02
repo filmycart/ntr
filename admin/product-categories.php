@@ -372,7 +372,14 @@
                     categorySlugFormat: true
                 }
             },
-            errorClass: 'text-danger',
+            errorElement: 'span', 
+            errorClass: 'error invalid-feedback',
+            highlight: function (element) {
+                $(element).addClass('is-invalid');
+            },
+            unhighlight: function (element) {
+                $(element).removeClass('is-invalid');
+            },
             submitHandler: function (form) {
                 const data = $(form).serialize();
                 const categoryAction = $(form)

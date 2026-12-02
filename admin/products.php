@@ -107,8 +107,7 @@ $data = $conn->query('SELECT p.*, (SELECT GROUP_CONCAT(c.name ORDER BY c.id SEPA
                         <?php endforeach; ?>
                         <div class="col-md-4">
                             <div class="form-group">
-                                <label>Category<span class="text-danger">*</span>
-                                </label>
+                                <label>Category<span class="text-danger">*</span></label>
                                 <div id="productCategoryList">
                                 </div>
                                 <div id="productCategoryError">
@@ -117,13 +116,13 @@ $data = $conn->query('SELECT p.*, (SELECT GROUP_CONCAT(c.name ORDER BY c.id SEPA
                         </div>
                         <div class="col-md-4">
                             <div class="form-group">
-                                <label for="productImages">Product Images</label>
+                                <label for="productImages">Product Images<span class="text-danger">*</span></label>
                                 <input type="file" class="form-control" name="productImages[]" id="productImages" accept="image/jpeg,image/png,image/webp" multiple><small class="text-muted">Max 2 MB each. New uploads replace existing images.</small>
                             </div>
                         </div>
                         <div class="col-md-4">
                             <div class="form-group">
-                                <label class="d-block">Status</label>
+                                <label class="d-block">Status<span class="text-danger">*</span></label>
                                 <label class="mr-3">
                                 <input type="radio" name="productStatus" value="1"> Active</label>
                                 <label>
@@ -167,7 +166,6 @@ $data = $conn->query('SELECT p.*, (SELECT GROUP_CONCAT(c.name ORDER BY c.id SEPA
 <script src="plugins/datatables-buttons/js/buttons.html5.min.js"></script>
 <script src="plugins/datatables-buttons/js/buttons.print.min.js"></script>
 <script src="plugins/datatables-buttons/js/buttons.colVis.min.js"></script>
-
 <script>
 (function ($) {
     'use strict';
@@ -209,6 +207,7 @@ $data = $conn->query('SELECT p.*, (SELECT GROUP_CONCAT(c.name ORDER BY c.id SEPA
             container.append($('<div>', { class: 'col-md-3 col-6 mb-2' }).append(card));
         });
     }
+
     function renderCategories(categories, selected) {
         const container = $('#productCategoryList').empty();
         categories.forEach(c => {
@@ -250,6 +249,7 @@ $data = $conn->query('SELECT p.*, (SELECT GROUP_CONCAT(c.name ORDER BY c.id SEPA
             $('#add-product-modal').modal('show');
         }).fail(xhr => message(errorMessage(xhr))).always(() => busy = false);
     };
+
     $('#productList').on('click', '.product-action', function () {
         const action = $(this).attr('data-action'), id = $(this).attr('data-id');
         if (action !== 'delete') {
@@ -266,16 +266,24 @@ $data = $conn->query('SELECT p.*, (SELECT GROUP_CONCAT(c.name ORDER BY c.id SEPA
                 message(r.message);
         }).fail(xhr => message(errorMessage(xhr))).always(() => busy = false);
     });
+
     $('#productName').on('input', function () { if ($('#productAction').val() === 'create')
         $('#productSlug').val(this.value.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30).replace(/-$/, '')); });
+
     $('#productImages').on('change', function () { renderImages(this.files.length ? Array.from(this.files) : existingImages, !!this.files.length, false); });
     $.validator.addMethod('productSlugFormat', v => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v), 'Use lowercase letters, numbers and hyphens');
     const validator = form.validate({
         rules: { productName: { required: true, minlength: 3, maxlength: 100 }, productSlug: { required: true, minlength: 3, maxlength: 30, productSlugFormat: true }, productType: { required: true, minlength: 3, maxlength: 30 }, productMaterial: { required: true, minlength: 3, maxlength: 30 }, productWeight: { required: true, number: true, min: 0.000001, maxlength: 5 }, productDimension: { required: true, minlength: 2, maxlength: 5 }, productDesc: { required: true, minlength: 10, maxlength: 500 }, 'productCategory[]': { required: true } },
-        errorClass: 'text-danger', errorPlacement: function (error, element) { if (element.attr('name') === 'productCategory[]')
+        errorElement: 'span', errorClass: 'error invalid-feedback', errorPlacement: function (error, element) { if (element.attr('name') === 'productCategory[]')
             error.appendTo('#productCategoryError');
         else
             error.insertAfter(element); },
+        highlight: function (element) {
+            $(element).addClass('is-invalid');
+        },
+        unhighlight: function (element) {
+            $(element).removeClass('is-invalid');
+        },
         submitHandler: function (element) {
             if (busy)
                 return false;
@@ -304,6 +312,7 @@ $data = $conn->query('SELECT p.*, (SELECT GROUP_CONCAT(c.name ORDER BY c.id SEPA
             return false;
         }
     });
+
     $('#add-product-modal').on('hide.bs.modal', function (e) { if (busy)
         e.preventDefault(); }).on('hidden.bs.modal', function () { urls.forEach(url => URL.revokeObjectURL(url)); urls = []; });
     $('#productList').DataTable({ order: [[0, 'desc']], responsive: true, autoWidth: false, columnDefs: [{ targets: 6, orderable: false }], buttons: ['copy', 'csv', 'excel', 'pdf', 'print', 'colvis'].map(type => type === 'colvis' ? type : { extend: type, exportOptions: { columns: [0, 1, 2, 3, 4, 5] } }) }).buttons().container().appendTo('#productList_wrapper .col-md-6:eq(0)');
