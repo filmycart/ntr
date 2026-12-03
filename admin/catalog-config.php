@@ -1,12 +1,12 @@
 <?php
 	const CATALOG_TABLES = [
-	    'product_categories'       => 'Product Categories',
+	    'product_categories'       => 'Categories',
 	    'product'                  => 'Product',
 	    'attributes'               => 'Attributes',
 	    'attribute_values'         => 'Attribute Values',
-	    'product_variants'         => 'Product Variants',
+	    'product_variants'         => 'Variants',
 	    'variant_attribute_values' => 'Variant Attribute Values',
-	    'product_images'           => 'Product Images'
+	    'product_images'           => 'Images'
 	];
 
 	/**

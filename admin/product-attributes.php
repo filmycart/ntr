@@ -26,7 +26,7 @@ $data = $conn->query('SELECT id, name, status FROM attributes ORDER BY id DESC')
                         <tr>
                             <td><?= attributeEscape($row['id']) ?></td>
                             <td><?= attributeEscape($row['name']) ?></td>
-                            <td><?= (int)$row['status'] === 1 ? 'Active' : 'Inactive' ?></td>
+                            <td><?= (int)$row['status'] === 1 ? 'Active' : 'In-Active' ?></td>
                             <td>
                                 <button class="btn btn-info btn-sm" title="View" onclick="openAttribute('view','<?= attributeEscape($row['id']) ?>')"><i class="fas fa-eye"></i></button>
                                 <button class="btn btn-info btn-sm" title="Edit" onclick="openAttribute('edit','<?= attributeEscape($row['id']) ?>')"><i class="fas fa-edit"></i></button>
@@ -99,68 +99,94 @@ $data = $conn->query('SELECT id, name, status FROM attributes ORDER BY id DESC')
   <!-- AdminLTE for demo purposes -->
   <!-- <script src="dist/js/demo.js"></script> -->
 <script>
-$(function () {
-    $('#attributeList').DataTable({
-        order: [[0, 'desc']], responsive: true, autoWidth: false,
-        columnDefs: [{targets: 3, orderable: false, searchable: false}],
-        buttons: ['copy', 'csv', 'excel', 'pdf', 'print', 'colvis']
-    }).buttons().container().appendTo('#attributeList_wrapper .col-md-6:eq(0)');
+    const endpoint = 'product-attribute-src.php';
+    const page = 'admin.php?pg-url=attributes';
 
-    $('#frmAttribute').validate({
-        rules: {
-            attributeName: {required: true, maxlength: 100, normalizer: function(v) { return v.trim(); }},
-            attributeStatus: {required: true}
-        },
-        errorElement: 'span', errorClass: 'text-danger',
-        submitHandler: function (form) {
-            const data = $(form).serialize();
-            $('#attributeError').empty();
-            $('#attributeSubmit').prop('disabled', true);
-            $.post('attribute-src.php', data, null, 'json')
-                .done(function (r) {
-                    if (r.status === 'success') location.reload();
-                    else $('#attributeError').text(r.message);
-                })
-                .fail(function (x) { $('#attributeError').text(x.responseJSON?.message || 'Request failed'); })
-                .always(function () { $('#attributeSubmit').prop('disabled', false); });
-            return false;
-        }
+    $(function () {
+        $('#attributeList').DataTable({
+            order: [[0, 'desc']], responsive: true, autoWidth: false,
+            columnDefs: [{targets: 3, orderable: false, searchable: false}],
+            buttons: ['copy', 'csv', 'excel', 'pdf', 'print', 'colvis']
+        }).buttons().container().appendTo('#attributeList_wrapper .col-md-6:eq(0)');
+
+        $('#frmAttribute').validate({
+            rules: {
+                attributeName: {
+                    required: true,
+                    maxlength: 100,
+                    normalizer: function(v) { 
+                        return v.trim(); 
+                    }
+                },
+                attributeStatus: {
+                    required: true
+                }
+            },
+            messages: {
+                attributeName: {
+                    required: "Please enter the name.",
+                    maxlength: "Attribute name must not exceed 100 characters."
+                },
+                attributeStatus: {
+                    required: "Please select the status."
+                }
+            },
+            errorElement: 'div', 
+            errorClass:'text-danger',
+            submitHandler: function (form) {
+                const data = $(form).serialize();
+                $('#attributeError').empty();
+                $('#attributeSubmit').prop('disabled', true);
+                $.post(endpoint, data, null, 'json')
+                    .done(function (r) {
+                        if (r.status === 'success') {
+                            location.href=page+'&msg='+(action==='create'?1:2); 
+                        } else {
+                            $('#variantError').text(r.message);
+                        }
+                    })
+                    .fail(function (x) { $('#attributeError').text(x.responseJSON?.message || 'Request failed'); })
+                    .always(function () { $('#attributeSubmit').prop('disabled', false); });
+                return false;
+            }
+        });
     });
-});
-function openAttribute(action, id) {
-    const form = $('#frmAttribute');
-    form[0].reset();
-    form.validate().resetForm();
-    $('#attributeError').empty();
-    form.find(':input').prop('disabled', false);
-    $('#attributeSubmit').show();
-    $.getJSON('attribute-src.php', {action: action, id: id})
-        .done(function (r) {
-            if (r.status !== 'success') { alert(r.message); return; }
-            const a = r.data.attribute;
-            $('#attributeId').val(a ? a.id : '');
-            $('#attributeAction').val(a ? 'update' : 'create');
-            $('#attribute-modal-title').text(action.charAt(0).toUpperCase() + action.slice(1) + ' Attribute' + (a ? ' - ' + a.name : ''));
-            if (a) {
-                $('#attributeName').val(a.name);
-                form.find('[name=attributeStatus]').prop('checked', false).filter(function () {
-                    return this.value === String(a.status);
-                }).prop('checked', true);
-            }
-            if (action === 'view') {
-                form.find(':input').prop('disabled', true);
-                $('#attributeSubmit').hide();
-            }
-            $('#attribute-modal').modal('show');
-        }).fail(function (x) { alert(x.responseJSON?.message || 'Unable to load attribute'); });
-}
-function deleteAttribute(id) {
-    if (!confirm('Are you sure you want to delete this attribute?')) return;
-    $.post('attribute-src.php', {
-        attributeAction: 'delete', attributeId: id,
-        csrf_token: $('#frmAttribute [name=csrf_token]').val()
-    }, null, 'json').done(function (r) {
-        if (r.status === 'success') location.reload(); else alert(r.message);
-    }).fail(function (x) { alert(x.responseJSON?.message || 'Unable to delete attribute'); });
-}
+
+    function openAttribute(action, id) {
+        const form = $('#frmAttribute');
+        form[0].reset();
+        form.validate().resetForm();
+        $('#attributeError').empty();
+        form.find(':input').prop('disabled', false);
+        $('#attributeSubmit').show();
+        $.getJSON(endpoint, {action: action, id: id})
+            .done(function (r) {
+                if (r.status !== 'success') { alert(r.message); return; }
+                const a = r.data.attribute;
+                $('#attributeId').val(a ? a.id : '');
+                $('#attributeAction').val(a ? 'update' : 'create');
+                $('#attribute-modal-title').text(action.charAt(0).toUpperCase() + action.slice(1) + ' Attribute' + (a ? ' - ' + a.name : ''));
+                if (a) {
+                    $('#attributeName').val(a.name);
+                    form.find('[name=attributeStatus]').prop('checked', false).filter(function () {
+                        return this.value === String(a.status);
+                    }).prop('checked', true);
+                }
+                if (action === 'view') {
+                    form.find(':input').prop('disabled', true);
+                    $('#attributeSubmit').hide();
+                }
+                $('#attribute-modal').modal('show');
+            }).fail(function (x) { alert(x.responseJSON?.message || 'Unable to load attribute'); });
+    }
+
+    function deleteAttribute(id) {
+        if (!confirm('Are you sure you want to delete this attribute?')) return;
+        $.post(endpoint, {
+            attributeAction: 'delete', attributeId: id,
+            csrf_token: $('#frmAttribute [name=csrf_token]').val()
+        }, null, 'json').done(function (r) {
+            if (r.status === 'success') location.reload(); else alert(r.message);
+        }).fail(function (x) { alert(x.responseJSON?.message || 'Unable to delete attribute'); });
+    }
 </script>

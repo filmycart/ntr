@@ -198,7 +198,7 @@
 		      $pgMsg = $_GET['msg'];
 		    }
 
-	        $pageName = 'attributes.php';
+	        $pageName = 'product-attributes.php';
 	        $pgTitle = 'Attributes';
 	        $productsTreeMenu = 'menu-open';
 	        $productsActive = 'active';

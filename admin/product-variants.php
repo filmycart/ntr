@@ -13,7 +13,7 @@ $data = $conn->query('SELECT v.*,p.name AS product_name FROM product_variants v 
 <section class="content">
     <div class="container-fluid">
         <div class="card">
-            <div class="card-header"><h3 class="card-title">Product Variants</h3></div>
+            <div class="card-header"><h3 class="card-title">Variants</h3></div>
             <div class="card-body">
                 <div id="variantMessage" role="alert"></div>
                 <?php if (isset($_GET['msg']) && in_array($_GET['msg'], ['1','2','3'], true)): ?>
@@ -277,8 +277,17 @@ $data = $conn->query('SELECT v.*,p.name AS product_name FROM product_variants v 
             $('#variantError').empty();
             busy = true;
             $('#variantSubmit').prop('disabled',true).text('Saving...');
-            $.ajax({url:endpoint,type:'POST',data:$(element).serialize(),dataType:'json'}).done(r => {
-                if (r.status === 'success') location.href=page+'&msg='+(action==='create'?1:2); else $('#variantError').text(r.message);
+            $.ajax({
+                url:endpoint,
+                type:'POST',
+                data:$(element).serialize(),
+                dataType:'json'
+            }).done(r => {
+                if (r.status === 'success') {
+                    location.href=page+'&msg='+(action==='create'?1:2); 
+                } else {
+                    $('#variantError').text(r.message);
+                }
             }).fail(xhr => $('#variantError').text(errorMessage(xhr))).always(() => {
                 busy=false; $('#variantSubmit').prop('disabled',false).text('Submit');
             });
