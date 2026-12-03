@@ -17,8 +17,20 @@ $data = $conn->query('SELECT v.id, v.value, a.name AS attribute_name FROM attrib
             <div class="card-header"><h3 class="card-title">Attribute Values</h3></div>
             <div class="card-body">
                 <div id="attributeValueMessage" role="alert"></div>
-                <?php if (isset($_GET['msg']) && in_array($_GET['msg'], ['1','2','3'], true)): ?>
-                    <div class="alert alert-success"><?= ['1'=>'Attribute value created successfully','2'=>'Attribute value updated successfully','3'=>'Attribute value deleted successfully'][$_GET['msg']] ?></div>
+                <?php if (isset($_GET['msg']) && in_array($_GET['msg'], ['1','2'], true)): ?>
+                    <div class="alert alert-success"><i class="icon fas fa-check-circle"></i><?= ['1'=>'Attribute value created successfully','2'=>'Attribute value updated successfully','3'=>'Attribute value deleted successfully'][$_GET['msg']]?>
+                        <button type="button" class="close"Z data-dismiss="alert" aria-label="Close">
+                          <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                <?php endif; ?>
+                <?php if (isset($_GET['msg']) && in_array($_GET['msg'], ['3'], true)): ?>
+                    <div class="alert alert-danger"><i class="icon fas fa-check-circle"></i><?= ['3'=>'Product deleted successfully'][$_GET['msg']] ?>
+                      <button type="button" class="close"Z
+                              data-dismiss="alert" aria-label="Close">
+                          <span aria-hidden="true">&times;</span>
+                      </button>
+                    </div>
                 <?php endif; ?>
                 <div class="text-right mb-3">
                     <button type="button" class="btn btn-info btn-sm" onclick="openAttributeValue('add')">Create Attribute Value</button>
@@ -29,7 +41,7 @@ $data = $conn->query('SELECT v.id, v.value, a.name AS attribute_name FROM attrib
                     <?php while ($row = $data->fetch_assoc()): ?>
                         <tr>
                             <?php foreach (['id','attribute_name','value'] as $field): ?>
-                                <td><?= attributeValueEscape($row[$field]) ?></td>
+                                <td><?=attributeValueEscape($row[$field])?></td>
                             <?php endforeach; ?>
                             <td class="text-nowrap">
                                 <?php foreach (['view'=>'eye','edit'=>'edit','delete'=>'trash-alt'] as $action=>$icon): ?>
@@ -53,7 +65,7 @@ $data = $conn->query('SELECT v.id, v.value, a.name AS attribute_name FROM attrib
         <div class="modal-body">
             <div id="attributeValueError" class="text-danger mb-2" role="alert"></div>
             <form id="frmAttributeValue" method="post">
-                <input type="hidden" name="csrf_token" value="<?= attributeValueEscape($_SESSION['attribute_value_csrf']) ?>">
+                <input type="hidden" name="csrf_token" value="<?=attributeValueEscape($_SESSION['attribute_value_csrf'])?>">
                 <input type="hidden" name="attributeValueId" id="attributeValueId">
                 <input type="hidden" name="attributeValueAction" id="attributeValueAction">
                 <div class="row">
@@ -96,7 +108,7 @@ $data = $conn->query('SELECT v.id, v.value, a.name AS attribute_name FROM attrib
 (function ($) {
     'use strict';
     const form = $('#frmAttributeValue');
-    const endpoint = 'product--attribute-value-src.php';
+    const endpoint = 'product-attribute-value-src.php';
     const page = 'admin.php?pg-url=attribute-values';
     let busy = false;
     function errorMessage(xhr) {

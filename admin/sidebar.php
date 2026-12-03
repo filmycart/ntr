@@ -78,7 +78,7 @@
             role="menu"
             data-accordion="false">
           <li class="nav-item <?=$productsTreeMenu ?>">
-              <a href="#" class="nav-link <?= $productsActive ?>">
+              <a href="#" class="nav-link <?=$productsActive?>">
                   <i class="nav-icon fas fa-boxes"></i>
                   <p>Catalog
                       <i class="right fas fa-angle-left"></i>
@@ -87,7 +87,7 @@
               <ul class="nav nav-treeview">
                   <li class="nav-item">
                       <a href="admin.php?pg-url=products"
-                         class="nav-link <?=$viewProductActive ?>">
+                         class="nav-link <?=$viewProductActive?>">
                           <i class="nav-icon fas fa-box-open"></i>
                           <p>Products</p>
                       </a>
@@ -96,7 +96,7 @@
               <ul class="nav nav-treeview">
                   <li class="nav-item">
                       <a href="admin.php?pg-url=categories"
-                         class="nav-link <?=$viewCategoryActive ?>">
+                         class="nav-link <?=$viewCategoryActive?>">
                           <i class="nav-icon fas fas fa-sitemap"></i>
                           <p>Categories</p>
                       </a>
@@ -105,7 +105,7 @@
               <ul class="nav nav-treeview">
                   <li class="nav-item">
                       <a href="admin.php?pg-url=variants"
-                         class="nav-link <?=$viewProdVariantActive ?>">
+                         class="nav-link <?=$viewProdVariantActive?>">
                           <i class="nav-icon fas fas fa-layer-group"></i>
                           <p>Variants</p>
                       </a>
@@ -114,12 +114,21 @@
               <ul class="nav nav-treeview">
                 <li class="nav-item">
                     <a href="admin.php?pg-url=attributes"
-                       class="nav-link <?= $viewProdAttributeActive ?>">
+                       class="nav-link <?=$viewProdAttributeActive?>">
                         <i class="nav-icon fas fa-sliders-h"></i>
                         <p>Attributes</p>
                     </a>
                 </li>
               </ul>
+              <ul class="nav nav-treeview">
+                <li class="nav-item">
+                    <a href="admin.php?pg-url=attribute-values"
+                       class="nav-link <?=$viewProdAttributeValuesActive?>">
+                        <i class="nav-icon fas fa-list-alt"></i>
+                        <p>Attribute Values</p>
+                    </a>
+                </li>
+              </ul>             
           </li>
         </ul>
         <!-- Orders -->

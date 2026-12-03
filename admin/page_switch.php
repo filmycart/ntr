@@ -11,7 +11,7 @@
 	$addProductActive = $viewProductActive = '';
 
 	$categoryTreeMenu = $categoriesActive = '';
-	$addCategoryActive = $viewCategoryActive = $viewProdVariantActive = $viewProdAttributeActive = '';
+	$addCategoryActive = $viewCategoryActive = $viewProdVariantActive = $viewProdAttributeActive = $viewProdAttributeValuesActive = '';
 
 	$ordersTreeMenu = $ordersActive = '';
 	$newOrdersActive = $allOrdersActive = '';
@@ -220,11 +220,11 @@
 		      $pgMsg = $_GET['msg'];
 		    }
 
-	        $pageName = 'product-attributes.php';
-	        $pgTitle = 'Attributes';
+	        $pageName = 'product-attribute-values.php';
+	        $pgTitle = 'Attribute Values';
 	        $productsTreeMenu = 'menu-open';
 	        $productsActive = 'active';
-	        $viewProdAttributeActive = 'active';
+	        $viewProdAttributeValuesActive = 'active';
 	        break;
 
 	    // Orders
