@@ -11,7 +11,111 @@ function productEscape($value)
 {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
-$data = $conn->query('SELECT p.*, (SELECT GROUP_CONCAT(c.name ORDER BY c.id SEPARATOR ", ") FROM product_categories c WHERE FIND_IN_SET(c.id,p.category_id)) AS category_names FROM product p ORDER BY p.id DESC');
+
+/*$data = $conn->query('SELECT p.*, (SELECT GROUP_CONCAT(c.name ORDER BY c.id SEPARATOR ", ") FROM product_categories c WHERE FIND_IN_SET(c.id,p.category_id)) AS category_names FROM product p ORDER BY p.id DESC');*/
+
+$data = $conn->query("
+    SELECT
+        p.*,
+        (
+            SELECT GROUP_CONCAT(
+                c.name
+                ORDER BY c.id
+                SEPARATOR ', '
+            )
+            FROM product_categories AS c
+            WHERE FIND_IN_SET(c.id, p.category_id)
+        ) AS category_names,
+
+        variants.variant_ids,
+        variants.sku,
+        variants.combination_key,
+        variants.price,
+        variants.sale_price,
+        variants.stock,
+        variants.variant_status,
+        variants.attribute_details,
+        COALESCE(variants.total_variants, 0) AS total_variants,
+        COALESCE(variants.total_stock, 0) AS total_stock
+
+    FROM product AS p
+
+    LEFT JOIN (
+        SELECT
+            pv.product_id,
+
+            GROUP_CONCAT(
+                pv.id ORDER BY pv.id DESC
+            ) AS variant_ids,
+
+            GROUP_CONCAT(
+                pv.sku ORDER BY pv.id DESC
+            ) AS sku,
+
+            GROUP_CONCAT(
+                pv.combination_key ORDER BY pv.id DESC
+            ) AS combination_key,
+
+            GROUP_CONCAT(
+                pv.price ORDER BY pv.id DESC
+            ) AS price,
+
+            GROUP_CONCAT(
+                COALESCE(pv.sale_price, 'NULL')
+                ORDER BY pv.id DESC
+            ) AS sale_price,
+
+            GROUP_CONCAT(
+                pv.stock ORDER BY pv.id DESC
+            ) AS stock,
+
+            GROUP_CONCAT(
+                pv.status ORDER BY pv.id DESC
+            ) AS variant_status,
+
+            GROUP_CONCAT(
+                COALESCE(va.attribute_details, '')
+                ORDER BY pv.id DESC
+                SEPARATOR ' | '
+            ) AS attribute_details,
+
+            COUNT(pv.id) AS total_variants,
+
+            SUM(pv.stock) AS total_stock
+
+        FROM product_variants AS pv
+
+        LEFT JOIN (
+            SELECT
+                vav.variant_id,
+
+                GROUP_CONCAT(
+                    CONCAT(a.name, ': ', av.value)
+                    ORDER BY a.id
+                    SEPARATOR ', '
+                ) AS attribute_details
+
+            FROM variant_attribute_values AS vav
+
+            INNER JOIN attributes AS a
+                ON a.id = vav.attribute_id
+
+            INNER JOIN attribute_values AS av
+                ON av.id = vav.attribute_value_id
+                AND av.attribute_id = vav.attribute_id
+
+            GROUP BY vav.variant_id
+
+        ) AS va
+            ON va.variant_id = pv.id
+
+        GROUP BY pv.product_id
+
+    ) AS variants
+        ON variants.product_id = p.id
+
+    ORDER BY p.name DESC
+");
 ?>
 
 <!-- DataTables -->
@@ -25,8 +129,6 @@ $data = $conn->query('SELECT p.*, (SELECT GROUP_CONCAT(c.name ORDER BY c.id SEPA
                 <h3 class="card-title">Products</h3>
             </div>
             <div class="card-body">
-                <div id="productMessage" role="alert">
-                </div>
                 <?php if (isset($_GET['msg']) && in_array($_GET['msg'], ['1','2'], true)): ?>
                     <div class="alert alert-success"><i class="icon fas fa-check-circle"></i><?=['1'=>'Product created successfully','2'=>'Product updated successfully'][$_GET['msg']] ?>
                       <button type="button" class="close"Z
@@ -43,6 +145,7 @@ $data = $conn->query('SELECT p.*, (SELECT GROUP_CONCAT(c.name ORDER BY c.id SEPA
                       </button>
                     </div>
                 <?php endif; ?>
+                <div id="productMessage" role="alert"></div>
                 <div class="text-right mb-3">
                     <button type="button" class="btn btn-info btn-sm" onclick="openProduct('add')">Create Product</button>
                 </div>
@@ -51,22 +154,33 @@ $data = $conn->query('SELECT p.*, (SELECT GROUP_CONCAT(c.name ORDER BY c.id SEPA
                         <tr>
                             <th>ID</th>
                             <th>Name</th>
-                            <th>Description</th>
                             <th>Slug</th>
-                            <th>Category</th>
-                            <th>Status</th>
+                            <th>SKU</th>
+                            <th>Price</th>
+                            <th>Sale Price</th>
+                            <th>Stock</th>
+                            <!-- <th>Category</th>
+                            <th>Status</th> -->
                             <th>Action</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <?php while ($row = $data->fetch_assoc()): ?>
+                        <?php 
+                            while ($row = $data->fetch_assoc()):
+                        ?>
                             <tr>
-                                <?php foreach (['id','name','description','slug','category_names'] as $field): ?>
+                                <?php 
+                                    foreach (['id','name','slug','sku','price','sale_price','stock'] as $field): 
+                                ?>
                                     <td><?= productEscape($row[$field] ?? '') ?></td>
-                                <?php endforeach; ?>
-                                <td><?= (int)$row['status'] === 1 ? 'Active' : 'Inactive' ?></td>
+                                <?php 
+                                    endforeach; 
+                                ?>
+                                <!-- <td><?= (int)$row['status'] === 1 ? 'Active' : 'Inactive' ?></td> -->
                                 <td class="text-nowrap">
-                                    <?php foreach (['view'=>'eye','edit'=>'edit','delete'=>'trash-alt'] as $action=>$icon): ?>
+                                    <?php 
+                                        foreach (['view'=>'eye','edit'=>'edit','delete'=>'trash-alt'] as $action=>$icon): 
+                                    ?>
                                         <button type="button" class="btn btn-sm <?= $action === 'delete' ? 'btn-danger' : 'btn-info' ?> product-action" data-action="<?= $action ?>" data-id="<?= productEscape($row['id']) ?>" title="<?= ucfirst($action) ?>"><i class="fas fa-<?= $icon ?>"></i>
                                         </button>
                                     <?php endforeach; ?>
@@ -273,8 +387,93 @@ $data = $conn->query('SELECT p.*, (SELECT GROUP_CONCAT(c.name ORDER BY c.id SEPA
     $('#productImages').on('change', function () { renderImages(this.files.length ? Array.from(this.files) : existingImages, !!this.files.length, false); });
     $.validator.addMethod('productSlugFormat', v => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v), 'Use lowercase letters, numbers and hyphens');
     const validator = form.validate({
-        rules: { productName: { required: true, minlength: 3, maxlength: 100 }, productSlug: { required: true, minlength: 3, maxlength: 30, productSlugFormat: true }, productType: { required: true, minlength: 3, maxlength: 30 }, productMaterial: { required: true, minlength: 3, maxlength: 30 }, productWeight: { required: true, number: true, min: 0.000001, maxlength: 5 }, productDimension: { required: true, minlength: 2, maxlength: 5 }, productDesc: { required: true, minlength: 10, maxlength: 500 }, 'productCategory[]': { required: true } },
-        errorElement: 'span', errorClass: 'error invalid-feedback', errorPlacement: function (error, element) { if (element.attr('name') === 'productCategory[]')
+        rules: {
+            productName: {
+                required: true,
+                minlength: 3,
+                maxlength: 100
+            },
+            productSlug: {
+                required: true,
+                minlength: 3,
+                maxlength: 30,
+                productSlugFormat: true
+            },
+            productType: {
+                required: true,
+                minlength: 3,
+                maxlength: 30
+            },
+            productMaterial: {
+                required: true,
+                minlength: 3,
+                maxlength: 30
+            },
+            productWeight: {
+                required: true,
+                number: true,
+                min: 0.000001,
+                maxlength: 5
+            },
+            productDimension: {
+                required: true,
+                minlength: 2,
+                maxlength: 5
+            },
+            productDesc: {
+                required: true,
+                minlength: 10,
+                maxlength: 500
+            },
+            'productCategory[]': {
+                required: true
+            }
+        },
+        messages: {
+          productName: {
+              required: "Please enter name",
+              minlength: "Minimum 3 characters required",
+              maxlength: "Maximum 100 characters allowed"
+          },
+          productSlug: {
+              required: "Please enter slug",
+              minlength: "Minimum 3 characters required",
+              maxlength: "Maximum 30 characters allowed"
+          },
+          productType: {
+              required: "Please enter type",
+              minlength: "Minimum 3 characters required",
+              maxlength: "Maximum 10 characters allowed"
+          },
+          productMaterial: {
+              required: "Please enter material",
+              minlength: "Minimum 3 characters required",
+              maxlength: "Maximum 30 characters allowed"
+          },
+          productWeight: {
+              required: "Please enter weight",
+              minlength: "Minimum 2 characters required",
+              maxlength: "Maximum 5 characters allowed",
+              number: 'Please enter only number'
+          },
+          productDimension: {
+              required: "Please enter dimension",
+              minlength: "Minimum 2 characters required",
+              maxlength: "Maximum 5 characters allowed"
+          },
+          productDesc: {
+              required: "Please enter description",
+              minlength: "Minimum 10 characters required",
+              maxlength: "Maximum 500 characters allowed"
+          },
+          'productCategory[]': {
+            required: 'Please select at least one category'/*,
+            minCategory: 'Please select at least one category'*/
+          }
+        },
+        errorElement: 'span', 
+        errorClass: 'error invalid-feedback',
+        errorPlacement: function (error, element) { if (element.attr('name') === 'productCategory[]')
             error.appendTo('#productCategoryError');
         else
             error.insertAfter(element); },

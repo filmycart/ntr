@@ -11,7 +11,7 @@
 	$addProductActive = $viewProductActive = '';
 
 	$categoryTreeMenu = $categoriesActive = '';
-	$addCategoryActive = $viewCategoryActive = '';
+	$addCategoryActive = $viewCategoryActive = $viewProdVariantActive = $viewProdAttributeActive = $viewProdAttributeValuesActive = '';
 
 	$ordersTreeMenu = $ordersActive = '';
 	$newOrdersActive = $allOrdersActive = '';
@@ -27,7 +27,7 @@
 
 	$pageName = $pgTitle = $pgSlAction = $pgPrAction = $pgMsg = '';
 
-	$sid = $pid = '';
+	$sid = $pid = $cid = $vid = '';
 	// Switch Case
 	switch ($pgUrl) {
 		case 'catalog':
@@ -159,6 +159,72 @@
 	        $productsTreeMenu = 'menu-open';
 	        $productsActive = 'active';
 	        $viewCategoryActive = 'active';
+	        break;
+
+	    case 'variants':
+	    	if ((isset($_GET['id'])) && (!empty($_GET['id']))) {
+		      $vid = $_GET['id'];
+		    } elseif ((isset($_POST['vId'])) && (!empty($_POST['vId']))) {
+		      $vid = $_POST['vId'];
+		    }
+
+		    if ((isset($_GET['catAction'])) && (!empty($_GET['catAction']))) {
+		      $pgCatAction = $_GET['catAction'];
+		    }
+
+		    if ((isset($_GET['msg'])) && (!empty($_GET['msg']))) {
+		      $pgMsg = $_GET['msg'];
+		    }
+
+	        $pageName = 'product-variants.php';
+	        $pgTitle = 'Variants';
+	        $productsTreeMenu = 'menu-open';
+	        $productsActive = 'active';
+	        $viewProdVariantActive = 'active';
+	        break;
+
+	    case 'attributes':
+	    	if ((isset($_GET['cid'])) && (!empty($_GET['cid']))) {
+		      $cid = $_GET['cid'];
+		    } elseif ((isset($_POST['cId'])) && (!empty($_POST['cId']))) {
+		      $cid = $_POST['cId'];
+		    }
+
+		    if ((isset($_GET['catAction'])) && (!empty($_GET['catAction']))) {
+		      $pgCatAction = $_GET['catAction'];
+		    }
+
+		    if ((isset($_GET['msg'])) && (!empty($_GET['msg']))) {
+		      $pgMsg = $_GET['msg'];
+		    }
+
+	        $pageName = 'product-attributes.php';
+	        $pgTitle = 'Attributes';
+	        $productsTreeMenu = 'menu-open';
+	        $productsActive = 'active';
+	        $viewProdAttributeActive = 'active';
+	        break;
+
+	    case 'attribute-values':
+	    	if ((isset($_GET['cid'])) && (!empty($_GET['cid']))) {
+		      $cid = $_GET['cid'];
+		    } elseif ((isset($_POST['cId'])) && (!empty($_POST['cId']))) {
+		      $cid = $_POST['cId'];
+		    }
+
+		    if ((isset($_GET['catAction'])) && (!empty($_GET['catAction']))) {
+		      $pgCatAction = $_GET['catAction'];
+		    }
+
+		    if ((isset($_GET['msg'])) && (!empty($_GET['msg']))) {
+		      $pgMsg = $_GET['msg'];
+		    }
+
+	        $pageName = 'product-attribute-values.php';
+	        $pgTitle = 'Attribute Values';
+	        $productsTreeMenu = 'menu-open';
+	        $productsActive = 'active';
+	        $viewProdAttributeValuesActive = 'active';
 	        break;
 
 	    // Orders
