@@ -177,7 +177,7 @@
 		    }
 
 	        $pageName = 'product-variants.php';
-	        $pgTitle = 'Categories';
+	        $pgTitle = 'Variants';
 	        $productsTreeMenu = 'menu-open';
 	        $productsActive = 'active';
 	        $viewProdVariantActive = 'active';
@@ -199,7 +199,7 @@
 		    }
 
 	        $pageName = 'attributes.php';
-	        $pgTitle = 'Categories';
+	        $pgTitle = 'Attributes';
 	        $productsTreeMenu = 'menu-open';
 	        $productsActive = 'active';
 	        $viewProdAttributeActive = 'active';
