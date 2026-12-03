@@ -273,8 +273,93 @@ $data = $conn->query('SELECT p.*, (SELECT GROUP_CONCAT(c.name ORDER BY c.id SEPA
     $('#productImages').on('change', function () { renderImages(this.files.length ? Array.from(this.files) : existingImages, !!this.files.length, false); });
     $.validator.addMethod('productSlugFormat', v => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v), 'Use lowercase letters, numbers and hyphens');
     const validator = form.validate({
-        rules: { productName: { required: true, minlength: 3, maxlength: 100 }, productSlug: { required: true, minlength: 3, maxlength: 30, productSlugFormat: true }, productType: { required: true, minlength: 3, maxlength: 30 }, productMaterial: { required: true, minlength: 3, maxlength: 30 }, productWeight: { required: true, number: true, min: 0.000001, maxlength: 5 }, productDimension: { required: true, minlength: 2, maxlength: 5 }, productDesc: { required: true, minlength: 10, maxlength: 500 }, 'productCategory[]': { required: true } },
-        errorElement: 'span', errorClass: 'error invalid-feedback', errorPlacement: function (error, element) { if (element.attr('name') === 'productCategory[]')
+        rules: {
+            productName: {
+                required: true,
+                minlength: 3,
+                maxlength: 100
+            },
+            productSlug: {
+                required: true,
+                minlength: 3,
+                maxlength: 30,
+                productSlugFormat: true
+            },
+            productType: {
+                required: true,
+                minlength: 3,
+                maxlength: 30
+            },
+            productMaterial: {
+                required: true,
+                minlength: 3,
+                maxlength: 30
+            },
+            productWeight: {
+                required: true,
+                number: true,
+                min: 0.000001,
+                maxlength: 5
+            },
+            productDimension: {
+                required: true,
+                minlength: 2,
+                maxlength: 5
+            },
+            productDesc: {
+                required: true,
+                minlength: 10,
+                maxlength: 500
+            },
+            'productCategory[]': {
+                required: true
+            }
+        },
+        messages: {
+          productName: {
+              required: "Please enter name",
+              minlength: "Minimum 3 characters required",
+              maxlength: "Maximum 100 characters allowed"
+          },
+          productSlug: {
+              required: "Please enter slug",
+              minlength: "Minimum 3 characters required",
+              maxlength: "Maximum 30 characters allowed"
+          },
+          productType: {
+              required: "Please enter type",
+              minlength: "Minimum 3 characters required",
+              maxlength: "Maximum 10 characters allowed"
+          },
+          productMaterial: {
+              required: "Please enter material",
+              minlength: "Minimum 3 characters required",
+              maxlength: "Maximum 30 characters allowed"
+          },
+          productWeight: {
+              required: "Please enter weight",
+              minlength: "Minimum 2 characters required",
+              maxlength: "Maximum 5 characters allowed",
+              number: 'Please enter only number'
+          },
+          productDimension: {
+              required: "Please enter dimension",
+              minlength: "Minimum 2 characters required",
+              maxlength: "Maximum 5 characters allowed"
+          },
+          productDesc: {
+              required: "Please enter description",
+              minlength: "Minimum 10 characters required",
+              maxlength: "Maximum 500 characters allowed"
+          },
+          'productCategory[]': {
+            required: 'Please select at least one category'/*,
+            minCategory: 'Please select at least one category'*/
+          }
+        },
+        errorElement: 'span', 
+        errorClass: 'error invalid-feedback',
+        errorPlacement: function (error, element) { if (element.attr('name') === 'productCategory[]')
             error.appendTo('#productCategoryError');
         else
             error.insertAfter(element); },
