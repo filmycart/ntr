@@ -25,8 +25,6 @@ $data = $conn->query('SELECT p.*, (SELECT GROUP_CONCAT(c.name ORDER BY c.id SEPA
                 <h3 class="card-title">Products</h3>
             </div>
             <div class="card-body">
-                <div id="productMessage" role="alert">
-                </div>
                 <?php if (isset($_GET['msg']) && in_array($_GET['msg'], ['1','2'], true)): ?>
                     <div class="alert alert-success"><i class="icon fas fa-check-circle"></i><?=['1'=>'Product created successfully','2'=>'Product updated successfully'][$_GET['msg']] ?>
                       <button type="button" class="close"Z
@@ -43,6 +41,7 @@ $data = $conn->query('SELECT p.*, (SELECT GROUP_CONCAT(c.name ORDER BY c.id SEPA
                       </button>
                     </div>
                 <?php endif; ?>
+                <div id="productMessage" role="alert"></div>
                 <div class="text-right mb-3">
                     <button type="button" class="btn btn-info btn-sm" onclick="openProduct('add')">Create Product</button>
                 </div>

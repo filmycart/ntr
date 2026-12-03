@@ -205,6 +205,28 @@
 	        $viewProdAttributeActive = 'active';
 	        break;
 
+	    case 'attribute-values':
+	    	if ((isset($_GET['cid'])) && (!empty($_GET['cid']))) {
+		      $cid = $_GET['cid'];
+		    } elseif ((isset($_POST['cId'])) && (!empty($_POST['cId']))) {
+		      $cid = $_POST['cId'];
+		    }
+
+		    if ((isset($_GET['catAction'])) && (!empty($_GET['catAction']))) {
+		      $pgCatAction = $_GET['catAction'];
+		    }
+
+		    if ((isset($_GET['msg'])) && (!empty($_GET['msg']))) {
+		      $pgMsg = $_GET['msg'];
+		    }
+
+	        $pageName = 'product-attributes.php';
+	        $pgTitle = 'Attributes';
+	        $productsTreeMenu = 'menu-open';
+	        $productsActive = 'active';
+	        $viewProdAttributeActive = 'active';
+	        break;
+
 	    // Orders
 	    case 'new-orders':
 	        $pageName = 'view-received-order.php';

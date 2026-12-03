@@ -1,11 +1,16 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) session_start();
-if (empty($_SESSION['login_id'])) { echo 'Login required'; return; }
-$_SESSION['attribute_csrf'] ??= bin2hex(random_bytes(32));
-function attributeEscape($value) {
-    return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
-}
-$data = $conn->query('SELECT id, name, status FROM attributes ORDER BY id DESC');
+    if (session_status() === PHP_SESSION_NONE) session_start();
+    if (empty($_SESSION['login_id'])) { 
+        echo 'Login required'; return; 
+    }
+    
+    $_SESSION['attribute_csrf'] ??= bin2hex(random_bytes(32));
+
+    function attributeEscape($value) {
+        return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
+    }
+    
+    $data = $conn->query('SELECT id, name, status FROM attributes ORDER BY id DESC');
 ?>
   <!-- DataTables -->
   <link rel="stylesheet" href="plugins/datatables-bs4/css/dataTables.bootstrap4.min.css">
@@ -16,6 +21,23 @@ $data = $conn->query('SELECT id, name, status FROM attributes ORDER BY id DESC')
         <div class="card">
             <div class="card-header"><h3 class="card-title">Attributes</h3></div>
             <div class="card-body">
+                <?php if (isset($_GET['msg']) && in_array($_GET['msg'], ['1','2'], true)): ?>
+                    <div class="alert alert-success"><i class="icon fas fa-check-circle"></i><?=['1'=>'Attribute created successfully','2'=>'Attribute updated successfully'][$_GET['msg']] ?>
+                      <button type="button" class="close"Z
+                              data-dismiss="alert" aria-label="Close">
+                          <span aria-hidden="true">&times;</span>
+                      </button>
+                    </div>
+                <?php endif; ?>
+                <?php if (isset($_GET['msg']) && in_array($_GET['msg'], ['3'], true)): ?>
+                    <div class="alert alert-danger"><i class="icon fas fa-check-circle"></i><?= ['3'=>'Attribute deleted successfully'][$_GET['msg']] ?>
+                      <button type="button" class="close"Z
+                              data-dismiss="alert" aria-label="Close">
+                          <span aria-hidden="true">&times;</span>
+                      </button>
+                    </div>
+                <?php endif; ?>
+                <div id="productAttributesMessage" role="alert"></div>
                 <div class="text-right mb-3">
                     <button class="btn btn-info btn-sm" onclick="openAttribute('add')">Create Attribute</button>
                 </div>
@@ -50,7 +72,7 @@ $data = $conn->query('SELECT id, name, status FROM attributes ORDER BY id DESC')
             <div class="modal-body">
                 <div id="attributeError" class="text-danger mb-2" role="alert"></div>
                 <form id="frmAttribute" method="post">
-                    <input type="hidden" name="csrf_token" value="<?= attributeEscape($_SESSION['attribute_csrf']) ?>">
+                    <input type="hidden" name="csrf_token" value="<?=attributeEscape($_SESSION['attribute_csrf'])?>">
                     <input type="hidden" name="attributeId" id="attributeId">
                     <input type="hidden" name="attributeAction" id="attributeAction">
                     <div class="row">
@@ -64,7 +86,7 @@ $data = $conn->query('SELECT id, name, status FROM attributes ORDER BY id DESC')
                             <div class="form-group">
                                 <label class="d-block">Status <span class="text-danger">*</span></label>
                                 <label class="mr-3"><input type="radio" name="attributeStatus" value="1" checked> Active</label>
-                                <label><input type="radio" name="attributeStatus" value="2"> Inactive</label>
+                                <label><input type="radio" name="attributeStatus" value="2">In-Active</label>
                             </div>
                         </div>
                     </div>
@@ -101,7 +123,7 @@ $data = $conn->query('SELECT id, name, status FROM attributes ORDER BY id DESC')
 <script>
     const endpoint = 'product-attribute-src.php';
     const page = 'admin.php?pg-url=attributes';
-
+    
     $(function () {
         $('#attributeList').DataTable({
             order: [[0, 'desc']], responsive: true, autoWidth: false,
@@ -138,9 +160,11 @@ $data = $conn->query('SELECT id, name, status FROM attributes ORDER BY id DESC')
                 $('#attributeError').empty();
                 $('#attributeSubmit').prop('disabled', true);
                 $.post(endpoint, data, null, 'json')
-                    .done(function (r) {
+                    .done(function (r) {                    
+                        var submitAction = $('#attributeAction').val();
+
                         if (r.status === 'success') {
-                            location.href=page+'&msg='+(action==='create'?1:2); 
+                            location.href=page+'&msg='+(submitAction==='create'?1:2); 
                         } else {
                             $('#variantError').text(r.message);
                         }
@@ -151,6 +175,16 @@ $data = $conn->query('SELECT id, name, status FROM attributes ORDER BY id DESC')
             }
         });
     });
+
+    function errorMessage(xhr) { 
+        return xhr.responseJSON?.message || 'Unable to complete request'; 
+    }
+    
+    function message(text) { 
+        $('#productAttributesMessage').empty().append($('<div>', {
+         class: 'alert alert-danger' 
+        }).text(text)); 
+    }
 
     function openAttribute(action, id) {
         const form = $('#frmAttribute');
@@ -186,7 +220,11 @@ $data = $conn->query('SELECT id, name, status FROM attributes ORDER BY id DESC')
             attributeAction: 'delete', attributeId: id,
             csrf_token: $('#frmAttribute [name=csrf_token]').val()
         }, null, 'json').done(function (r) {
-            if (r.status === 'success') location.reload(); else alert(r.message);
+            if (r.status === 'success') {
+                location.href=page+'&msg=3'; 
+            } else {
+                $('#variantError').text(r.message);
+            }
         }).fail(function (x) { alert(x.responseJSON?.message || 'Unable to delete attribute'); });
     }
 </script>
