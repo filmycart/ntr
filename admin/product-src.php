@@ -254,7 +254,7 @@ try {
         | Get product details
         */
 
-        $product = productQuery(
+        /*$product = productQuery(
             $conn,
             'SELECT
                 p.*,
@@ -271,7 +271,110 @@ try {
              WHERE p.id = ?',
             's',
             $id
-        )->fetch_assoc();
+        )->fetch_assoc();*/
+
+        $product = productQuery(
+                    $conn,
+                    'SELECT
+                        p.*,
+                        (
+                            SELECT GROUP_CONCAT(
+                                c.name
+                                ORDER BY c.id
+                                SEPARATOR ", "
+                            )
+                            FROM product_categories AS c
+                            WHERE FIND_IN_SET(c.id, p.category_id)
+                        ) AS category_names,
+
+                        pv.variant_ids,
+                        pv.sku,
+                        pv.combination_key,
+                        pv.price,
+                        pv.sale_price,
+                        pv.stock,
+                        pv.variant_status,
+                        pv.attribute_details
+
+                    FROM product AS p
+
+                    LEFT JOIN (
+                        SELECT
+                            v.product_id,
+
+                            GROUP_CONCAT(
+                                v.id ORDER BY v.id DESC
+                            ) AS variant_ids,
+
+                            GROUP_CONCAT(
+                                v.sku ORDER BY v.id DESC
+                            ) AS sku,
+
+                            GROUP_CONCAT(
+                                COALESCE(v.combination_key, "")
+                                ORDER BY v.id DESC
+                            ) AS combination_key,
+
+                            GROUP_CONCAT(
+                                v.price ORDER BY v.id DESC
+                            ) AS price,
+
+                            GROUP_CONCAT(
+                                COALESCE(v.sale_price, "NULL")
+                                ORDER BY v.id DESC
+                            ) AS sale_price,
+
+                            GROUP_CONCAT(
+                                v.stock ORDER BY v.id DESC
+                            ) AS stock,
+
+                            GROUP_CONCAT(
+                                v.status ORDER BY v.id DESC
+                            ) AS variant_status,
+
+                            GROUP_CONCAT(
+                                COALESCE(va.attribute_details, "")
+                                ORDER BY v.id DESC
+                                SEPARATOR " | "
+                            ) AS attribute_details
+
+                        FROM product_variants AS v
+
+                        LEFT JOIN (
+                            SELECT
+                                vav.variant_id,
+
+                                GROUP_CONCAT(
+                                    CONCAT(a.name, ": ", av.value)
+                                    ORDER BY a.id
+                                    SEPARATOR ", "
+                                ) AS attribute_details
+
+                            FROM variant_attribute_values AS vav
+
+                            INNER JOIN attributes AS a
+                                ON a.id = vav.attribute_id
+
+                            INNER JOIN attribute_values AS av
+                                ON av.id = vav.attribute_value_id
+                                AND av.attribute_id = vav.attribute_id
+
+                            GROUP BY vav.variant_id
+
+                        ) AS va
+                            ON va.variant_id = v.id
+
+                        GROUP BY v.product_id
+
+                    ) AS pv
+                        ON pv.product_id = p.id
+
+                    WHERE p.id = ?',
+
+                    's',
+                    $id
+
+                )->fetch_assoc();
 
         if (!$product) {
             productResponse(
