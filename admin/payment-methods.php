@@ -227,6 +227,7 @@ try {
             modal.modal('show');
         }).fail(xhr => message(errorMessage(xhr))).always(() => busy = false);
     };
+
     $('#paymentList').on('click', '.payment-action', function () {
         const action = $(this).attr('data-action');
         const id = $(this).attr('data-id');
@@ -234,7 +235,7 @@ try {
             openPayment(action, id);
             return;
         }
-        if (busy || !confirm('Delete this payment method? If already used in orders, set it inactive instead.')) return;
+        if (busy || !confirm('Delete this payment method? If already used in orders, set it In-Active instead.')) return;
         busy = true;
         $.post(endpoint, {
             paymentAction: 'delete', paymentId: id,
@@ -244,22 +245,29 @@ try {
             else message(r.message);
         }).fail(xhr => message(errorMessage(xhr))).always(() => busy = false);
     });
+
     $('#paymentName').on('input', function () {
         if ($('#paymentAction').val() === 'create' && !$('#paymentCode').data('manual')) {
             $('#paymentCode').val(this.value.toLowerCase().trim().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 50).replace(/_$/, ''));
         }
     });
+
     $('#paymentCode').on('input', function () { $(this).data('manual', true); });
+
     modal.on('hidden.bs.modal', function () { $('#paymentCode').removeData('manual'); });
+
     $.validator.addMethod('paymentCodeFormat', function (v, e) {
         return this.optional(e) || /^[a-z0-9_]{3,50}$/.test(v);
     }, 'Use 3–50 lowercase letters, numbers and underscores.');
+
     $.validator.addMethod('paymentMoney', function (v, e) {
         return this.optional(e) || /^[0-9]{1,10}(\.[0-9]{1,2})?$/.test(v);
     }, 'Enter a valid amount with up to two decimal places.');
+
     $.validator.addMethod('paymentRange', function (v, e) {
         return this.optional(e) || Number(v) >= Number($('#paymentMin').val());
     }, 'Maximum amount must be at least the minimum amount.');
+
     const validator = form.validate({
         rules: {
             paymentName: {required:true, minlength:3, maxlength:100, normalizer:v => v.trim()},
@@ -273,15 +281,47 @@ try {
             paymentDesc: {maxlength:500, normalizer:v => v.trim()}
         },
         messages: {
-            paymentName: {required:'Please enter the payment method name.', minlength:'Minimum 3 characters required.', maxlength:'Maximum 100 characters allowed.'},
-            paymentCode: {required:'Please enter the payment code.', paymentCodeFormat:'Use 3–50 lowercase letters, numbers and underscores.'},
-            paymentProvider: {required:'Please select the payment provider.'},
-            paymentMode: {required:'Please select the payment mode.'},
-            paymentMin: {required:'Please enter the minimum amount.', number:'Please enter a valid number.', min:'Minimum amount must be at least ₹1.', max:'Maximum allowed amount is ₹9,999,999,999.99.', paymentMoney:'Enter a valid amount with up to two decimal places.'},
-            paymentMax: {number:'Please enter a valid number.', min:'Maximum amount must be at least ₹1.', max:'Maximum allowed amount is ₹9,999,999,999.99.', paymentMoney:'Enter a valid amount with up to two decimal places.', paymentRange:'Maximum amount must be at least the minimum amount.'},
-            paymentSort: {required:'Please enter the display order.', digits:'Please enter a whole number.', min:'Display order must be at least 0.', max:'Maximum display order is 2147483647.'},
-            paymentStatus: {required:'Please select the payment status.'},
-            paymentDesc: {maxlength:'Maximum 500 characters allowed.'}
+            paymentName: {
+                required:'Please enter the method name.', 
+                minlength:'Minimum 3 characters required.', 
+                maxlength:'Maximum 100 characters allowed.'
+            },
+            paymentCode: {
+                required:'Please enter the code.', 
+                paymentCodeFormat:'Use 3–50 lowercase letters, numbers and underscores.'
+            },
+            paymentProvider: {
+                required:'Please select the provider.'
+            },
+            paymentMode: {
+                required:'Please select the mode.'
+            },
+            paymentMin: {
+                required:'Please enter the minimum amount.', 
+                number:'Please enter a valid number.', 
+                min:'Minimum amount must be at least ₹1.', 
+                max:'Maximum allowed amount is ₹9,999,999,999.99.', 
+                paymentMoney:'Enter a valid amount with up to two decimal places.'
+            },
+            paymentMax: {
+                number:'Please enter a valid number.', 
+                min:'Maximum amount must be at least ₹1.',
+                max:'Maximum allowed amount is ₹9,999,999,999.99.', 
+                paymentMoney:'Enter a valid amount with up to two decimal places.', 
+                paymentRange:'Maximum amount must be at least the minimum amount.'
+            },
+            paymentSort: {
+                required:'Please enter the display order.', 
+                digits:'Please enter a whole number.', 
+                min:'Display order must be at least 0.',
+                max:'Maximum display order is 2147483647.'
+            },
+            paymentStatus: {
+                required:'Please select the status.'
+            },
+            paymentDesc: {
+                maxlength:'Maximum 500 characters allowed.'
+            }
         },
         errorElement: 'span',
         errorClass: 'error invalid-feedback',
@@ -308,18 +348,43 @@ try {
         if ($('#paymentMax').val() !== '') validator.element('#paymentMax');
     });
     modal.on('hide.bs.modal', function (e) { if (busy) e.preventDefault(); });
+
     $('#paymentList').DataTable({
-        order: [[7,'asc'],[0,'desc']],
+        order: [[0, 'desc']],
         responsive: true,
         autoWidth: false,
-        columnDefs: [{targets:9, orderable:false, searchable:false}, {targets:'_all', className:'text-center'}],
+        columnDefs: [
+            {
+                targets: 9,
+                orderable: false
+            }
+        ],
         buttons: [
-            {extend:'copy', exportOptions:{columns:':not(:last-child)'}},
-            {extend:'csvHtml5', text:'CSV', filename:'Payment_Methods', title:'Payment Methods', exportOptions:{columns:':not(:last-child)'}},
-            {extend:'excelHtml5', text:'Excel', filename:'Payment_Methods', title:'Payment Methods', exportOptions:{columns:':not(:last-child)'}},
-            {extend:'pdfHtml5', text:'PDF', filename:'Payment_Methods', title:'Payment Methods', orientation:'landscape', exportOptions:{columns:':not(:last-child)'}},
-            {extend:'print', exportOptions:{columns:':not(:last-child)'}}, 'colvis'
+          "copy",
+          {
+              extend: "csvHtml5",
+              text: "CSV",
+              filename: "Payment Method",
+              title: "Payment Method"
+          },
+          {
+              extend: "excelHtml5",
+              text: "Excel",
+              filename: "Payment Method",
+              title: "Payment Method"
+          },
+          {
+              extend: "pdfHtml5",
+              text: "PDF",
+              filename: "Payment Method",
+              title: "Payment Method"
+          },
+          "print",
+          "colvis"
         ]
-    }).buttons().container().appendTo('#paymentList_wrapper .col-md-6:eq(0)');
+    }).buttons()
+      .container()
+      .appendTo('#paymentList_wrapper .col-md-6:eq(0)');
+
 })(jQuery);
 </script>
