@@ -66,7 +66,7 @@
                 <!-- Category List -->
                 <table id="categoryList" class="table table-bordered table-hover">
                     <thead>
-                        <tr>
+                        <tr class="text-center">
                             <th>ID</th>
                             <th>Name</th>
                             <th>Slug</th>
@@ -77,7 +77,7 @@
                     </thead>
                     <tbody>
                         <?php while ($row = $data->fetch_assoc()): ?>
-                            <tr>
+                            <tr class="text-center">
                                 <td>
                                     <?= (int)$row['id'] ?>
                                 </td>
@@ -93,9 +93,7 @@
                                     ) ?>
                                 </td>
                                 <td>
-                                    <?= (int)$row['status'] === 1
-                                        ? 'Active'
-                                        : 'Inactive' ?>
+                                    <span class="badge badge-<?= (int)$row['status'] === 1 ? 'success' : 'secondary' ?>"><?=(int)$row['status'] === 1 ? 'Active' : 'In-Active'?></span>
                                 </td>
                                 <td>
                                     <!-- View Category -->
@@ -248,7 +246,7 @@
                                         name="categoryStatus"
                                         value="2"
                                         checked>
-                                    Inactive
+                                    In-Active
                                 </label>
                             </div>
                         </div>
@@ -515,7 +513,7 @@
                     const categoryName = row.name +
                         (
                             Number(row.status) === 2
-                                ? ' (Inactive)'
+                                ? ' (In-Active)'
                                 : ''
                         );
 

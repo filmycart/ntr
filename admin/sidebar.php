@@ -47,7 +47,7 @@
              role="menu"
              data-accordion="false">
           <!-- Sliders -->
-          <li class="nav-item <?= $slidersTreeMenu ?>">
+          <li class="nav-item <?=$slidersTreeMenu?>">
               <a href="#" class="nav-link <?= $sliderParentActive ?>">
                   <i class="nav-icon fas fa-photo-video"></i>
                   <p>Sliders
@@ -55,16 +55,9 @@
                   </p>
               </a>
               <ul class="nav nav-treeview">
-                  <!-- <li class="nav-item">
-                      <a href="admin.php?pg-url=add-slider"
-                         class="nav-link <?= $addSliderActive ?>">
-                          <i class="nav-icon fas fa-plus-circle"></i>
-                          <p>Add Slider</p>
-                      </a>
-                  </li> -->
                   <li class="nav-item">
                       <a href="admin.php?pg-url=sliders"
-                         class="nav-link <?= $slidersActive ?>">
+                         class="nav-link <?=$slidersActive?>">
                           <i class="nav-icon fas fa-images"></i>
                           <p>Sliders</p>
                       </a>
@@ -128,9 +121,51 @@
                         <p>Attribute Values</p>
                     </a>
                 </li>
-              </ul>             
+              </ul>
+              <ul class="nav nav-treeview">
+                <li class="nav-item">
+                    <a href="admin.php?pg-url=brands"
+                       class="nav-link <?=$viewBrandActive?>">
+                        <i class="nav-icon fas fa-tags"></i>
+                        <p>Brands</p>
+                    </a>
+                </li>
+              </ul>            
           </li>
         </ul>
+        <!-- Marketing -->    
+        <ul class="nav nav-pills nav-sidebar flex-column"
+             data-widget="treeview"
+             role="menu"
+             data-accordion="false">
+              <li class="nav-item <?=$marketingTreeMenu ?>">
+                <a href="#" class="nav-link <?=$viewCouponsActive ?>">
+                    <i class="nav-icon fas fa-bullhorn"></i>
+                    <p>
+                        Marketing
+                        <i class="right fas fa-angle-left"></i>
+                    </p>
+                </a>
+                <ul class="nav nav-treeview">
+                    <li class="nav-item">
+                        <a href="admin.php?pg-url=coupons"
+                           class="nav-link <?=$viewCouponsActive?>">
+                            <i class="nav-icon fas fa-ticket-alt"></i>
+                            <p>Coupons</p>
+                        </a>
+                    </li>
+                </ul>
+                <ul class="nav nav-treeview">
+                    <li class="nav-item">
+                        <a href="admin.php?pg-url=payment-methods"
+                           class="nav-link <?=$viewPaymentMethodsActive?>">
+                            <i class="nav-icon fas fa-credit-card"></i>
+                            <p>Payment Methods</p>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+        </ul>        
         <!-- Orders -->
         <ul class="nav nav-pills nav-sidebar flex-column"
              data-widget="treeview"

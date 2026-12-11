@@ -11,10 +11,12 @@
 	$addProductActive = $viewProductActive = '';
 
 	$categoryTreeMenu = $categoriesActive = '';
-	$addCategoryActive = $viewCategoryActive = $viewProdVariantActive = $viewProdAttributeActive = $viewProdAttributeValuesActive = '';
+	$addCategoryActive = $viewCategoryActive = $viewProdVariantActive = $viewProdAttributeActive = $viewProdAttributeValuesActive = $viewBrandActive = '';
 
 	$ordersTreeMenu = $ordersActive = '';
 	$newOrdersActive = $allOrdersActive = '';
+
+	$marketingTreeMenu = $viewCouponsActive = '';
 
 	$pageTreeMenu = $pageActive = '';
 	$aboutActive = $policyActive = '';
@@ -226,6 +228,28 @@
 	        $productsActive = 'active';
 	        $viewProdAttributeValuesActive = 'active';
 	        break;
+
+	    case 'brands':
+		    $pageName = 'brands.php';
+	        $pgTitle = 'Brands';
+	        $productsTreeMenu = 'menu-open';
+	        $productsActive = 'active';
+	        $viewBrandActive = 'active';
+	        break;
+
+		case 'coupons':
+			$pageName = 'coupons.php';
+	        $pgTitle = 'Coupons';
+	        $marketingTreeMenu = 'menu-open';
+       		$viewCouponsActive = 'active';
+		    break;
+
+		case 'payment-methods':
+			$pageName = 'payment-methods.php';
+	        $pgTitle = 'Payment Methods';
+	        $marketingTreeMenu = 'menu-open';
+       		$viewPaymentMethodsActive = 'active';
+		    break;	    
 
 	    // Orders
 	    case 'new-orders':

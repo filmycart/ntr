@@ -117,7 +117,6 @@ $data = $conn->query("
     ORDER BY p.name DESC
 ");
 ?>
-
 <!-- DataTables -->
 <link rel="stylesheet" href="plugins/datatables-bs4/css/dataTables.bootstrap4.min.css">
 <link rel="stylesheet" href="plugins/datatables-responsive/css/responsive.bootstrap4.min.css">
@@ -147,20 +146,19 @@ $data = $conn->query("
                 <?php endif; ?>
                 <div id="productMessage" role="alert"></div>
                 <div class="text-right mb-3">
-                    <button type="button" class="btn btn-info btn-sm" onclick="openProduct('add')">Create Product</button>
+                    <button type="button" class="btn btn-info btn-sm" onclick="openProduct('add')">
+                        <i class="fas fa-plus"></i> Create
+                    </button>
                 </div>
                 <table id="productList" class="table table-bordered table-hover">
                     <thead>
-                        <tr>
+                        <tr class="text-center">
                             <th>ID</th>
                             <th>Name</th>
                             <th>Slug</th>
                             <th>SKU</th>
                             <th>Price</th>
-                            <th>Sale Price</th>
-                            <th>Stock</th>
-                            <!-- <th>Category</th>
-                            <th>Status</th> -->
+                            <th>Status</th>
                             <th>Action</th>
                         </tr>
                     </thead>
@@ -168,15 +166,15 @@ $data = $conn->query("
                         <?php 
                             while ($row = $data->fetch_assoc()):
                         ?>
-                            <tr>
+                            <tr class="text-center">
                                 <?php 
-                                    foreach (['id','name','slug','sku','price','sale_price','stock'] as $field): 
+                                    foreach (['id','name','slug','sku','price'] as $field): 
                                 ?>
                                     <td><?= productEscape($row[$field] ?? '') ?></td>
                                 <?php 
                                     endforeach; 
                                 ?>
-                                <!-- <td><?= (int)$row['status'] === 1 ? 'Active' : 'Inactive' ?></td> -->
+                                <td><span class="badge badge-<?= (int)$row['status'] === 1 ? 'success' : 'secondary' ?>"><?=(int)$row['status'] === 1 ? 'Active' : 'In-Active'?></span></td>
                                 <td class="text-nowrap">
                                     <?php 
                                         foreach (['view'=>'eye','edit'=>'edit','delete'=>'trash-alt'] as $action=>$icon): 
@@ -240,7 +238,7 @@ $data = $conn->query("
                                 <label class="mr-3">
                                 <input type="radio" name="productStatus" value="1"> Active</label>
                                 <label>
-                                <input type="radio" name="productStatus" value="2" checked> Inactive</label>
+                                <input type="radio" name="productStatus" value="2" checked> In-Active</label>
                             </div>
                         </div>
                     </div>
@@ -326,7 +324,7 @@ $data = $conn->query("
         const container = $('#productCategoryList').empty();
         categories.forEach(c => {
             const id = 'productCategory_' + c.id;
-            const label = (c.parent_name ? c.parent_name + ' / ' : '') + c.name + (Number(c.status) === 1 ? '' : ' (Inactive)');
+            const label = (c.parent_name ? c.parent_name + ' / ' : '') + c.name + (Number(c.status) === 1 ? '' : ' (In-Active)');
             container.append($('<div>', { class: 'custom-control custom-checkbox' }).append($('<input>', { type: 'checkbox', class: 'custom-control-input', id, name: 'productCategory[]', value: c.id }).prop('checked', selected.includes(String(c.id))), $('<label>', { class: 'custom-control-label', for: id }).text(label)));
         });
         if (!categories.length)
@@ -514,6 +512,42 @@ $data = $conn->query("
 
     $('#add-product-modal').on('hide.bs.modal', function (e) { if (busy)
         e.preventDefault(); }).on('hidden.bs.modal', function () { urls.forEach(url => URL.revokeObjectURL(url)); urls = []; });
-    $('#productList').DataTable({ order: [[0, 'desc']], responsive: true, autoWidth: false, columnDefs: [{ targets: 6, orderable: false }], buttons: ['copy', 'csv', 'excel', 'pdf', 'print', 'colvis'].map(type => type === 'colvis' ? type : { extend: type, exportOptions: { columns: [0, 1, 2, 3, 4, 5] } }) }).buttons().container().appendTo('#productList_wrapper .col-md-6:eq(0)');
+    
+    $('#productList').DataTable({
+        order: [[0, 'desc']],
+        responsive: true,
+        autoWidth: false,
+        columnDefs: [
+            {
+                targets: 6,
+                orderable: false
+            }
+        ],
+        buttons: [
+          "copy",
+          {
+              extend: "csvHtml5",
+              text: "CSV",
+              filename: "Product",
+              title: "Product"
+          },
+          {
+              extend: "excelHtml5",
+              text: "Excel",
+              filename: "Product",
+              title: "Product"
+          },
+          {
+              extend: "pdfHtml5",
+              text: "PDF",
+              filename: "Product",
+              title: "Product"
+          },
+          "print",
+          "colvis"
+        ]
+    }).buttons()
+      .container()
+      .appendTo('#productList_wrapper .col-md-6:eq(0)');
 })(jQuery);
 </script>

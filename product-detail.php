@@ -6,7 +6,7 @@
 
 <?php 
 
-$detail_id = $_GET['detail_id'];
+$detail_id = $_GET['id'];
 
 $sql_select = "select * from `product` where `id`='$detail_id'";
 $data = mysqli_query($conn,$sql_select);
@@ -140,7 +140,7 @@ if (isset($_POST['cart_submit'])) {
 				} 
 			?>
 			<span class="stext-109 cl4">
-				<?php echo $row['name']; ?>
+				<?=$row['name'];?>
 			</span>
 		</div>
 	</div>
@@ -154,27 +154,26 @@ if (isset($_POST['cart_submit'])) {
 							<div class="wrap-slick3-dots"></div>
 							<div class="wrap-slick3-arrows flex-sb-m flex-w"></div>
 							<div class="slick3 gallery-lb">
-								<div class="item-slick3" data-thumb="admin/image/product/<?=$row['image']?>">
+								<div class="item-slick3" data-thumb="admin/image/products/<?=$row['image']?>">
 									<div class="wrap-pic-w pos-relative">
-										<img src="admin/image/product/<?=$row['image']?>" alt="IMG-PRODUCT">
-
-										<a class="flex-c-m size-108 how-pos1 bor0 fs-16 cl10 bg0 hov-btn3 trans-04" href="admin/image/product/<?=$row['image1']?>">
+										<img src="admin/image/products/<?=$row['image']?>" alt="IMG-PRODUCT">
+										<a class="flex-c-m size-108 how-pos1 bor0 fs-16 cl10 bg0 hov-btn3 trans-04" href="admin/image/products/<?=$row['image']?>">
 											<i class="fa fa-expand"></i>
 										</a>
 									</div>
 								</div>
-								<div class="item-slick3" data-thumb="admin/image/product/<?php echo $row['image2']; ?>">
+								<div class="item-slick3" data-thumb="admin/image/products/<?=$row['image']?>">
 									<div class="wrap-pic-w pos-relative">
-										<img src="admin/image/product/<?php echo $row['image2']; ?>" alt="IMG-PRODUCT">
-										<a class="flex-c-m size-108 how-pos1 bor0 fs-16 cl10 bg0 hov-btn3 trans-04" href="admin/image/product/<?php echo $row['image2']; ?>">
+										<img src="admin/image/products/<?=$row['image']?>" alt="IMG-PRODUCT">
+										<a class="flex-c-m size-108 how-pos1 bor0 fs-16 cl10 bg0 hov-btn3 trans-04" href="admin/image/products/<?=$row['image']?>">
 											<i class="fa fa-expand"></i>
 										</a>
 									</div>
 								</div>
-								<div class="item-slick3" data-thumb="admin/image/product/<?php echo $row['image3']; ?>">
+								<div class="item-slick3" data-thumb="admin/image/products/<?=$row['image']; ?>">
 									<div class="wrap-pic-w pos-relative">
-										<img src="admin/image/product/<?php echo $row['image3']; ?>" alt="IMG-PRODUCT">
-										<a class="flex-c-m size-108 how-pos1 bor0 fs-16 cl10 bg0 hov-btn3 trans-04" href="admin/image/product/<?php echo $row['image3']; ?>">
+										<img src="admin/image/products/<?=$row['image'];?>" alt="IMG-PRODUCT">
+										<a class="flex-c-m size-108 how-pos1 bor0 fs-16 cl10 bg0 hov-btn3 trans-04" href="admin/image/product/<?=$row['image']; ?>">
 											<i class="fa fa-expand"></i>
 										</a>
 									</div>
@@ -426,7 +425,7 @@ if (isset($_POST['cart_submit'])) {
 										<!-- Add review -->
 										<form method="post" class="w-full" id="review_submit">
 
-											<input type="hidden" name="user_id" id="detail_id" value="<?php echo $detail_id; ?>">
+											<input type="hidden" name="user_id" id="id" value="<?php echo $detail_id; ?>">
 
 											<h5 class="mtext-108 cl2 p-b-7">
 												Add a review
@@ -507,13 +506,18 @@ if (isset($_POST['cart_submit'])) {
 				<div class="slick2">
 
 
-					<?php while ($row = mysqli_fetch_assoc($data_related)) { ?>
+					<?php 
+						while ($row = mysqli_fetch_assoc($data_related)) {
+							/*print"<pre>";
+							print_r($row);
+							exit;*/
+					?>
 					
 					<div class="item-slick2 p-l-15 p-r-15 p-t-15 p-b-15">
 						<!-- Block2 -->
 						<div class="block2">
 							<div class="block2-pic hov-img0">
-								<img src="admin/image/product/<?=$row['image1']?>" alt="IMG-PRODUCT">
+								<img src="admin/image/products/<?=$row['image']?>" alt="IMG-PRODUCT">
 								<!-- <a href="#" class="block2-btn flex-c-m stext-103 cl2 size-102 bg0 bor2 hov-btn1 p-lr-15 trans-04 js-show-modal1">
 									Quick View
 								</a> -->
@@ -521,7 +525,7 @@ if (isset($_POST['cart_submit'])) {
 
 							<div class="block2-txt flex-w flex-t p-t-14">
 								<div class="block2-txt-child1 flex-col-l ">
-									<a href="product-detail.php?detail_id=<?php echo $row['id']; ?>" class="stext-104 cl4 hov-cl1 trans-04 js-name-b2 p-b-6">
+									<a href="product-detail.php?id=<?php echo $row['id']; ?>" class="stext-104 cl4 hov-cl1 trans-04 js-name-b2 p-b-6">
 										<?php echo $row['name']; ?>
 									</a>
 

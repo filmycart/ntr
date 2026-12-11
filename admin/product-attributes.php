@@ -42,13 +42,22 @@
                     <button class="btn btn-info btn-sm" onclick="openAttribute('add')">Create Attribute</button>
                 </div>
                 <table id="attributeList" class="table table-bordered table-hover">
-                    <thead><tr><th>ID</th><th>Name</th><th>Status</th><th>Action</th></tr></thead>
+                    <thead>
+                        <tr class="text-center">
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
                     <tbody>
                     <?php while ($row = $data->fetch_assoc()): ?>
-                        <tr>
+                        <tr class="text-center">
                             <td><?= attributeEscape($row['id']) ?></td>
                             <td><?= attributeEscape($row['name']) ?></td>
-                            <td><?= (int)$row['status'] === 1 ? 'Active' : 'In-Active' ?></td>
+                            <td>
+                                <span class="badge badge-<?= (int)$row['status'] === 1 ? 'success' : 'secondary' ?>">   <?=(int)$row['status'] === 1 ? 'Active' : 'In-Active'?></span>
+                            </td>
                             <td>
                                 <button class="btn btn-info btn-sm" title="View" onclick="openAttribute('view','<?= attributeEscape($row['id']) ?>')"><i class="fas fa-eye"></i></button>
                                 <button class="btn btn-info btn-sm" title="Edit" onclick="openAttribute('edit','<?= attributeEscape($row['id']) ?>')"><i class="fas fa-edit"></i></button>
