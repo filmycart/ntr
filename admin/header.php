@@ -98,6 +98,18 @@
   <!-- flag-icon-css -->
   <link rel="stylesheet" href="plugins/flag-icon-css/css/flag-icon.min.css">
 
+  <script>
+    /*$(document).ready(function () {
+      $('.nav-sidebar').on('click', '.nav-item > a[href="#"]', function (e) {
+        e.preventDefault();
+        const parent = $(this).parent('.nav-item');
+        const submenu = parent.children('.nav-treeview');
+        parent.toggleClass('menu-open');
+        submenu.stop(true, true).slideToggle(300);
+      });
+    })(jQuery); */
+  </script>
+
   <style>
     .color-palette {
       height: 35px;
@@ -155,7 +167,6 @@
       border-radius: 10%;
     }
   </style>
-
 </head>
 <body class="hold-transition sidebar-mini layout-fixed">
 <div class="wrapper">
@@ -309,4 +320,3 @@
   <?php 
     include_once('sidebar.php');
   ?>
-

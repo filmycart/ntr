@@ -41,30 +41,35 @@
             </a>
           </li>
         </ul>
-        <!-- Slider -->        
         <ul class="nav nav-pills nav-sidebar flex-column"
              data-widget="treeview"
              role="menu"
              data-accordion="false">
-          <!-- Sliders -->
-          <li class="nav-item <?=$slidersTreeMenu?>">
-              <a href="#" class="nav-link <?= $sliderParentActive ?>">
-                  <i class="nav-icon fas fa-photo-video"></i>
-                  <p>Sliders
-                      <i class="right fas fa-angle-left"></i>
-                  </p>
-              </a>
-              <ul class="nav nav-treeview">
-                  <li class="nav-item">
-                      <a href="admin.php?pg-url=sliders"
-                         class="nav-link <?=$slidersActive?>">
-                          <i class="nav-icon fas fa-images"></i>
-                          <p>Sliders</p>
-                      </a>
-                  </li>
-              </ul>
-          </li>
-        </ul>        
+            <?php
+                //Include inside the existing AdminLTE <ul class="nav nav-sidebar">.
+                require_once __DIR__.'/security-common.php';
+                if (securityCan($conn,'security.manage')):
+                $securityPage = $_GET['pg-url'] ?? '';
+                $securityMenu = ['admin-users'=>['Users','users-cog'],'roles'=>['Roles','user-tag'],'permissions'=>['Permissions','key']];
+                $securityOpen = is_string($securityPage) && isset($securityMenu[$securityPage]);
+            ?>
+                <li class="nav-item <?=$securityOpen?'menu-open':''?>">
+                    <a href="#" class="nav-link <?=$securityOpen?'active':''?>">
+                        <i class="nav-icon fas fa-user-shield"></i>
+                        <p>Admin <i class="right fas fa-angle-left"></i></p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        <?php foreach ($securityMenu as $page => [$label,$icon]): ?>
+                        <li class="nav-item">
+                            <a href="admin.php?pg-url=<?=$page?>" class="nav-link <?=$securityPage===$page?'active':''?>">
+                                <i class="nav-icon fas fa-<?=$icon?>"></i><p><?=$label?></p>
+                            </a>
+                        </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </li>
+            <?php endif; ?>
+        </ul>
         <!-- Products -->        
         <ul class="nav nav-pills nav-sidebar flex-column"
             data-widget="treeview"
@@ -131,7 +136,7 @@
                     </a>
                 </li>
               </ul>            
-          </li>
+          </li>          
         </ul>
         <!-- Marketing -->    
         <ul class="nav nav-pills nav-sidebar flex-column"
@@ -139,7 +144,7 @@
              role="menu"
              data-accordion="false">
               <li class="nav-item <?=$marketingTreeMenu ?>">
-                <a href="#" class="nav-link <?=$viewCouponsActive ?>">
+                <a href="#" class="nav-link <?=$marketingActive ?>">
                     <i class="nav-icon fas fa-bullhorn"></i>
                     <p>
                         Marketing
@@ -165,7 +170,7 @@
                     </li>
                 </ul>
             </li>
-        </ul>        
+        </ul>   
         <!-- Orders -->
         <ul class="nav nav-pills nav-sidebar flex-column"
              data-widget="treeview"
@@ -281,7 +286,7 @@
                     <!-- Add Blog -->
                     <li class="nav-item">
                         <a href="admin.php?pg-url=add-blog"
-                           class="nav-link <?= $addBlogActive ?>">
+                           class="nav-link <?=$addBlogActive ?>">
                             <i class="nav-icon fas fa-plus-circle"></i>
                             <p>Add Blog</p>
                         </a>
@@ -289,12 +294,11 @@
                     <!-- View/Manage Blogs -->
                     <li class="nav-item">
                         <a href="admin.php?pg-url=blogs"
-                           class="nav-link <?= $viewBlogActive ?>">
+                           class="nav-link <?=$viewBlogActive ?>">
                             <i class="nav-icon fas fa-newspaper"></i>
                             <p>Blogs</p>
                         </a>
                     </li>
-
                 </ul>
             </li>
         </ul>

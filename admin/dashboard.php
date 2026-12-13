@@ -25,15 +25,15 @@
     $data_contact = mysqli_query($conn,$sql_select_contact);
     $contact_count = mysqli_num_rows($data_contact);
 
-    $sql_select_order = "select * from `order` where `status`='Pending'";
+    $sql_select_order = "select * from `orders` where `status`='Pending'";
     $data_order = mysqli_query($conn,$sql_select_order);
     $order_count = mysqli_num_rows($data_order);
 
-    $sql_select_order_deli = "select * from `order` where `status`='Delivered'";
+    $sql_select_order_deli = "select * from `orders` where `status`='Delivered'";
     $data_order_deli = mysqli_query($conn,$sql_select_order_deli);
     $order_count_deli = mysqli_num_rows($data_order_deli);
 
-    $sql_select_order_can = "select * from `order` where `status`='Cancelled-By-Supplier' or `status`='Cancelled-By-Client'";
+    $sql_select_order_can = "select * from `orders` where `status`='Cancelled-By-Supplier' or `status`='Cancelled-By-Client'";
     $data_order_can = mysqli_query($conn,$sql_select_order_can);
     $order_count_can = mysqli_num_rows($data_order_can);
 

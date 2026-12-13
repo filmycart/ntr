@@ -60,7 +60,7 @@
                     <button
                         class="btn btn-info btn-sm"
                         onclick="openCategory('add')">
-                        Create Category
+                        <i class="fas fa-plus"></i> Create
                     </button>
                 </div>
                 <!-- Category List -->

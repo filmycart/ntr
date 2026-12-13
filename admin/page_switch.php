@@ -11,17 +11,17 @@
 	$addProductActive = $viewProductActive = '';
 
 	$categoryTreeMenu = $categoriesActive = '';
-	$addCategoryActive = $viewCategoryActive = $viewProdVariantActive = $viewProdAttributeActive = $viewProdAttributeValuesActive = $viewBrandActive = '';
+	$addCategoryActive = $viewCategoryActive = $viewProdVariantActive = $viewProdAttributeActive = $viewProdAttributeValuesActive = $viewBrandActive = $marketingActive = $viewPaymentMethodsActive = $viewCouponsActive = '';
+
+	$adminUsersTreeMenu = $adminUsersParentActive = $adminUsersActive = '';
 
 	$ordersTreeMenu = $ordersActive = '';
 	$newOrdersActive = $allOrdersActive = '';
 
-	$marketingTreeMenu = $viewCouponsActive = '';
-
 	$pageTreeMenu = $pageActive = '';
 	$aboutActive = $policyActive = '';
 
-	$contactusTreeMenu = '';
+	$contactusTreeMenu = $marketingTreeMenu = '';
 	$contactusActive = '';
 
 	$blogTreeMenu = $blogActive = '';
@@ -241,6 +241,7 @@
 			$pageName = 'coupons.php';
 	        $pgTitle = 'Coupons';
 	        $marketingTreeMenu = 'menu-open';
+	        $marketingActive = 'active';
        		$viewCouponsActive = 'active';
 		    break;
 
@@ -248,8 +249,24 @@
 			$pageName = 'payment-methods.php';
 	        $pgTitle = 'Payment Methods';
 	        $marketingTreeMenu = 'menu-open';
+	        $marketingActive = 'active';
        		$viewPaymentMethodsActive = 'active';
-		    break;	    
+		    break;   
+
+		case 'admin-users':
+			$pageName = 'admin-users.php';
+			$pgTitle = 'Payment Methods';
+			break;
+
+		case 'roles':
+			$pageName = 'roles.php';
+			$pgTitle = 'Payment Methods';
+			break;
+
+		case 'permissions':
+			$pageName = 'permissions.php';
+			$pgTitle = 'Permissions';
+			break;     
 
 	    // Orders
 	    case 'new-orders':
@@ -321,7 +338,4 @@
 	        $dashboardActive = 'active';
 	        break;
 	}
-
-	/*echo $pageName;
-	exit;*/
 ?>

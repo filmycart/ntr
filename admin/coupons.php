@@ -429,5 +429,15 @@
       .container()
       .appendTo('#couponList_wrapper .col-md-6:eq(0)');
 
+    /*jQuery(document).ready(function () {
+      jQuery('.nav-sidebar').on('click', '.nav-item > a[href="#"]', function (e) {
+        e.preventDefault();
+        const parent = $(this).parent('.nav-item');
+        const submenu = parent.children('.nav-treeview');
+        parent.toggleClass('menu-open');
+        submenu.stop(true, true).slideToggle(300);
+      });
+    })(jQuery);*/  
+
 })(jQuery);
 </script>
