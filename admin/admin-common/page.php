@@ -1,89 +1,84 @@
 <?php
-require_once __DIR__ . '/core.php';
+    require_once __DIR__ . '/core.php';
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
-try {
-    if (empty($_SESSION['login_id'])) {
-        throw new RuntimeException('Login required', 401);
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
     }
 
-    if (!isset($conn)) {
-        require __DIR__ . '/../connection.php';
+    try {
+        if (empty($_SESSION['login_id'])) {
+            throw new RuntimeException('Login required', 401);
+        }
+
+        if (!isset($conn)) {
+            require __DIR__ . '/../connection.php';
+        }
+
+        $conn->set_charset('utf8mb4');
+
+        $module = $adminModule;
+        $cfg = amModules()[$module];
+        $identity = amIdentity($conn);
+
+        amRequire($identity, $module, 'view');
+
+        $_SESSION['ecommerce_admin_csrf'] ??= bin2hex(random_bytes(32));
+
+        $actions = amCan($identity, $module, 'manage') ? amActions($cfg) : [];
+        $fields = amFields($module);
+
+        $columns = array_values(array_unique(array_merge(
+            ['id'],
+            array_intersect($cfg['list'], amVisible($module)),
+            in_array('status', amVisible($module), true) ? ['status'] : [],
+            $module === 'orders' ? ['grand_total'] : [],
+            $module === 'stock_adjustments' ? ['stock_after'] : [],
+            ['created_at']
+        )));
+
+        $rows = amRows(
+            $conn,
+            'SELECT ' . implode(',', array_map('amIdent', $columns))
+            . ' FROM ' . amIdent($module)
+            . ' ORDER BY id DESC LIMIT 501'
+        );
+
+        $limited = count($rows) > 500;
+
+        if ($limited) {
+            array_pop($rows);
+        }
+
+        $slug = str_replace('_', '-', $module);
+    } catch (Throwable $e) {
+        error_log('Ecommerce admin page: ' . get_class($e) . ' ' . $e->getCode());
+
+        echo '<div class="alert alert-danger">'
+            . amEscape(
+                in_array($e->getCode(), [401, 403], true)
+                    ? $e->getMessage()
+                    : 'Unable to load module. Check database setup.'
+            )
+            . '</div>';
+
+        return;
     }
 
-    $conn->set_charset('utf8mb4');
-
-    $module = $adminModule;
-    $cfg = amModules()[$module];
-    $identity = amIdentity($conn);
-
-    amRequire($identity, $module, 'view');
-
-    $_SESSION['ecommerce_admin_csrf'] ??= bin2hex(random_bytes(32));
-
-    $actions = amCan($identity, $module, 'manage') ? amActions($cfg) : [];
-    $fields = amFields($module);
-
-    $columns = array_values(array_unique(array_merge(
-        ['id'],
-        array_intersect($cfg['list'], amVisible($module)),
-        in_array('status', amVisible($module), true) ? ['status'] : [],
-        $module === 'orders' ? ['grand_total'] : [],
-        $module === 'stock_adjustments' ? ['stock_after'] : [],
-        ['created_at']
-    )));
-
-    $rows = amRows(
-        $conn,
-        'SELECT ' . implode(',', array_map('amIdent', $columns))
-        . ' FROM ' . amIdent($module)
-        . ' ORDER BY id DESC LIMIT 501'
-    );
-
-    $limited = count($rows) > 500;
-
-    if ($limited) {
-        array_pop($rows);
+    function amPageLabel($col, $cfg){
+        return $cfg['fields'][$col]['label'] ?? ucwords(str_replace('_', ' ', $col));
     }
-
-    $slug = str_replace('_', '-', $module);
-} catch (Throwable $e) {
-    error_log('Ecommerce admin page: ' . get_class($e) . ' ' . $e->getCode());
-
-    echo '<div class="alert alert-danger">'
-        . amEscape(
-            in_array($e->getCode(), [401, 403], true)
-                ? $e->getMessage()
-                : 'Unable to load module. Check database setup.'
-        )
-        . '</div>';
-
-    return;
-}
-
-function amPageLabel($col, $cfg)
-{
-    return $cfg['fields'][$col]['label'] ?? ucwords(str_replace('_', ' ', $col));
-}
 ?>
-
 <link rel="stylesheet" href="plugins/datatables-bs4/css/dataTables.bootstrap4.min.css">
 <link rel="stylesheet" href="plugins/datatables-responsive/css/responsive.bootstrap4.min.css">
 <link rel="stylesheet" href="plugins/datatables-buttons/css/buttons.bootstrap4.min.css">
-
 <section class="content">
     <div class="container-fluid">
         <div class="card">
             <div class="card-header">
-                <h3 class="card-title"><?= amEscape($cfg['title']) ?></h3>
+                <h3 class="card-title"><?=amEscape($cfg['title'])?></h3>
             </div>
-
             <div class="card-body">
                 <div id="amMessage" role="alert"></div>
-
                 <?php if (isset($_GET['msg']) && in_array($_GET['msg'], ['1', '2', '3'], true)): ?>
                     <div class="alert alert-success"><?= [
                         '1' => 'Record created successfully',
@@ -91,21 +86,17 @@ function amPageLabel($col, $cfg)
                         '3' => 'Record deleted successfully'
                     ][$_GET['msg']] ?></div>
                 <?php endif; ?>
-
                 <?php if (!$actions): ?>
                     <p class="text-muted">View-only records. Changes must use an authorized business workflow.</p>
                 <?php endif; ?>
-
                 <?php if ($limited): ?>
                     <div class="alert alert-warning">Showing latest 500 records. Search and exports apply only to these records.</div>
                 <?php endif; ?>
-
                 <?php if (in_array('create', $actions, true)): ?>
                     <div class="text-right mb-3">
                         <button id="amCreate" type="button" class="btn btn-info btn-sm"><i class="fas fa-plus"></i> Create</button>
                     </div>
                 <?php endif; ?>
-
                 <div class="table-responsive">
                     <table id="amList" class="table table-bordered table-hover">
                         <thead>
@@ -116,16 +107,18 @@ function amPageLabel($col, $cfg)
                                 <th>Action</th>
                             </tr>
                         </thead>
-
                         <tbody>
                             <?php foreach ($rows as $row): ?>
                                 <tr class="text-center">
                                     <?php foreach ($columns as $col):
                                         $val = $row[$col] ?? '';
                                     ?>
-                                        <td><?php if ($col === 'status' && ($cfg['fields'][$col]['type'] ?? '') === 'b'): ?><span class="badge badge-<?= $val == 1 ? 'success' : 'secondary' ?>"><?= $val == 1 ? 'Active' : 'In-Active' ?></span><?php else: ?><?= amEscape(mb_strimwidth((string) $val, 0, 120, '…')) ?><?php endif; ?></td>
+                                        <td>
+                                            <?php if ($col === 'status' && ($cfg['fields'][$col]['type'] ?? '') === 'b'): ?><span class="badge badge-<?= $val == 1 ? 'success' : 'secondary' ?>"><?= $val == 1 ? 'Active' : 'In-Active' ?></span><?php else: ?>
+                                                <?=amEscape(mb_strimwidth((string) $val, 0, 120, '…')) ?>
+                                            <?php endif; ?>
+                                        </td>
                                     <?php endforeach; ?>
-
                                     <td class="text-nowrap">
                                         <?php foreach (['view' => 'eye', 'edit' => 'edit', 'delete' => 'trash-alt'] as $action => $icon):
                                             if ($action === 'edit' && !in_array('update', $actions, true)
@@ -150,7 +143,6 @@ function amPageLabel($col, $cfg)
         </div>
     </div>
 </section>
-
 <div class="modal fade" id="amModal" tabindex="-1" role="dialog" aria-labelledby="amTitle">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
@@ -158,16 +150,13 @@ function amPageLabel($col, $cfg)
                 <h4 class="modal-title" id="amTitle"></h4>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">&times;</button>
             </div>
-
             <div class="modal-body">
                 <div id="amError" class="text-danger mb-2" role="alert"></div>
                 <dl id="amDetails" class="row" style="overflow-wrap:anywhere"></dl>
-
                 <form id="amForm" method="post" novalidate>
                     <input type="hidden" name="csrf_token" value="<?= amEscape($_SESSION['ecommerce_admin_csrf']) ?>">
                     <input type="hidden" name="recordId">
                     <input type="hidden" name="recordAction">
-
                     <div class="row">
                         <?php foreach ($fields as $col => $f):
                             $type = $f['type'];

@@ -6,13 +6,12 @@ if (empty($_SESSION['login_id'])) {
     echo 'Login required';
     return;
 }
+
 $_SESSION['product_csrf'] ??= bin2hex(random_bytes(32));
-function productEscape($value)
-{
+
+function productEscape($value) {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
-
-/*$data = $conn->query('SELECT p.*, (SELECT GROUP_CONCAT(c.name ORDER BY c.id SEPARATOR ", ") FROM product_categories c WHERE FIND_IN_SET(c.id,p.category_id)) AS category_names FROM product p ORDER BY p.id DESC');*/
 
 $data = $conn->query("
     SELECT
@@ -37,13 +36,10 @@ $data = $conn->query("
         variants.attribute_details,
         COALESCE(variants.total_variants, 0) AS total_variants,
         COALESCE(variants.total_stock, 0) AS total_stock
-
     FROM product AS p
-
     LEFT JOIN (
         SELECT
             pv.product_id,
-
             GROUP_CONCAT(
                 pv.id ORDER BY pv.id DESC
             ) AS variant_ids,
@@ -129,7 +125,9 @@ $data = $conn->query("
             </div>
             <div class="card-body">
                 <?php if (isset($_GET['msg']) && in_array($_GET['msg'], ['1','2'], true)): ?>
-                    <div class="alert alert-success"><i class="icon fas fa-check-circle"></i><?=['1'=>'Product created successfully','2'=>'Product updated successfully'][$_GET['msg']] ?>
+                    <div class="alert alert-success">
+                        <i class="icon fas fa-check-circle"></i>
+                        <?=['1'=>'Product created successfully','2'=>'Product updated successfully'][$_GET['msg']] ?>
                       <button type="button" class="close"Z
                               data-dismiss="alert" aria-label="Close">
                           <span aria-hidden="true">&times;</span>
@@ -137,7 +135,9 @@ $data = $conn->query("
                     </div>
                 <?php endif; ?>
                 <?php if (isset($_GET['msg']) && in_array($_GET['msg'], ['3'], true)): ?>
-                    <div class="alert alert-danger"><i class="icon fas fa-check-circle"></i><?= ['3'=>'Product deleted successfully'][$_GET['msg']] ?>
+                    <div class="alert alert-danger">
+                        <i class="icon fas fa-check-circle"></i>
+                        <?= ['3'=>'Product deleted successfully'][$_GET['msg']] ?>
                       <button type="button" class="close"Z
                               data-dismiss="alert" aria-label="Close">
                           <span aria-hidden="true">&times;</span>

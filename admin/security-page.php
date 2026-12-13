@@ -44,25 +44,31 @@
                     <h3 class="card-title"><?=$e($cfg['title']) ?></h3>
                 </div>
                 <div class="card-body">
-                    <?php if (in_array($_GET['msg'] ?? '', ['1', '2', '3'], true)): ?>
+                    <?php if (in_array($_GET['msg'] ?? '', ['1', '2'], true)): ?>
                         <div class="alert alert-success alert-dismissible">
-                            <?= $e($cfg['singular'] . ' ' . [
+                            <i class="icon fas fa-check-circle"></i>
+                            <?=$e($cfg['singular'] . ' ' . [
                                 '1' => 'created',
-                                '2' => 'updated',
+                                '2' => 'updated'
+                            ][$_GET['msg']] . ' successfully') ?>
+                            <button type="button" class="close" data-dismiss="alert">&times;</button>
+                        </div>
+                    <?php endif; ?>
+                    <?php if (in_array($_GET['msg'] ?? '', ['3'], true)): ?>
+                        <div class="alert alert-danger alert-dismissible">
+                            <i class="icon fas fa-check-circle"></i>
+                            <?=$e($cfg['singular'] . ' ' . [
                                 '3' => $securityModule === 'admin-users' ? 'deactivated' : 'deleted'
                             ][$_GET['msg']] . ' successfully') ?>
                             <button type="button" class="close" data-dismiss="alert">&times;</button>
                         </div>
                     <?php endif; ?>
-
                     <div id="<?= $p ?>Message" role="alert"></div>
-
                     <div class="text-right mb-3">
-                        <button type="button" class="btn btn-info btn-sm" id="<?= $p ?>Create">
+                        <button type="button" class="btn btn-info btn-sm" id="<?=$p?>Create">
                             <i class="fas fa-plus"></i> Create
                         </button>
                     </div>
-
                     <table id="<?= $p ?>List" class="table table-bordered table-hover">
                         <thead>
                             <tr class="text-center">
@@ -86,7 +92,6 @@
                                             <?php endif; ?>
                                         </td>
                                     <?php endforeach; ?>
-
                                     <td class="text-nowrap">
                                         <?php
                                         $protected = ($securityModule === 'roles' && $row['code'] === 'super_admin')
