@@ -231,12 +231,11 @@
             </li>
         </ul> -->
         <!-- CMS -->        
-        <ul class="nav nav-pills nav-sidebar flex-column"
+        <!-- <ul class="nav nav-pills nav-sidebar flex-column"
             data-widget="treeview"
             role="menu"
             data-accordion="false">
             <li class="nav-item <?= $pageTreeMenu ?>">
-                <!-- Pages Parent Menu -->
                 <a href="#" class="nav-link <?= $pageActive ?>">
                     <i class="nav-icon fas fa-file-alt"></i>
                     <p>
@@ -244,9 +243,7 @@
                         <i class="right fas fa-angle-left"></i>
                     </p>
                 </a>
-                <!-- Pages Submenus -->
                 <ul class="nav nav-treeview">
-                    <!-- Manage About Us -->
                     <li class="nav-item">
                         <a href="admin.php?pg-url=about"
                            class="nav-link <?= $aboutActive ?>">
@@ -254,7 +251,6 @@
                             <p>About Us</p>
                         </a>
                     </li>
-                    <!-- Manage Policy -->
                     <li class="nav-item">
                         <a href="admin.php?pg-url=policy"
                            class="nav-link <?= $policyActive ?>">
@@ -264,7 +260,7 @@
                     </li>
                 </ul>
             </li>
-        </ul>
+        </ul> -->
         <!-- Contact Us -->
         <ul class="nav nav-pills nav-sidebar flex-column"
             data-widget="treeview"
