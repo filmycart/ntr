@@ -41,63 +41,6 @@
             </a>
           </li>
         </ul>
-        <!-- <ul class="nav nav-pills nav-sidebar flex-column"
-             data-widget="treeview"
-             role="menu"
-             data-accordion="false">
-            <?php
-                //Include inside the existing AdminLTE <ul class="nav nav-sidebar">.
-                require_once __DIR__.'/security-common.php';
-                if (securityCan($conn,'security.manage')):
-                $securityPage = $_GET['pg-url'] ?? '';
-                $securityMenu = ['admin-users'=>['Users','users-cog'],'roles'=>['Roles','user-tag'],'permissions'=>['Permissions','key']];
-                $securityOpen = is_string($securityPage) && isset($securityMenu[$securityPage]);
-            ?>
-                <li class="nav-item <?=$securityOpen?'menu-open':''?>">
-                    <a href="#" class="nav-link <?=$securityOpen?'active':''?>">
-                        <i class="nav-icon fas fa-user-shield"></i>
-                        <p>Admin <i class="right fas fa-angle-left"></i></p>
-                    </a>
-                    <ul class="nav nav-treeview">
-                        <?php foreach ($securityMenu as $page => [$label,$icon]): ?>
-                        <li class="nav-item">
-                            <a href="admin.php?pg-url=<?=$page?>" class="nav-link <?=$securityPage===$page?'active':''?>">
-                                <i class="nav-icon fas fa-<?=$icon?>"></i><p><?=$label?></p>
-                            </a>
-                        </li>
-                        <?php endforeach; ?>
-                    </ul>
-                </li>
-            <?php endif; ?>
-        </ul> -->
-        <ul class="nav nav-pills nav-sidebar flex-column"
-             data-widget="treeview"
-             role="menu"
-             data-accordion="false">
-            <?php
-            require_once __DIR__ . '/admin-common/core.php';
-            if (session_status() === PHP_SESSION_NONE) session_start();
-            $activeRoute = is_string($_GET['pg-url'] ?? null) ? $_GET['pg-url'] : '';
-            $nav = [];
-            try {
-                $identity = amIdentity($conn);
-                foreach (amModules() as $key => $cfg) {
-                    if (amCan($identity, $key, 'view')) $nav[$cfg['group']][$key] = $cfg;
-                }
-            } catch (Throwable $e) { error_log('Admin sidebar unavailable'); }
-            foreach ($nav as $group => $entries):
-                $open = in_array($activeRoute, array_map(fn($s)=>str_replace('_','-',$s),array_keys($entries)),true);
-            ?>
-            <li class="nav-item <?= $open ? 'menu-open' : '' ?>">
-              <a href="#" class="nav-link <?= $open ? 'active' : '' ?>"><i class="nav-icon fas fa-folder"></i><p><?=amEscape($group)?><i class="right fas fa-angle-left"></i></p></a>
-              <ul class="nav nav-treeview">
-              <?php foreach ($entries as $key=>$cfg): $slug=str_replace('_','-',$key); ?>
-                <li class="nav-item"><a href="admin.php?pg-url=<?=amEscape($slug)?>" class="nav-link <?= $activeRoute===$slug ? 'active' : '' ?>"><i class="nav-icon far fa-circle"></i><p><?=amEscape($cfg['title'])?></p></a></li>
-              <?php endforeach; ?>
-              </ul>
-            </li>
-            <?php endforeach; ?>
-        </ul>
         <!-- Products -->        
         <ul class="nav nav-pills nav-sidebar flex-column"
             data-widget="treeview"
@@ -165,6 +108,63 @@
                 </li>
               </ul>            
           </li>          
+        </ul>
+        <!-- <ul class="nav nav-pills nav-sidebar flex-column"
+             data-widget="treeview"
+             role="menu"
+             data-accordion="false">
+            <?php
+                //Include inside the existing AdminLTE <ul class="nav nav-sidebar">.
+                require_once __DIR__.'/security-common.php';
+                if (securityCan($conn,'security.manage')):
+                $securityPage = $_GET['pg-url'] ?? '';
+                $securityMenu = ['admin-users'=>['Users','users-cog'],'roles'=>['Roles','user-tag'],'permissions'=>['Permissions','key']];
+                $securityOpen = is_string($securityPage) && isset($securityMenu[$securityPage]);
+            ?>
+                <li class="nav-item <?=$securityOpen?'menu-open':''?>">
+                    <a href="#" class="nav-link <?=$securityOpen?'active':''?>">
+                        <i class="nav-icon fas fa-user-shield"></i>
+                        <p>Admin <i class="right fas fa-angle-left"></i></p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        <?php foreach ($securityMenu as $page => [$label,$icon]): ?>
+                        <li class="nav-item">
+                            <a href="admin.php?pg-url=<?=$page?>" class="nav-link <?=$securityPage===$page?'active':''?>">
+                                <i class="nav-icon fas fa-<?=$icon?>"></i><p><?=$label?></p>
+                            </a>
+                        </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </li>
+            <?php endif; ?>
+        </ul> -->
+        <ul class="nav nav-pills nav-sidebar flex-column"
+             data-widget="treeview"
+             role="menu"
+             data-accordion="false">
+            <?php
+            require_once __DIR__ . '/admin-common/core.php';
+            if (session_status() === PHP_SESSION_NONE) session_start();
+            $activeRoute = is_string($_GET['pg-url'] ?? null) ? $_GET['pg-url'] : '';
+            $nav = [];
+            try {
+                $identity = amIdentity($conn);
+                foreach (amModules() as $key => $cfg) {
+                    if (amCan($identity, $key, 'view')) $nav[$cfg['group']][$key] = $cfg;
+                }
+            } catch (Throwable $e) { error_log('Admin sidebar unavailable'); }
+            foreach ($nav as $group => $entries):
+                $open = in_array($activeRoute, array_map(fn($s)=>str_replace('_','-',$s),array_keys($entries)),true);
+            ?>
+            <li class="nav-item <?= $open ? 'menu-open' : '' ?>">
+              <a href="#" class="nav-link <?= $open ? 'active' : '' ?>"><i class="nav-icon fas fa-folder"></i><p><?=amEscape($group)?><i class="right fas fa-angle-left"></i></p></a>
+              <ul class="nav nav-treeview">
+              <?php foreach ($entries as $key=>$cfg): $slug=str_replace('_','-',$key); ?>
+                <li class="nav-item"><a href="admin.php?pg-url=<?=amEscape($slug)?>" class="nav-link <?= $activeRoute===$slug ? 'active' : '' ?>"><i class="nav-icon far fa-circle"></i><p><?=amEscape($cfg['title'])?></p></a></li>
+              <?php endforeach; ?>
+              </ul>
+            </li>
+            <?php endforeach; ?>
         </ul>
         <!-- Marketing -->    
         <!-- <ul class="nav nav-pills nav-sidebar flex-column"
