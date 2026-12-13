@@ -138,10 +138,9 @@ $data = $conn->query("
                     <div class="alert alert-danger">
                         <i class="icon fas fa-check-circle"></i>
                         <?= ['3'=>'Product deleted successfully'][$_GET['msg']] ?>
-                      <button type="button" class="close"Z
-                              data-dismiss="alert" aria-label="Close">
-                          <span aria-hidden="true">&times;</span>
-                      </button>
+                        <button type="button" class="close"Z data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
                     </div>
                 <?php endif; ?>
                 <div id="productMessage" role="alert"></div>

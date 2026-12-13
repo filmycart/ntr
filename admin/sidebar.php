@@ -41,7 +41,7 @@
             </a>
           </li>
         </ul>
-        <ul class="nav nav-pills nav-sidebar flex-column"
+        <!-- <ul class="nav nav-pills nav-sidebar flex-column"
              data-widget="treeview"
              role="menu"
              data-accordion="false">
@@ -69,6 +69,34 @@
                     </ul>
                 </li>
             <?php endif; ?>
+        </ul> -->
+        <ul class="nav nav-pills nav-sidebar flex-column"
+             data-widget="treeview"
+             role="menu"
+             data-accordion="false">
+            <?php
+            require_once __DIR__ . '/admin-common/core.php';
+            if (session_status() === PHP_SESSION_NONE) session_start();
+            $activeRoute = is_string($_GET['pg-url'] ?? null) ? $_GET['pg-url'] : '';
+            $nav = [];
+            try {
+                $identity = amIdentity($conn);
+                foreach (amModules() as $key => $cfg) {
+                    if (amCan($identity, $key, 'view')) $nav[$cfg['group']][$key] = $cfg;
+                }
+            } catch (Throwable $e) { error_log('Admin sidebar unavailable'); }
+            foreach ($nav as $group => $entries):
+                $open = in_array($activeRoute, array_map(fn($s)=>str_replace('_','-',$s),array_keys($entries)),true);
+            ?>
+            <li class="nav-item <?= $open ? 'menu-open' : '' ?>">
+              <a href="#" class="nav-link <?= $open ? 'active' : '' ?>"><i class="nav-icon fas fa-folder"></i><p><?=amEscape($group)?><i class="right fas fa-angle-left"></i></p></a>
+              <ul class="nav nav-treeview">
+              <?php foreach ($entries as $key=>$cfg): $slug=str_replace('_','-',$key); ?>
+                <li class="nav-item"><a href="admin.php?pg-url=<?=amEscape($slug)?>" class="nav-link <?= $activeRoute===$slug ? 'active' : '' ?>"><i class="nav-icon far fa-circle"></i><p><?=amEscape($cfg['title'])?></p></a></li>
+              <?php endforeach; ?>
+              </ul>
+            </li>
+            <?php endforeach; ?>
         </ul>
         <!-- Products -->        
         <ul class="nav nav-pills nav-sidebar flex-column"
@@ -139,7 +167,7 @@
           </li>          
         </ul>
         <!-- Marketing -->    
-        <ul class="nav nav-pills nav-sidebar flex-column"
+        <!-- <ul class="nav nav-pills nav-sidebar flex-column"
              data-widget="treeview"
              role="menu"
              data-accordion="false">
@@ -170,14 +198,13 @@
                     </li>
                 </ul>
             </li>
-        </ul>   
+        </ul>  -->  
         <!-- Orders -->
-        <ul class="nav nav-pills nav-sidebar flex-column"
+        <!-- <ul class="nav nav-pills nav-sidebar flex-column"
              data-widget="treeview"
              role="menu"
              data-accordion="false">
             <li class="nav-item <?= $ordersTreeMenu ?>">
-                <!-- Orders Parent Menu -->
                 <a href="#" class="nav-link <?= $ordersActive ?>">
                     <i class="nav-icon fas fa-shopping-cart"></i>
                     <p>
@@ -185,9 +212,7 @@
                         <i class="right fas fa-angle-left"></i>
                     </p>
                 </a>
-                <!-- Orders Submenus -->
                 <ul class="nav nav-treeview">
-                    <!-- New Orders -->
                     <li class="nav-item">
                         <a href="admin.php?pg-url=new-orders"
                            class="nav-link <?= $newOrdersActive ?>">
@@ -195,7 +220,6 @@
                             <p>New Orders</p>
                         </a>
                     </li>
-                    <!-- Past Orders -->
                     <li class="nav-item">
                         <a href="admin.php?pg-url=all-orders"
                            class="nav-link <?= $allOrdersActive ?>">
@@ -205,7 +229,7 @@
                     </li>
                 </ul>
             </li>
-        </ul>
+        </ul> -->
         <!-- CMS -->        
         <ul class="nav nav-pills nav-sidebar flex-column"
             data-widget="treeview"
@@ -268,12 +292,11 @@
             </li>
         </ul>
         <!-- Blog -->        
-        <ul class="nav nav-pills nav-sidebar flex-column"
+        <!-- <ul class="nav nav-pills nav-sidebar flex-column"
             data-widget="treeview"
             role="menu"
             data-accordion="false">
             <li class="nav-item <?= $blogTreeMenu ?>">
-                <!-- Blog Parent Menu -->
                 <a href="#" class="nav-link <?= $blogActive ?>">
                     <i class="nav-icon fas fa-blog"></i>
                     <p>
@@ -281,9 +304,7 @@
                         <i class="right fas fa-angle-left"></i>
                     </p>
                 </a>
-                <!-- Blog Submenus -->
                 <ul class="nav nav-treeview">
-                    <!-- Add Blog -->
                     <li class="nav-item">
                         <a href="admin.php?pg-url=add-blog"
                            class="nav-link <?=$addBlogActive ?>">
@@ -291,7 +312,6 @@
                             <p>Add Blog</p>
                         </a>
                     </li>
-                    <!-- View/Manage Blogs -->
                     <li class="nav-item">
                         <a href="admin.php?pg-url=blogs"
                            class="nav-link <?=$viewBlogActive ?>">
@@ -301,7 +321,7 @@
                     </li>
                 </ul>
             </li>
-        </ul>
+        </ul> -->
         <!-- Log-out -->        
         <ul class="nav nav-pills nav-sidebar flex-column"
             data-widget="treeview"

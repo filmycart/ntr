@@ -5,6 +5,8 @@
         session_start();
     }
 
+    $pageUrl = ucwords(str_replace('-', ' ', $_GET['pg-url']?:''));
+
     try {
         if (empty($_SESSION['login_id'])) {
             throw new RuntimeException('Login required', 401);
@@ -79,13 +81,37 @@
             </div>
             <div class="card-body">
                 <div id="amMessage" role="alert"></div>
-                <?php if (isset($_GET['msg']) && in_array($_GET['msg'], ['1', '2', '3'], true)): ?>
-                    <div class="alert alert-success"><?= [
-                        '1' => 'Record created successfully',
-                        '2' => 'Record updated successfully',
-                        '3' => 'Record deleted successfully'
-                    ][$_GET['msg']] ?></div>
-                <?php endif; ?>
+                <?php 
+                    if (isset($_GET['msg']) && in_array($_GET['msg'], ['1', '2'], true)): 
+                ?>
+                    <div class="alert alert-success">
+                        <i class="icon fas fa-check-circle"></i>
+                        <?=[
+                        '1' => $pageUrl.' created successfully',
+                        '2' => $pageUrl.' updated successfully'
+                        ][$_GET['msg']]?>
+                        <button type="button" class="close"Z data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>                      
+                    </div>
+                <?php 
+                    endif; 
+                ?>
+                <?php 
+                    if (isset($_GET['msg']) && in_array($_GET['msg'], ['3'], true)): 
+                ?>
+                    <div class="alert alert-danger">
+                        <i class="icon fas fa-check-circle"></i>
+                        <?=[
+                        '3' => $pageUrl.' deleted successfully'
+                        ][$_GET['msg']]?>
+                        <button type="button" class="close"Z data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>                        
+                    </div>
+                <?php 
+                    endif; 
+                ?>
                 <?php if (!$actions): ?>
                     <p class="text-muted">View-only records. Changes must use an authorized business workflow.</p>
                 <?php endif; ?>
