@@ -41,37 +41,63 @@
             </a>
           </li>
         </ul>
-        <!-- Slider -->        
+        <!-- <ul class="nav nav-pills nav-sidebar flex-column"
+             data-widget="treeview"
+             role="menu"
+             data-accordion="false">
+            <?php
+                //Include inside the existing AdminLTE <ul class="nav nav-sidebar">.
+                require_once __DIR__.'/security-common.php';
+                if (securityCan($conn,'security.manage')):
+                $securityPage = $_GET['pg-url'] ?? '';
+                $securityMenu = ['admin-users'=>['Users','users-cog'],'roles'=>['Roles','user-tag'],'permissions'=>['Permissions','key']];
+                $securityOpen = is_string($securityPage) && isset($securityMenu[$securityPage]);
+            ?>
+                <li class="nav-item <?=$securityOpen?'menu-open':''?>">
+                    <a href="#" class="nav-link <?=$securityOpen?'active':''?>">
+                        <i class="nav-icon fas fa-user-shield"></i>
+                        <p>Admin <i class="right fas fa-angle-left"></i></p>
+                    </a>
+                    <ul class="nav nav-treeview">
+                        <?php foreach ($securityMenu as $page => [$label,$icon]): ?>
+                        <li class="nav-item">
+                            <a href="admin.php?pg-url=<?=$page?>" class="nav-link <?=$securityPage===$page?'active':''?>">
+                                <i class="nav-icon fas fa-<?=$icon?>"></i><p><?=$label?></p>
+                            </a>
+                        </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </li>
+            <?php endif; ?>
+        </ul> -->
         <ul class="nav nav-pills nav-sidebar flex-column"
              data-widget="treeview"
              role="menu"
              data-accordion="false">
-          <!-- Sliders -->
-          <li class="nav-item <?= $slidersTreeMenu ?>">
-              <a href="#" class="nav-link <?= $sliderParentActive ?>">
-                  <i class="nav-icon fas fa-photo-video"></i>
-                  <p>Sliders
-                      <i class="right fas fa-angle-left"></i>
-                  </p>
-              </a>
+            <?php
+            require_once __DIR__ . '/admin-common/core.php';
+            if (session_status() === PHP_SESSION_NONE) session_start();
+            $activeRoute = is_string($_GET['pg-url'] ?? null) ? $_GET['pg-url'] : '';
+            $nav = [];
+            try {
+                $identity = amIdentity($conn);
+                foreach (amModules() as $key => $cfg) {
+                    if (amCan($identity, $key, 'view')) $nav[$cfg['group']][$key] = $cfg;
+                }
+            } catch (Throwable $e) { error_log('Admin sidebar unavailable'); }
+            foreach ($nav as $group => $entries):
+                $open = in_array($activeRoute, array_map(fn($s)=>str_replace('_','-',$s),array_keys($entries)),true);
+            ?>
+            <li class="nav-item <?= $open ? 'menu-open' : '' ?>">
+              <a href="#" class="nav-link <?= $open ? 'active' : '' ?>"><i class="nav-icon fas fa-folder"></i><p><?=amEscape($group)?><i class="right fas fa-angle-left"></i></p></a>
               <ul class="nav nav-treeview">
-                  <!-- <li class="nav-item">
-                      <a href="admin.php?pg-url=add-slider"
-                         class="nav-link <?= $addSliderActive ?>">
-                          <i class="nav-icon fas fa-plus-circle"></i>
-                          <p>Add Slider</p>
-                      </a>
-                  </li> -->
-                  <li class="nav-item">
-                      <a href="admin.php?pg-url=sliders"
-                         class="nav-link <?= $slidersActive ?>">
-                          <i class="nav-icon fas fa-images"></i>
-                          <p>Sliders</p>
-                      </a>
-                  </li>
+              <?php foreach ($entries as $key=>$cfg): $slug=str_replace('_','-',$key); ?>
+                <li class="nav-item"><a href="admin.php?pg-url=<?=amEscape($slug)?>" class="nav-link <?= $activeRoute===$slug ? 'active' : '' ?>"><i class="nav-icon far fa-circle"></i><p><?=amEscape($cfg['title'])?></p></a></li>
+              <?php endforeach; ?>
               </ul>
-          </li>
-        </ul>        
+            </li>
+            <?php endforeach; ?>
+        </ul>
         <!-- Products -->        
         <ul class="nav nav-pills nav-sidebar flex-column"
             data-widget="treeview"
@@ -128,16 +154,57 @@
                         <p>Attribute Values</p>
                     </a>
                 </li>
-              </ul>             
-          </li>
+              </ul>
+              <ul class="nav nav-treeview">
+                <li class="nav-item">
+                    <a href="admin.php?pg-url=brands"
+                       class="nav-link <?=$viewBrandActive?>">
+                        <i class="nav-icon fas fa-tags"></i>
+                        <p>Brands</p>
+                    </a>
+                </li>
+              </ul>            
+          </li>          
         </ul>
+        <!-- Marketing -->    
+        <!-- <ul class="nav nav-pills nav-sidebar flex-column"
+             data-widget="treeview"
+             role="menu"
+             data-accordion="false">
+              <li class="nav-item <?=$marketingTreeMenu ?>">
+                <a href="#" class="nav-link <?=$marketingActive ?>">
+                    <i class="nav-icon fas fa-bullhorn"></i>
+                    <p>
+                        Marketing
+                        <i class="right fas fa-angle-left"></i>
+                    </p>
+                </a>
+                <ul class="nav nav-treeview">
+                    <li class="nav-item">
+                        <a href="admin.php?pg-url=coupons"
+                           class="nav-link <?=$viewCouponsActive?>">
+                            <i class="nav-icon fas fa-ticket-alt"></i>
+                            <p>Coupons</p>
+                        </a>
+                    </li>
+                </ul>
+                <ul class="nav nav-treeview">
+                    <li class="nav-item">
+                        <a href="admin.php?pg-url=payment-methods"
+                           class="nav-link <?=$viewPaymentMethodsActive?>">
+                            <i class="nav-icon fas fa-credit-card"></i>
+                            <p>Payment Methods</p>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+        </ul>  -->  
         <!-- Orders -->
-        <ul class="nav nav-pills nav-sidebar flex-column"
+        <!-- <ul class="nav nav-pills nav-sidebar flex-column"
              data-widget="treeview"
              role="menu"
              data-accordion="false">
             <li class="nav-item <?= $ordersTreeMenu ?>">
-                <!-- Orders Parent Menu -->
                 <a href="#" class="nav-link <?= $ordersActive ?>">
                     <i class="nav-icon fas fa-shopping-cart"></i>
                     <p>
@@ -145,9 +212,7 @@
                         <i class="right fas fa-angle-left"></i>
                     </p>
                 </a>
-                <!-- Orders Submenus -->
                 <ul class="nav nav-treeview">
-                    <!-- New Orders -->
                     <li class="nav-item">
                         <a href="admin.php?pg-url=new-orders"
                            class="nav-link <?= $newOrdersActive ?>">
@@ -155,7 +220,6 @@
                             <p>New Orders</p>
                         </a>
                     </li>
-                    <!-- Past Orders -->
                     <li class="nav-item">
                         <a href="admin.php?pg-url=all-orders"
                            class="nav-link <?= $allOrdersActive ?>">
@@ -165,7 +229,7 @@
                     </li>
                 </ul>
             </li>
-        </ul>
+        </ul> -->
         <!-- CMS -->        
         <ul class="nav nav-pills nav-sidebar flex-column"
             data-widget="treeview"
@@ -228,12 +292,11 @@
             </li>
         </ul>
         <!-- Blog -->        
-        <ul class="nav nav-pills nav-sidebar flex-column"
+        <!-- <ul class="nav nav-pills nav-sidebar flex-column"
             data-widget="treeview"
             role="menu"
             data-accordion="false">
             <li class="nav-item <?= $blogTreeMenu ?>">
-                <!-- Blog Parent Menu -->
                 <a href="#" class="nav-link <?= $blogActive ?>">
                     <i class="nav-icon fas fa-blog"></i>
                     <p>
@@ -241,28 +304,24 @@
                         <i class="right fas fa-angle-left"></i>
                     </p>
                 </a>
-                <!-- Blog Submenus -->
                 <ul class="nav nav-treeview">
-                    <!-- Add Blog -->
                     <li class="nav-item">
                         <a href="admin.php?pg-url=add-blog"
-                           class="nav-link <?= $addBlogActive ?>">
+                           class="nav-link <?=$addBlogActive ?>">
                             <i class="nav-icon fas fa-plus-circle"></i>
                             <p>Add Blog</p>
                         </a>
                     </li>
-                    <!-- View/Manage Blogs -->
                     <li class="nav-item">
                         <a href="admin.php?pg-url=blogs"
-                           class="nav-link <?= $viewBlogActive ?>">
+                           class="nav-link <?=$viewBlogActive ?>">
                             <i class="nav-icon fas fa-newspaper"></i>
                             <p>Blogs</p>
                         </a>
                     </li>
-
                 </ul>
             </li>
-        </ul>
+        </ul> -->
         <!-- Log-out -->        
         <ul class="nav nav-pills nav-sidebar flex-column"
             data-widget="treeview"

@@ -6,13 +6,12 @@ if (empty($_SESSION['login_id'])) {
     echo 'Login required';
     return;
 }
+
 $_SESSION['product_csrf'] ??= bin2hex(random_bytes(32));
-function productEscape($value)
-{
+
+function productEscape($value) {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
-
-/*$data = $conn->query('SELECT p.*, (SELECT GROUP_CONCAT(c.name ORDER BY c.id SEPARATOR ", ") FROM product_categories c WHERE FIND_IN_SET(c.id,p.category_id)) AS category_names FROM product p ORDER BY p.id DESC');*/
 
 $data = $conn->query("
     SELECT
@@ -37,13 +36,10 @@ $data = $conn->query("
         variants.attribute_details,
         COALESCE(variants.total_variants, 0) AS total_variants,
         COALESCE(variants.total_stock, 0) AS total_stock
-
     FROM product AS p
-
     LEFT JOIN (
         SELECT
             pv.product_id,
-
             GROUP_CONCAT(
                 pv.id ORDER BY pv.id DESC
             ) AS variant_ids,
@@ -117,7 +113,6 @@ $data = $conn->query("
     ORDER BY p.name DESC
 ");
 ?>
-
 <!-- DataTables -->
 <link rel="stylesheet" href="plugins/datatables-bs4/css/dataTables.bootstrap4.min.css">
 <link rel="stylesheet" href="plugins/datatables-responsive/css/responsive.bootstrap4.min.css">
@@ -130,7 +125,9 @@ $data = $conn->query("
             </div>
             <div class="card-body">
                 <?php if (isset($_GET['msg']) && in_array($_GET['msg'], ['1','2'], true)): ?>
-                    <div class="alert alert-success"><i class="icon fas fa-check-circle"></i><?=['1'=>'Product created successfully','2'=>'Product updated successfully'][$_GET['msg']] ?>
+                    <div class="alert alert-success">
+                        <i class="icon fas fa-check-circle"></i>
+                        <?=['1'=>'Product created successfully','2'=>'Product updated successfully'][$_GET['msg']] ?>
                       <button type="button" class="close"Z
                               data-dismiss="alert" aria-label="Close">
                           <span aria-hidden="true">&times;</span>
@@ -138,29 +135,29 @@ $data = $conn->query("
                     </div>
                 <?php endif; ?>
                 <?php if (isset($_GET['msg']) && in_array($_GET['msg'], ['3'], true)): ?>
-                    <div class="alert alert-danger"><i class="icon fas fa-check-circle"></i><?= ['3'=>'Product deleted successfully'][$_GET['msg']] ?>
-                      <button type="button" class="close"Z
-                              data-dismiss="alert" aria-label="Close">
-                          <span aria-hidden="true">&times;</span>
-                      </button>
+                    <div class="alert alert-danger">
+                        <i class="icon fas fa-check-circle"></i>
+                        <?= ['3'=>'Product deleted successfully'][$_GET['msg']] ?>
+                        <button type="button" class="close"Z data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
                     </div>
                 <?php endif; ?>
                 <div id="productMessage" role="alert"></div>
                 <div class="text-right mb-3">
-                    <button type="button" class="btn btn-info btn-sm" onclick="openProduct('add')">Create Product</button>
+                    <button type="button" class="btn btn-info btn-sm" onclick="openProduct('add')">
+                        <i class="fas fa-plus"></i> Create
+                    </button>
                 </div>
                 <table id="productList" class="table table-bordered table-hover">
                     <thead>
-                        <tr>
+                        <tr class="text-center">
                             <th>ID</th>
                             <th>Name</th>
                             <th>Slug</th>
                             <th>SKU</th>
                             <th>Price</th>
-                            <th>Sale Price</th>
-                            <th>Stock</th>
-                            <!-- <th>Category</th>
-                            <th>Status</th> -->
+                            <th>Status</th>
                             <th>Action</th>
                         </tr>
                     </thead>
@@ -168,15 +165,15 @@ $data = $conn->query("
                         <?php 
                             while ($row = $data->fetch_assoc()):
                         ?>
-                            <tr>
+                            <tr class="text-center">
                                 <?php 
-                                    foreach (['id','name','slug','sku','price','sale_price','stock'] as $field): 
+                                    foreach (['id','name','slug','sku','price'] as $field): 
                                 ?>
                                     <td><?= productEscape($row[$field] ?? '') ?></td>
                                 <?php 
                                     endforeach; 
                                 ?>
-                                <!-- <td><?= (int)$row['status'] === 1 ? 'Active' : 'Inactive' ?></td> -->
+                                <td><span class="badge badge-<?= (int)$row['status'] === 1 ? 'success' : 'secondary' ?>"><?=(int)$row['status'] === 1 ? 'Active' : 'In-Active'?></span></td>
                                 <td class="text-nowrap">
                                     <?php 
                                         foreach (['view'=>'eye','edit'=>'edit','delete'=>'trash-alt'] as $action=>$icon): 
@@ -240,7 +237,7 @@ $data = $conn->query("
                                 <label class="mr-3">
                                 <input type="radio" name="productStatus" value="1"> Active</label>
                                 <label>
-                                <input type="radio" name="productStatus" value="2" checked> Inactive</label>
+                                <input type="radio" name="productStatus" value="2" checked> In-Active</label>
                             </div>
                         </div>
                     </div>
@@ -326,7 +323,7 @@ $data = $conn->query("
         const container = $('#productCategoryList').empty();
         categories.forEach(c => {
             const id = 'productCategory_' + c.id;
-            const label = (c.parent_name ? c.parent_name + ' / ' : '') + c.name + (Number(c.status) === 1 ? '' : ' (Inactive)');
+            const label = (c.parent_name ? c.parent_name + ' / ' : '') + c.name + (Number(c.status) === 1 ? '' : ' (In-Active)');
             container.append($('<div>', { class: 'custom-control custom-checkbox' }).append($('<input>', { type: 'checkbox', class: 'custom-control-input', id, name: 'productCategory[]', value: c.id }).prop('checked', selected.includes(String(c.id))), $('<label>', { class: 'custom-control-label', for: id }).text(label)));
         });
         if (!categories.length)
@@ -514,6 +511,42 @@ $data = $conn->query("
 
     $('#add-product-modal').on('hide.bs.modal', function (e) { if (busy)
         e.preventDefault(); }).on('hidden.bs.modal', function () { urls.forEach(url => URL.revokeObjectURL(url)); urls = []; });
-    $('#productList').DataTable({ order: [[0, 'desc']], responsive: true, autoWidth: false, columnDefs: [{ targets: 6, orderable: false }], buttons: ['copy', 'csv', 'excel', 'pdf', 'print', 'colvis'].map(type => type === 'colvis' ? type : { extend: type, exportOptions: { columns: [0, 1, 2, 3, 4, 5] } }) }).buttons().container().appendTo('#productList_wrapper .col-md-6:eq(0)');
+    
+    $('#productList').DataTable({
+        order: [[0, 'desc']],
+        responsive: true,
+        autoWidth: false,
+        columnDefs: [
+            {
+                targets: 6,
+                orderable: false
+            }
+        ],
+        buttons: [
+          "copy",
+          {
+              extend: "csvHtml5",
+              text: "CSV",
+              filename: "Product",
+              title: "Product"
+          },
+          {
+              extend: "excelHtml5",
+              text: "Excel",
+              filename: "Product",
+              title: "Product"
+          },
+          {
+              extend: "pdfHtml5",
+              text: "PDF",
+              filename: "Product",
+              title: "Product"
+          },
+          "print",
+          "colvis"
+        ]
+    }).buttons()
+      .container()
+      .appendTo('#productList_wrapper .col-md-6:eq(0)');
 })(jQuery);
 </script>

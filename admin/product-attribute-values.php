@@ -36,20 +36,27 @@ $data = $conn->query('SELECT v.id, v.value, a.name AS attribute_name FROM attrib
                     <button type="button" class="btn btn-info btn-sm" onclick="openAttributeValue('add')">Create Attribute Value</button>
                 </div>
                 <table id="attributeValueList" class="table table-bordered table-hover">
-                    <thead><tr><th>ID</th><th>Attribute</th><th>Value</th><th>Action</th></tr></thead>
-                    <tbody>
-                    <?php while ($row = $data->fetch_assoc()): ?>
-                        <tr>
-                            <?php foreach (['id','attribute_name','value'] as $field): ?>
-                                <td><?=attributeValueEscape($row[$field])?></td>
-                            <?php endforeach; ?>
-                            <td class="text-nowrap">
-                                <?php foreach (['view'=>'eye','edit'=>'edit','delete'=>'trash-alt'] as $action=>$icon): ?>
-                                    <button type="button" class="btn btn-sm <?= $action === 'delete' ? 'btn-danger' : 'btn-info' ?> attribute-value-action" data-action="<?= $action ?>" data-id="<?= attributeValueEscape($row['id']) ?>" title="<?= ucfirst($action) ?>"><i class="fas fa-<?= $icon ?>"></i></button>
-                                <?php endforeach; ?>
-                            </td>
+                    <thead>
+                        <tr class="text-center">
+                            <th>ID</th>
+                            <th>Attribute</th>
+                            <th>Value</th>
+                            <th>Action</th>
                         </tr>
-                    <?php endwhile; ?>
+                    </thead>
+                    <tbody>
+                        <?php while ($row = $data->fetch_assoc()): ?>
+                            <tr class="text-center">
+                                <?php foreach (['id','attribute_name','value'] as $field): ?>
+                                    <td><?=attributeValueEscape($row[$field])?></td>
+                                <?php endforeach; ?>
+                                <td class="text-nowrap">
+                                    <?php foreach (['view'=>'eye','edit'=>'edit','delete'=>'trash-alt'] as $action=>$icon): ?>
+                                        <button type="button" class="btn btn-sm <?= $action === 'delete' ? 'btn-danger' : 'btn-info' ?> attribute-value-action" data-action="<?= $action ?>" data-id="<?= attributeValueEscape($row['id']) ?>" title="<?= ucfirst($action) ?>"><i class="fas fa-<?= $icon ?>"></i></button>
+                                    <?php endforeach; ?>
+                                </td>
+                            </tr>
+                        <?php endwhile; ?>
                     </tbody>
                 </table>
             </div>
@@ -184,10 +191,43 @@ $data = $conn->query('SELECT v.id, v.value, a.name AS attribute_name FROM attrib
         }
     });
     $('#attribute-value-modal').on('hide.bs.modal', function(e) { if (busy) e.preventDefault(); });
+    
     $('#attributeValueList').DataTable({
-        order:[[0,'desc']], responsive:true, autoWidth:false,
-        columnDefs:[{targets:3, orderable:false}],
-        buttons:['copy','csv','excel','pdf','print','colvis'].map(type => type === 'colvis' ? type : {extend:type, exportOptions:{columns:[0,1,2]}})
-    }).buttons().container().appendTo('#attributeValueList_wrapper .col-md-6:eq(0)');
+        order: [[0, 'desc']],
+        responsive: true,
+        autoWidth: false,
+        columnDefs: [
+            {
+                targets: 3,
+                orderable: false
+            }
+        ],
+        buttons: [
+          "copy",
+          {
+              extend: "csvHtml5",
+              text: "CSV",
+              filename: "Attribute",
+              title: "Attribute"
+          },
+          {
+              extend: "excelHtml5",
+              text: "Excel",
+              filename: "Attribute",
+              title: "Attribute"
+          },
+          {
+              extend: "pdfHtml5",
+              text: "PDF",
+              filename: "Attribute",
+              title: "Attribute"
+          },
+          "print",
+          "colvis"
+        ]
+    }).buttons()
+      .container()
+      .appendTo('#attributeValueList_wrapper .col-md-6:eq(0)');
+
 })(jQuery);
 </script>

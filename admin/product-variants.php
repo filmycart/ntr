@@ -27,14 +27,26 @@ $data = $conn->query('SELECT v.*,p.name AS product_name FROM product_variants v 
                     <button type="button" class="btn btn-info btn-sm" onclick="openVariant('add')">Create Product Variant</button>
                 </div>
                 <table id="variantList" class="table table-bordered table-hover">
-                    <thead><tr><th>ID</th><th>Product</th><th>SKU</th><th>Combination Key</th><th>Price</th><th>Sale Price</th><th>Stock</th><th>Status</th><th>Action</th></tr></thead>
+                    <thead>
+                        <tr class="text-center">
+                            <th>ID</th>
+                            <th>Product</th>
+                            <th>SKU</th>
+                            <th>Combination Key</th>
+                            <th>Price</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr></thead>
                     <tbody>
                     <?php while ($row = $data->fetch_assoc()): ?>
-                        <tr>
-                            <?php foreach (['id','product_name','sku','combination_key','price','sale_price','stock'] as $field): ?>
+                        <tr class="text-center">
+                            <?php foreach (['id','product_name','sku','combination_key','price'] as $field): ?>
                                 <td><?= variantEscape($row[$field] ?? '—') ?></td>
                             <?php endforeach; ?>
-                            <td><?= (int)$row['status'] === 1 ? 'Active' : 'Inactive' ?></td>
+                            <td>
+                                <span class="badge badge-<?= (int)$row['status'] === 1 ? 'success' : 'secondary' ?>">   <?=(int)$row['status'] === 1 ? 'Active' : 'In-Active'?>
+                                </span>
+                            </td>
                             <td class="text-nowrap">
                                 <?php foreach (['view'=>'eye','edit'=>'edit','delete'=>'trash-alt'] as $action=>$icon): ?>
                                     <button type="button" class="btn btn-sm <?= $action === 'delete' ? 'btn-danger' : 'btn-info' ?> variant-action" data-action="<?= $action ?>" data-id="<?= variantEscape($row['id']) ?>" title="<?= ucfirst($action) ?>" aria-label="<?= ucfirst($action) ?>"><i class="fas fa-<?= $icon ?>"></i></button>
@@ -158,7 +170,7 @@ $data = $conn->query('SELECT v.*,p.name AS product_name FROM product_variants v 
             
             const select = $('#variantProductId').empty().append($('<option>',{value:'',text:'Select Product'}));
             
-            data.products.forEach(p => select.append($('<option>',{value:String(p.id),text:p.name+(Number(p.status)===1?'':' (Inactive)')})));
+            data.products.forEach(p => select.append($('<option>',{value:String(p.id),text:p.name+(Number(p.status)===1?'':' (In-Active)')})));
             
             select.val(String(v.product_id ?? ''));
             
@@ -297,6 +309,42 @@ $data = $conn->query('SELECT v.*,p.name AS product_name FROM product_variants v 
 
     $('#add-variant-modal').on('hide.bs.modal',function (e) { if(busy) e.preventDefault(); });
     
-    $('#variantList').DataTable({order:[[0,'desc']],responsive:true,autoWidth:false,columnDefs:[{targets:8,orderable:false}],buttons:['copy','csv','excel','pdf','print','colvis'].map(type=>type==='colvis'?type:{extend:type,exportOptions:{columns:[0,1,2,3,4,5,6,7]}})}).buttons().container().appendTo('#variantList_wrapper .col-md-6:eq(0)');
+    $('#variantList').DataTable({
+        order: [[0, 'desc']],
+        responsive: true,
+        autoWidth: false,
+        columnDefs: [
+            {
+                targets: 6,
+                orderable: false
+            }
+        ],
+        buttons: [
+          "copy",
+          {
+              extend: "csvHtml5",
+              text: "CSV",
+              filename: "Variant",
+              title: "Variant"
+          },
+          {
+              extend: "excelHtml5",
+              text: "Excel",
+              filename: "Variant",
+              title: "Variant"
+          },
+          {
+              extend: "pdfHtml5",
+              text: "PDF",
+              filename: "Variant",
+              title: "Variant"
+          },
+          "print",
+          "colvis"
+        ]
+    }).buttons()
+      .container()
+      .appendTo('#variantList_wrapper .col-md-6:eq(0)');
+
     })(jQuery);
 </script>

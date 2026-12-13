@@ -11,7 +11,9 @@
 	$addProductActive = $viewProductActive = '';
 
 	$categoryTreeMenu = $categoriesActive = '';
-	$addCategoryActive = $viewCategoryActive = $viewProdVariantActive = $viewProdAttributeActive = $viewProdAttributeValuesActive = '';
+	$addCategoryActive = $viewCategoryActive = $viewProdVariantActive = $viewProdAttributeActive = $viewProdAttributeValuesActive = $viewBrandActive = $marketingActive = $viewPaymentMethodsActive = $viewCouponsActive = '';
+
+	$adminUsersTreeMenu = $adminUsersParentActive = $adminUsersActive = '';
 
 	$ordersTreeMenu = $ordersActive = '';
 	$newOrdersActive = $allOrdersActive = '';
@@ -19,7 +21,7 @@
 	$pageTreeMenu = $pageActive = '';
 	$aboutActive = $policyActive = '';
 
-	$contactusTreeMenu = '';
+	$contactusTreeMenu = $marketingTreeMenu = '';
 	$contactusActive = '';
 
 	$blogTreeMenu = $blogActive = '';
@@ -44,54 +46,6 @@
 	        $pageName = 'dashboard.php';
 	        $pgTitle = 'Dashboard';
 	        $dashboardActive = 'active';
-	        break;
-
-	    // Sliders
-	    case 'add-slider':
-			if ((isset($_GET['sid'])) && (!empty($_GET['sid']))) {
-		      $sid = $_GET['sid'];
-		    } elseif ((isset($_POST['sId'])) && (!empty($_POST['sId']))) {
-		      $sid = $_POST['sId'];
-		    }
-
-		    if ((isset($_GET['slAction'])) && (!empty($_GET['slAction']))) {
-		      $pgSlAction = $_GET['slAction'];
-		    } elseif ((isset($_POST['slAct'])) && (!empty($_POST['slAct']))) {
-		      $pgSlAction = $_POST['slAct'];
-		    }
-
-	        $pageName = 'add-slider.php';
-	        if (!empty($sid)) {
-	        	$pgTitle = 'Edit Slider';
-	        } else {
-	        	$pgTitle = 'Add Slider';
-	        }
-
-	        $slidersTreeMenu = 'menu-open';
-	        $sliderParentActive = 'active';
-	        $addSliderActive = 'active';
-	        break;
-
-	    case 'sliders':
-	    	if ((isset($_GET['sid'])) && (!empty($_GET['sid']))) {
-		      $sid = $_GET['sid'];
-		    } elseif ((isset($_POST['sId'])) && (!empty($_POST['sId']))) {
-		      $sid = $_POST['sId'];
-		    }
-
-		    if ((isset($_GET['slAction'])) && (!empty($_GET['slAction']))) {
-		      $pgSlAction = $_GET['slAction'];
-		    }
-
-		    if ((isset($_GET['msg'])) && (!empty($_GET['msg']))) {
-		      $pgMsg = $_GET['msg'];
-		    }
-
-	        $pageName = 'sliders.php';
-	        $pgTitle = 'Sliders';
-	        $slidersTreeMenu = 'menu-open';
-	        $sliderParentActive = 'active';
-	        $slidersActive = 'active';
 	        break;
 
 	    // Products
@@ -227,22 +181,256 @@
 	        $viewProdAttributeValuesActive = 'active';
 	        break;
 
-	    // Orders
-	    case 'new-orders':
-	        $pageName = 'view-received-order.php';
-	        $pgTitle = 'New Orders';
-	        $ordersTreeMenu = 'menu-open';
-	        $ordersActive = 'active';
-	        $newOrdersActive = 'active';
+	    case 'brands':
+		    $pageName = 'brands.php';
+	        $pgTitle = 'Brands';
+	        $productsTreeMenu = 'menu-open';
+	        $productsActive = 'active';
+	        $viewBrandActive = 'active';
 	        break;
 
-	    case 'all-orders':
-	        $pageName = 'view-all-orders.php';
-	        $pgTitle = 'Past Orders';
-	        $ordersTreeMenu = 'menu-open';
-	        $ordersActive = 'active';
-	        $allOrdersActive = 'active';
+		case 'admin-users':
+			$pageName = 'admin-users.php';
+			$pgTitle = 'Payment Methods';
+			break;
+
+		case 'roles':
+			$pageName = 'roles.php';
+			$pgTitle = 'Payment Methods';
+			break;
+
+		case 'permissions':
+			$pageName = 'permissions.php';
+			$pgTitle = 'Permissions';
+			break;  
+
+		case 'role-permissions':
+			$pageName = 'role-permissions.php';
+			$pgTitle = 'Role Permissions';
+			break;
+
+		case 'admin-user-roles':
+			$pageName = 'admin-user-roles.php';
+			$pgTitle = 'Admin User Roles';
+			break;
+
+		case 'inventory-transactions':
+			$pageName = 'inventory-transactions.php';
+			$pgTitle = 'Inventory Transactions';
+			break;  
+
+		case 'stock-adjustments':
+			$pageName = 'stock-adjustments.php';
+			$pgTitle = 'Stock Adjustments';
+			break;   
+
+		case 'customer-groups':
+			$pageName = 'customer-groups.php';
+			$pgTitle = 'Customer Groups';
+			break;  
+
+		case 'customers':
+			$pageName = 'customers.php';
+			$pgTitle = 'Customers';
+			break;  
+
+		case 'customer-addresses':
+			$pageName = 'customer-addresses.php';
+			$pgTitle = 'Customer Addresses';
+			break;  
+
+		case 'cart':
+			$pageName = 'cart.php';
+			$pgTitle = 'Cart';
+			break;  
+
+		case 'cart-items':
+			$pageName = 'cart-items.php';
+			$pgTitle = 'Cart Items';
+			break;
+
+		case 'wishlist':
+			$pageName = 'wishlist.php';
+			$pgTitle = 'Wishlist';
+			break;  
+
+		case 'orders':
+			$pageName = 'orders.php';
+			$pgTitle = 'Orders';
+			break;
+
+		case 'order-items':
+			$pageName = 'order-items.php';
+			$pgTitle = 'Order Items';
+			break;  
+
+		case 'order-status-history':
+			$pageName = 'order-status-history.php';
+			$pgTitle = 'Order Status History';
+			break;
+
+		case 'payment-methods':
+			$pageName = 'payment-methods.php';
+	        $pgTitle = 'Payment Methods';
+	        $marketingTreeMenu = 'menu-open';
+	        $marketingActive = 'active';
+       		$viewPaymentMethodsActive = 'active';
+		    break;
+			
+		case 'payment-transactions':
+			$pageName = 'payment-transactions.php';
+			$pgTitle = 'Payment Transactions';
+			break;  
+
+		case 'payment-refunds':
+			$pageName = 'payment-refunds.php';
+			$pgTitle = 'Payment Refunds';
+			break;
+
+		case 'coupons':
+			$pageName = 'coupons.php';
+	        $pgTitle = 'Coupons';
+	        $marketingTreeMenu = 'menu-open';
+	        $marketingActive = 'active';
+       		$viewCouponsActive = 'active';
+		    break;
+
+		case 'coupon-usage':
+			$pageName = 'coupon-usage.php';
+	        $pgTitle = 'Coupon Usage';
+	        $marketingTreeMenu = 'menu-open';
+	        $marketingActive = 'active';
+       		$viewCouponsActive = 'active';
+		    break;
+
+		case 'discount-rules':
+			$pageName = 'discount-rules.php';
+	        $pgTitle = 'Discount Rules';
+	        $marketingTreeMenu = 'menu-open';
+	        $marketingActive = 'active';
+       		$viewCouponsActive = 'active';
+		    break;
+
+		case 'shipping-methods':
+			$pageName = 'shipping-methods.php';
+			$pgTitle = 'Shipping Methods';
+			break;
+
+		case 'shipping-zones':
+			$pageName = 'shipping-zones.php';
+			$pgTitle = 'Shipping Zones';
+			break;
+
+		case 'shipping-rates':
+			$pageName = 'shipping-rates.php';
+			$pgTitle = 'Shipping Rates';
+			break;
+
+		case 'shipments':
+			$pageName = 'shipments.php';
+			$pgTitle = 'Shipments';
+			break;	
+
+		case 'tax-classes':
+			$pageName = 'tax-classes.php';
+			$pgTitle = 'Tax Classes';
+			break;	
+
+		case 'tax-rates':
+			$pageName = 'tax-rates.php';
+			$pgTitle = 'Tax Rates';
+			break;	
+
+		case 'hsn-codes':
+			$pageName = 'hsn-codes.php';
+			$pgTitle = 'Hsn Codes';
+			break;		
+
+		case 'order-returns':
+			$pageName = 'order-returns.php';
+			$pgTitle = 'Shipments';
+			break;	
+
+		case 'order-return-items':
+			$pageName = 'order-return-items.php';
+			$pgTitle = 'Order Return Items';
+			break;
+
+		case 'pages':
+			$pageName = 'pages.php';
+			$pgTitle = 'Pages';
+			break;	
+
+		case 'blog':
+			$pageName = 'blog.php';
+			$pgTitle = 'Blog';
+			break;	
+
+		case 'blog-comment':
+			$pageName = 'blog-comment.php';
+			$pgTitle = 'Blog Comment';
+			break;
+
+		case 'sliders':
+	        $pageName = 'sliders.php';
+	        $pgTitle = 'Sliders';
+	        $slidersActive = 'active';
 	        break;
+				
+		case 'banners':
+			$pageName = 'banners.php';
+			$pgTitle = 'Banners';
+			break;	
+
+		case 'seo-metadata':
+			$pageName = 'seo-metadata.php';
+			$pgTitle = 'Seo Metadata';
+			break;	
+
+		case 'url-redirects':
+			$pageName = 'url-redirects.php';
+			$pgTitle = 'Url Redirects';
+			break;
+
+		case 'product-reviews':
+			$pageName = 'product-reviews.php';
+			$pgTitle = 'Product Reviews';
+			break;	
+
+		case 'product-ratings':
+			$pageName = 'product-ratings.php';
+			$pgTitle = 'Product Ratings';
+			break;		
+
+		case 'store-settings':
+			$pageName = 'store-settings.php';
+			$pgTitle = 'Store Settings';
+			break;	
+
+		case 'email-templates':
+			$pageName = 'email-templates.php';
+			$pgTitle = 'E-Mail Templates';
+			break;
+
+		case 'notification-log':
+			$pageName = 'notification-log.php';
+			$pgTitle = 'Notification Log';
+			break;	
+
+		case 'activity-logs':
+			$pageName = 'activity-logs.php';
+			$pgTitle = 'Activity Logs';
+			break;	
+
+		case 'api-logs':
+			$pageName = 'api-logs.php';
+			$pgTitle = 'Api Logs';
+			break;	
+
+		case 'error-logs':
+			$pageName = 'error-logs.php';
+			$pgTitle = 'Error Logs';
+			break;	
 
 	    // Pages
 	    case 'about':
@@ -268,23 +456,6 @@
 	        $contactusActive = 'active';
 	        break;
 
-	    // Blogs
-	    case 'add-blog':
-	        $pageName = 'add-blog.php';
-	        $pgTitle = 'Add Blog';
-	        $blogTreeMenu = 'menu-open';
-	        $blogActive = 'active';
-	        $addBlogActive = 'active';
-	        break;
-
-	    case 'blogs':
-	        $pageName = 'view-blog.php';
-	        $pgTitle = 'Blogs';
-	        $blogTreeMenu = 'menu-open';
-	        $blogActive = 'active';
-	        $viewBlogActive = 'active';
-	        break;
-
 	    case 'logout':
 	        $pageName = 'logout.php';
 	        break;
@@ -297,7 +468,4 @@
 	        $dashboardActive = 'active';
 	        break;
 	}
-
-	/*echo $pageName;
-	exit;*/
 ?>

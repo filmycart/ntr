@@ -1,5 +1,5 @@
 <?php
-  $sql_select_data = "select * from `order` where `status`='Cancelled-By-Client' or `status`='Delivered' or `status` = 'Cancelled-By-Supplier'";
+  $sql_select_data = "select * from `orders` where `status`='Cancelled-By-Client' or `status`='Delivered' or `status` = 'Cancelled-By-Supplier'";
   $data_data = mysqli_query($conn,$sql_select_data);
   $data_count = mysqli_num_rows($data_data);
 
@@ -17,7 +17,7 @@
 
   $start = ($page_no-1)*$limit;
 
-  $sql_select = "select * from `order` where `status`='Cancelled-By-Client' or `status`='Delivered' or `status` = 'Cancelled-By-Supplier' limit $start,$limit";
+  $sql_select = "select * from `orders` where `status`='Cancelled-By-Client' or `status`='Delivered' or `status` = 'Cancelled-By-Supplier' limit $start,$limit";
   $data = mysqli_query($conn,$sql_select);
 ?>
     <!-- Main content -->
