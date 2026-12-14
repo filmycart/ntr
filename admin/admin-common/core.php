@@ -30,14 +30,74 @@ function amId($v): string {
     if (!preg_match('/^[1-9][0-9]{0,18}$/D',$v) || (strlen($v)===19 && strcmp($v,'9223372036854775807')>0)) throw new InvalidArgumentException('Invalid ID');
     return $v;
 }
-function amIdentity(mysqli $conn): array {
+
+/*function amIdentity(mysqli $conn): array {
     if (empty($_SESSION['login_id'])) throw new RuntimeException('Login required',401);
     $user=amOne($conn,'SELECT id FROM admin_users WHERE login_id=? AND status=1',[amId($_SESSION['login_id'])]);
     //if (!$user) throw new RuntimeException('Admin account not authorized',403);
     $roles=amRows($conn,'SELECT r.code FROM roles r JOIN admin_user_roles ur ON ur.role_id=r.id WHERE ur.admin_user_id=? AND r.status=1',[$user['id']]);
     $permissions=amRows($conn,'SELECT DISTINCT p.code FROM permissions p JOIN role_permissions rp ON rp.permission_id=p.id JOIN roles r ON r.id=rp.role_id JOIN admin_user_roles ur ON ur.role_id=r.id WHERE ur.admin_user_id=? AND r.status=1',[$user['id']]);
     return ['id'=>$user['id'],'super'=>in_array('super_admin',array_column($roles,'code'),true),'permissions'=>array_column($permissions,'code')];
+}*/
+
+function amIdentity(mysqli $conn): array
+{
+    if (empty($_SESSION['login_id'])) {
+        throw new RuntimeException('Login required', 401);
+    }
+
+    $user = amOne(
+        $conn,
+        'SELECT id 
+         FROM admin_users 
+         WHERE login_id = ? AND status = 1',
+        [amId($_SESSION['login_id'])]
+    );
+
+    if (!$user) {
+        throw new RuntimeException(
+            'Admin account not authorized',
+            403
+        );
+    }
+
+    $roles = amRows(
+        $conn,
+        'SELECT r.code
+         FROM roles r
+         INNER JOIN admin_user_roles ur
+             ON ur.role_id = r.id
+         WHERE ur.admin_user_id = ?
+         AND r.status = 1',
+        [$user['id']]
+    );
+
+    $permissions = amRows(
+        $conn,
+        'SELECT DISTINCT p.code
+         FROM permissions p
+         INNER JOIN role_permissions rp
+             ON rp.permission_id = p.id
+         INNER JOIN roles r
+             ON r.id = rp.role_id
+         INNER JOIN admin_user_roles ur
+             ON ur.role_id = r.id
+         WHERE ur.admin_user_id = ?
+         AND r.status = 1',
+        [$user['id']]
+    );
+
+    return [
+        'id' => $user['id'],
+        'super' => in_array(
+            'super_admin',
+            array_column($roles, 'code'),
+            true
+        ),
+        'permissions' => array_column($permissions, 'code')
+    ];
 }
+
 function amCan(array $user,string $module,string $action): bool {
     $cfg=amModules()[$module] ?? null;
     if (!$cfg || ($action==='manage' && $cfg['mode']==='read')) return false;

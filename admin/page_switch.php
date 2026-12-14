@@ -432,7 +432,6 @@
 			$pgTitle = 'Error Logs';
 			break;	
 
-	    // Pages
 	    case 'about':
 	        $pageName = 'about.php';
 	        $pgTitle = 'About Us';
@@ -450,9 +449,9 @@
 	        break;
 
 	    // Contact Us
-	    case 'contactus':
-	        $pageName = 'contactus.php';
-	        $pgTitle = 'Contact Us';
+	    case 'contact':
+	        $pageName = 'contact.php';
+	        $pgTitle = 'Contact';
 	        $contactusActive = 'active';
 	        break;
 

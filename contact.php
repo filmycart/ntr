@@ -13,7 +13,7 @@ if (isset($_POST['submit_msg']))
 	date_default_timezone_set('Asia/Kolkata');
 	$time = date('Y-m-d H:i:s');
 
-	$sql_insert = "insert into `contact_us`(`name`,`email`,`msg`,`time`)values('$name','$email','$msg','$time')";
+	$sql_insert = "insert into `contact`(`name`,`email`,`msg`,`time`)values('$name','$email','$msg','$time')";
 	mysqli_query($conn,$sql_insert);
 }
 

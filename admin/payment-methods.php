@@ -1,49 +1,52 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-if (empty($_SESSION['login_id'])) {
-    echo 'Login required';
-    return;
-}
-// Enforce the application's payment-management permission here if roles are used.
-$_SESSION['payment_csrf'] ??= bin2hex(random_bytes(32));
-function paymentEscape($value)
-{
-    return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-}
-
-$fields = [
-    'Name'     => ['Payment Method Name', 'text', 100],
-    'Code'     => ['Payment Code', 'text', 50],
-    'Provider' => ['Payment Provider', 'select', 50],
-    'Mode'     => ['Payment Mode', 'select', 10],
-    'Min'      => ['Minimum Amount (₹)', 'number', 13],
-    'Max'      => ['Maximum Amount (₹, optional)', 'number', 13],
-    'Sort'     => ['Display Order', 'number', 10],
-    'Status'   => ['Status', 'select', 1],
-    'Desc'     => ['Description', 'textarea', 500]
-];
-$mandatoryFields = ['Name','Code','Provider','Mode','Min','Sort','Status'];
-$options = [
-    'Provider' => [
-        'manual'=>'Manual', 'razorpay'=>'Razorpay', 'cashfree'=>'Cashfree',
-        'payu'=>'PayU', 'phonepe'=>'PhonePe', 'stripe'=>'Stripe',
-        'paypal'=>'PayPal', 'other'=>'Other'
-    ],
-    'Mode' => ['online'=>'Online','offline'=>'Offline'],
-    'Status' => ['1'=>'Active','2'=>'In-Active']
-];
-try {
-    $data = $conn->query('SELECT * FROM payment_methods ORDER BY sort_order ASC, id DESC');
-    if (!$data) {
-        throw new RuntimeException('Unable to load payment methods');
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
     }
-} catch (Throwable $e) {
-    error_log($e->getMessage());
-    echo '<div class="alert alert-danger">Unable to load payment methods. Check the database setup.</div>';
-    return;
-}
+
+    if (empty($_SESSION['login_id'])) {
+        echo 'Login required';
+        return;
+    }
+
+    // Enforce the application's payment-management permission here if roles are used.
+    $_SESSION['payment_csrf'] ??= bin2hex(random_bytes(32));
+    function paymentEscape($value) {
+        return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
+
+    $fields = [
+        'Name'     => ['Payment Method Name', 'text', 100],
+        'Code'     => ['Payment Code', 'text', 50],
+        'Provider' => ['Payment Provider', 'select', 50],
+        'Mode'     => ['Payment Mode', 'select', 10],
+        'Min'      => ['Minimum Amount (₹)', 'number', 13],
+        'Max'      => ['Maximum Amount (₹, optional)', 'number', 13],
+        'Sort'     => ['Display Order', 'number', 10],
+        'Status'   => ['Status', 'select', 1],
+        'Desc'     => ['Description', 'textarea', 500]
+    ];
+
+    $mandatoryFields = ['Name','Code','Provider','Mode','Min','Sort','Status'];
+    
+    $options = [
+        'Provider' => [
+            'manual'=>'Manual', 'razorpay'=>'Razorpay', 'cashfree'=>'Cashfree',
+            'payu'=>'PayU', 'phonepe'=>'PhonePe', 'stripe'=>'Stripe',
+            'paypal'=>'PayPal', 'other'=>'Other'
+        ],
+        'Mode' => ['online'=>'Online','offline'=>'Offline'],
+        'Status' => ['1'=>'Active','2'=>'In-Active']
+    ];
+    try {
+        $data = $conn->query('SELECT * FROM payment_methods ORDER BY sort_order ASC, id DESC');
+        if (!$data) {
+            throw new RuntimeException('Unable to load payment methods');
+        }
+    } catch (Throwable $e) {
+        error_log($e->getMessage());
+        echo '<div class="alert alert-danger">Unable to load payment methods. Check the database setup.</div>';
+        return;
+    }
 ?>
 <!-- DataTables -->
 <link rel="stylesheet" href="plugins/datatables-bs4/css/dataTables.bootstrap4.min.css">

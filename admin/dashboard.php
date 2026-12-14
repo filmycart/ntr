@@ -21,7 +21,7 @@
     $data_blog = mysqli_query($conn,$sql_select_blog);
     $blog_count = mysqli_num_rows($data_blog);
 
-    $sql_select_contact = "select * from `contact_us`";
+    $sql_select_contact = "select * from `contact`";
     $data_contact = mysqli_query($conn,$sql_select_contact);
     $contact_count = mysqli_num_rows($data_contact);
 
