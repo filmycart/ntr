@@ -1,0 +1,2584 @@
+{
+  "inventory_transactions": {
+    "title": "Inventory Transactions",
+    "group": "Inventory",
+    "mode": "read",
+    "fields": {
+      "variant_id": {
+        "type": "i",
+        "required": true,
+        "label": "Variant Id",
+        "ref": "product_variants"
+      },
+      "movement": {
+        "type": "enum",
+        "required": true,
+        "label": "Movement",
+        "options": [
+          "adjustment",
+          "sale",
+          "return",
+          "purchase",
+          "reservation_release"
+        ]
+      },
+      "delta": {
+        "type": "d",
+        "required": true,
+        "label": "Delta"
+      },
+      "stock_before": {
+        "type": "q",
+        "required": true,
+        "label": "Stock Before"
+      },
+      "stock_after": {
+        "type": "q",
+        "required": true,
+        "label": "Stock After"
+      },
+      "reference_type": {
+        "type": "string",
+        "required": false,
+        "label": "Reference Type",
+        "max": 50
+      },
+      "reference_id": {
+        "type": "i",
+        "required": false,
+        "label": "Reference Id"
+      },
+      "reason": {
+        "type": "string",
+        "required": false,
+        "label": "Reason",
+        "max": 255
+      },
+      "admin_id": {
+        "type": "i",
+        "required": false,
+        "label": "Admin Id"
+      }
+    },
+    "unique": [],
+    "checks": [],
+    "list": [
+      "variant_id",
+      "movement",
+      "delta",
+      "stock_before",
+      "stock_after"
+    ]
+  },
+  "stock_adjustments": {
+    "title": "Stock Adjustments",
+    "group": "Inventory",
+    "mode": "stock",
+    "fields": {
+      "variant_id": {
+        "type": "i",
+        "required": true,
+        "label": "Variant Id",
+        "ref": "product_variants"
+      },
+      "adjustment_type": {
+        "type": "enum",
+        "required": true,
+        "label": "Adjustment Type",
+        "options": [
+          "increase",
+          "decrease"
+        ]
+      },
+      "quantity": {
+        "type": "i",
+        "required": true,
+        "label": "Quantity"
+      },
+      "reason": {
+        "type": "string",
+        "required": true,
+        "label": "Reason",
+        "max": 255
+      },
+      "stock_before": {
+        "type": "q",
+        "required": false,
+        "label": "Stock Before"
+      },
+      "stock_after": {
+        "type": "q",
+        "required": false,
+        "label": "Stock After"
+      },
+      "admin_id": {
+        "type": "i",
+        "required": false,
+        "label": "Admin Id"
+      }
+    },
+    "unique": [],
+    "checks": [],
+    "list": [
+      "variant_id",
+      "adjustment_type",
+      "quantity",
+      "reason",
+      "stock_before"
+    ]
+  },
+  "customer_groups": {
+    "title": "Customer Groups",
+    "group": "Customers",
+    "mode": "crud",
+    "fields": {
+      "name": {
+        "type": "string",
+        "required": true,
+        "label": "Name",
+        "max": 100
+      },
+      "description": {
+        "type": "t",
+        "required": false,
+        "label": "Description"
+      },
+      "status": {
+        "type": "b",
+        "required": true,
+        "label": "Status"
+      }
+    },
+    "unique": [
+      "name"
+    ],
+    "checks": [],
+    "list": [
+      "name",
+      "description",
+      "status"
+    ]
+  },
+  "customers": {
+    "title": "Customers",
+    "group": "Customers",
+    "mode": "crud",
+    "fields": {
+      "group_id": {
+        "type": "i",
+        "required": false,
+        "label": "Group Id",
+        "ref": "customer_groups"
+      },
+      "first_name": {
+        "type": "string",
+        "required": true,
+        "label": "First Name",
+        "max": 100
+      },
+      "last_name": {
+        "type": "string",
+        "required": false,
+        "label": "Last Name",
+        "max": 100
+      },
+      "email": {
+        "type": "email",
+        "required": true,
+        "label": "Email"
+      },
+      "phone": {
+        "type": "string",
+        "required": false,
+        "label": "Phone",
+        "max": 30
+      },
+      "status": {
+        "type": "b",
+        "required": true,
+        "label": "Status"
+      }
+    },
+    "unique": [
+      "email"
+    ],
+    "checks": [],
+    "list": [
+      "group_id",
+      "first_name",
+      "last_name",
+      "email",
+      "phone"
+    ]
+  },
+  "customer_addresses": {
+    "title": "Customer Addresses",
+    "group": "Customers",
+    "mode": "crud",
+    "fields": {
+      "customer_id": {
+        "type": "i",
+        "required": true,
+        "label": "Customer Id",
+        "ref": "customers"
+      },
+      "address_type": {
+        "type": "enum",
+        "required": true,
+        "label": "Address Type",
+        "options": [
+          "billing",
+          "shipping"
+        ]
+      },
+      "first_name": {
+        "type": "string",
+        "required": true,
+        "label": "First Name",
+        "max": 100
+      },
+      "last_name": {
+        "type": "string",
+        "required": false,
+        "label": "Last Name",
+        "max": 100
+      },
+      "phone": {
+        "type": "string",
+        "required": true,
+        "label": "Phone",
+        "max": 30
+      },
+      "address_line1": {
+        "type": "string",
+        "required": true,
+        "label": "Address Line1",
+        "max": 255
+      },
+      "address_line2": {
+        "type": "string",
+        "required": false,
+        "label": "Address Line2",
+        "max": 255
+      },
+      "city": {
+        "type": "string",
+        "required": true,
+        "label": "City",
+        "max": 100
+      },
+      "state": {
+        "type": "string",
+        "required": true,
+        "label": "State",
+        "max": 100
+      },
+      "postal_code": {
+        "type": "string",
+        "required": true,
+        "label": "Postal Code",
+        "max": 20
+      },
+      "country_code": {
+        "type": "string",
+        "required": true,
+        "label": "Country Code",
+        "max": 2
+      }
+    },
+    "unique": [],
+    "checks": [],
+    "list": [
+      "customer_id",
+      "address_type",
+      "first_name",
+      "last_name",
+      "phone"
+    ]
+  },
+  "cart": {
+    "title": "Cart",
+    "group": "Cart",
+    "mode": "read",
+    "fields": {
+      "customer_id": {
+        "type": "i",
+        "required": false,
+        "label": "Customer Id",
+        "ref": "customers"
+      },
+      "session_key": {
+        "type": "string",
+        "required": false,
+        "label": "Session Key",
+        "max": 128
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "label": "Status",
+        "options": [
+          "active",
+          "converted",
+          "abandoned"
+        ]
+      },
+      "currency": {
+        "type": "string",
+        "required": true,
+        "label": "Currency",
+        "max": 3
+      }
+    },
+    "unique": [],
+    "checks": [],
+    "list": [
+      "customer_id",
+      "session_key",
+      "status",
+      "currency"
+    ]
+  },
+  "cart_items": {
+    "title": "Cart Items",
+    "group": "Cart",
+    "mode": "read",
+    "fields": {
+      "cart_id": {
+        "type": "i",
+        "required": true,
+        "label": "Cart Id",
+        "ref": "cart"
+      },
+      "variant_id": {
+        "type": "i",
+        "required": true,
+        "label": "Variant Id",
+        "ref": "product_variants"
+      },
+      "quantity": {
+        "type": "i",
+        "required": true,
+        "label": "Quantity"
+      },
+      "unit_price": {
+        "type": "m",
+        "required": true,
+        "label": "Unit Price"
+      }
+    },
+    "unique": [
+      "cart_id,variant_id"
+    ],
+    "checks": [],
+    "list": [
+      "cart_id",
+      "variant_id",
+      "quantity",
+      "unit_price"
+    ]
+  },
+  "wishlist": {
+    "title": "Wishlist",
+    "group": "Cart",
+    "mode": "crud",
+    "fields": {
+      "customer_id": {
+        "type": "i",
+        "required": true,
+        "label": "Customer Id",
+        "ref": "customers"
+      },
+      "variant_id": {
+        "type": "i",
+        "required": true,
+        "label": "Variant Id",
+        "ref": "product_variants"
+      }
+    },
+    "unique": [
+      "customer_id,variant_id"
+    ],
+    "checks": [],
+    "list": [
+      "customer_id",
+      "variant_id"
+    ]
+  },
+  "orders": {
+    "title": "Orders",
+    "group": "Orders",
+    "mode": "order",
+    "fields": {
+      "order_number": {
+        "type": "string",
+        "required": true,
+        "label": "Order Number",
+        "max": 50
+      },
+      "customer_id": {
+        "type": "i",
+        "required": false,
+        "label": "Customer Id",
+        "ref": "customers"
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "label": "Status",
+        "options": [
+          "pending",
+          "confirmed",
+          "processing",
+          "shipped",
+          "delivered",
+          "cancelled"
+        ]
+      },
+      "subtotal": {
+        "type": "m",
+        "required": true,
+        "label": "Subtotal"
+      },
+      "discount_amount": {
+        "type": "m",
+        "required": true,
+        "label": "Discount Amount"
+      },
+      "tax_amount": {
+        "type": "m",
+        "required": true,
+        "label": "Tax Amount"
+      },
+      "shipping_amount": {
+        "type": "m",
+        "required": true,
+        "label": "Shipping Amount"
+      },
+      "grand_total": {
+        "type": "m",
+        "required": true,
+        "label": "Grand Total"
+      },
+      "currency": {
+        "type": "string",
+        "required": true,
+        "label": "Currency",
+        "max": 3
+      },
+      "billing_snapshot": {
+        "type": "j",
+        "required": false,
+        "label": "Billing Snapshot"
+      },
+      "shipping_snapshot": {
+        "type": "j",
+        "required": false,
+        "label": "Shipping Snapshot"
+      }
+    },
+    "unique": [
+      "order_number"
+    ],
+    "checks": [],
+    "list": [
+      "order_number",
+      "customer_id",
+      "status",
+      "subtotal",
+      "discount_amount"
+    ]
+  },
+  "order_items": {
+    "title": "Order Items",
+    "group": "Orders",
+    "mode": "read",
+    "fields": {
+      "order_id": {
+        "type": "i",
+        "required": true,
+        "label": "Order Id",
+        "ref": "orders"
+      },
+      "product_id": {
+        "type": "i",
+        "required": true,
+        "label": "Product Id",
+        "ref": "product"
+      },
+      "variant_id": {
+        "type": "i",
+        "required": false,
+        "label": "Variant Id",
+        "ref": "product_variants"
+      },
+      "sku": {
+        "type": "string",
+        "required": true,
+        "label": "Sku",
+        "max": 100
+      },
+      "product_name": {
+        "type": "string",
+        "required": true,
+        "label": "Product Name",
+        "max": 255
+      },
+      "quantity": {
+        "type": "i",
+        "required": true,
+        "label": "Quantity"
+      },
+      "unit_price": {
+        "type": "m",
+        "required": true,
+        "label": "Unit Price"
+      },
+      "discount_amount": {
+        "type": "m",
+        "required": true,
+        "label": "Discount Amount"
+      },
+      "tax_amount": {
+        "type": "m",
+        "required": true,
+        "label": "Tax Amount"
+      },
+      "line_total": {
+        "type": "m",
+        "required": true,
+        "label": "Line Total"
+      }
+    },
+    "unique": [],
+    "checks": [],
+    "list": [
+      "order_id",
+      "product_id",
+      "variant_id",
+      "sku",
+      "product_name"
+    ]
+  },
+  "order_status_history": {
+    "title": "Order Status History",
+    "group": "Orders",
+    "mode": "read",
+    "fields": {
+      "order_id": {
+        "type": "i",
+        "required": true,
+        "label": "Order Id",
+        "ref": "orders"
+      },
+      "old_status": {
+        "type": "string",
+        "required": true,
+        "label": "Old Status",
+        "max": 30
+      },
+      "new_status": {
+        "type": "string",
+        "required": true,
+        "label": "New Status",
+        "max": 30
+      },
+      "comment": {
+        "type": "string",
+        "required": false,
+        "label": "Comment",
+        "max": 255
+      },
+      "admin_id": {
+        "type": "i",
+        "required": false,
+        "label": "Admin Id"
+      }
+    },
+    "unique": [],
+    "checks": [],
+    "list": [
+      "order_id",
+      "old_status",
+      "new_status",
+      "comment",
+      "admin_id"
+    ]
+  },
+  "payment_methods": {
+    "title": "Payment Methods",
+    "group": "Payments",
+    "mode": "crud",
+    "fields": {
+      "name": {
+        "type": "string",
+        "required": true,
+        "label": "Name",
+        "max": 100
+      },
+      "code": {
+        "type": "string",
+        "required": true,
+        "label": "Code",
+        "max": 50
+      },
+      "provider": {
+        "type": "string",
+        "required": true,
+        "label": "Provider",
+        "max": 100
+      },
+      "mode": {
+        "type": "enum",
+        "required": true,
+        "label": "Mode",
+        "options": [
+          "online",
+          "offline"
+        ]
+      },
+      "min_amount": {
+        "type": "m",
+        "required": true,
+        "label": "Min Amount"
+      },
+      "max_amount": {
+        "type": "m",
+        "required": false,
+        "label": "Max Amount"
+      },
+      "sort_order": {
+        "type": "q",
+        "required": true,
+        "label": "Sort Order"
+      },
+      "description": {
+        "type": "t",
+        "required": false,
+        "label": "Description"
+      },
+      "status": {
+        "type": "b",
+        "required": true,
+        "label": "Status"
+      }
+    },
+    "unique": [
+      "code"
+    ],
+    "checks": [
+      "max_amount IS NULL OR max_amount >= min_amount"
+    ],
+    "list": [
+      "name",
+      "code",
+      "provider",
+      "mode",
+      "min_amount"
+    ]
+  },
+  "payment_transactions": {
+    "title": "Payment Transactions",
+    "group": "Payments",
+    "mode": "read",
+    "fields": {
+      "order_id": {
+        "type": "i",
+        "required": true,
+        "label": "Order Id",
+        "ref": "orders"
+      },
+      "payment_method_id": {
+        "type": "i",
+        "required": false,
+        "label": "Payment Method Id",
+        "ref": "payment_methods"
+      },
+      "provider": {
+        "type": "string",
+        "required": true,
+        "label": "Provider",
+        "max": 100
+      },
+      "transaction_reference": {
+        "type": "string",
+        "required": true,
+        "label": "Transaction Reference",
+        "max": 150
+      },
+      "amount": {
+        "type": "m",
+        "required": true,
+        "label": "Amount"
+      },
+      "currency": {
+        "type": "string",
+        "required": true,
+        "label": "Currency",
+        "max": 3
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "label": "Status",
+        "options": [
+          "pending",
+          "authorized",
+          "captured",
+          "failed",
+          "cancelled",
+          "refunded"
+        ]
+      },
+      "processed_at": {
+        "type": "dt",
+        "required": false,
+        "label": "Processed At"
+      }
+    },
+    "unique": [
+      "provider,transaction_reference"
+    ],
+    "checks": [],
+    "list": [
+      "order_id",
+      "payment_method_id",
+      "provider",
+      "transaction_reference",
+      "amount"
+    ]
+  },
+  "payment_refunds": {
+    "title": "Payment Refunds",
+    "group": "Payments",
+    "mode": "read",
+    "fields": {
+      "payment_transaction_id": {
+        "type": "i",
+        "required": true,
+        "label": "Payment Transaction Id",
+        "ref": "payment_transactions"
+      },
+      "refund_reference": {
+        "type": "string",
+        "required": true,
+        "label": "Refund Reference",
+        "max": 150
+      },
+      "amount": {
+        "type": "m",
+        "required": true,
+        "label": "Amount"
+      },
+      "reason": {
+        "type": "string",
+        "required": false,
+        "label": "Reason",
+        "max": 255
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "label": "Status",
+        "options": [
+          "pending",
+          "processed",
+          "failed"
+        ]
+      },
+      "processed_at": {
+        "type": "dt",
+        "required": false,
+        "label": "Processed At"
+      }
+    },
+    "unique": [
+      "payment_transaction_id,refund_reference"
+    ],
+    "checks": [],
+    "list": [
+      "payment_transaction_id",
+      "refund_reference",
+      "amount",
+      "reason",
+      "status"
+    ]
+  },
+  "coupons": {
+    "title": "Coupons",
+    "group": "Marketing",
+    "mode": "crud",
+    "fields": {
+      "code": {
+        "type": "string",
+        "required": true,
+        "label": "Code",
+        "max": 50
+      },
+      "discount_type": {
+        "type": "enum",
+        "required": true,
+        "label": "Discount Type",
+        "options": [
+          "fixed",
+          "percentage"
+        ]
+      },
+      "discount_value": {
+        "type": "m",
+        "required": true,
+        "label": "Discount Value"
+      },
+      "min_order_amount": {
+        "type": "m",
+        "required": true,
+        "label": "Min Order Amount"
+      },
+      "max_discount": {
+        "type": "m",
+        "required": false,
+        "label": "Max Discount"
+      },
+      "start_date": {
+        "type": "date",
+        "required": true,
+        "label": "Start Date"
+      },
+      "end_date": {
+        "type": "date",
+        "required": true,
+        "label": "End Date"
+      },
+      "usage_limit": {
+        "type": "i",
+        "required": false,
+        "label": "Usage Limit"
+      },
+      "status": {
+        "type": "b",
+        "required": true,
+        "label": "Status"
+      },
+      "description": {
+        "type": "t",
+        "required": false,
+        "label": "Description"
+      }
+    },
+    "unique": [
+      "code"
+    ],
+    "checks": [
+      "discount_value > 0",
+      "discount_type <> 'percentage' OR discount_value <= 100",
+      "end_date >= start_date"
+    ],
+    "list": [
+      "code",
+      "discount_type",
+      "discount_value",
+      "min_order_amount",
+      "max_discount"
+    ]
+  },
+  "coupon_usage": {
+    "title": "Coupon Usage",
+    "group": "Marketing",
+    "mode": "read",
+    "fields": {
+      "coupon_id": {
+        "type": "i",
+        "required": true,
+        "label": "Coupon Id",
+        "ref": "coupons"
+      },
+      "customer_id": {
+        "type": "i",
+        "required": false,
+        "label": "Customer Id",
+        "ref": "customers"
+      },
+      "order_id": {
+        "type": "i",
+        "required": true,
+        "label": "Order Id",
+        "ref": "orders"
+      },
+      "discount_amount": {
+        "type": "m",
+        "required": true,
+        "label": "Discount Amount"
+      }
+    },
+    "unique": [
+      "coupon_id,order_id"
+    ],
+    "checks": [],
+    "list": [
+      "coupon_id",
+      "customer_id",
+      "order_id",
+      "discount_amount"
+    ]
+  },
+  "discount_rules": {
+    "title": "Discount Rules",
+    "group": "Marketing",
+    "mode": "crud",
+    "fields": {
+      "name": {
+        "type": "string",
+        "required": true,
+        "label": "Name",
+        "max": 100
+      },
+      "discount_type": {
+        "type": "enum",
+        "required": true,
+        "label": "Discount Type",
+        "options": [
+          "fixed",
+          "percentage"
+        ]
+      },
+      "discount_value": {
+        "type": "m",
+        "required": true,
+        "label": "Discount Value"
+      },
+      "min_order_amount": {
+        "type": "m",
+        "required": true,
+        "label": "Min Order Amount"
+      },
+      "start_date": {
+        "type": "date",
+        "required": true,
+        "label": "Start Date"
+      },
+      "end_date": {
+        "type": "date",
+        "required": true,
+        "label": "End Date"
+      },
+      "priority": {
+        "type": "q",
+        "required": true,
+        "label": "Priority"
+      },
+      "status": {
+        "type": "b",
+        "required": true,
+        "label": "Status"
+      },
+      "conditions": {
+        "type": "j",
+        "required": false,
+        "label": "Conditions"
+      }
+    },
+    "unique": [],
+    "checks": [
+      "discount_value > 0",
+      "discount_type <> 'percentage' OR discount_value <= 100",
+      "end_date >= start_date"
+    ],
+    "list": [
+      "name",
+      "discount_type",
+      "discount_value",
+      "min_order_amount",
+      "start_date"
+    ]
+  },
+  "shipping_methods": {
+    "title": "Shipping Methods",
+    "group": "Shipping",
+    "mode": "crud",
+    "fields": {
+      "name": {
+        "type": "string",
+        "required": true,
+        "label": "Name",
+        "max": 100
+      },
+      "code": {
+        "type": "string",
+        "required": true,
+        "label": "Code",
+        "max": 50
+      },
+      "description": {
+        "type": "t",
+        "required": false,
+        "label": "Description"
+      },
+      "status": {
+        "type": "b",
+        "required": true,
+        "label": "Status"
+      }
+    },
+    "unique": [
+      "code"
+    ],
+    "checks": [],
+    "list": [
+      "name",
+      "code",
+      "description",
+      "status"
+    ]
+  },
+  "shipping_zones": {
+    "title": "Shipping Zones",
+    "group": "Shipping",
+    "mode": "crud",
+    "fields": {
+      "name": {
+        "type": "string",
+        "required": true,
+        "label": "Name",
+        "max": 100
+      },
+      "country_code": {
+        "type": "string",
+        "required": true,
+        "label": "Country Code",
+        "max": 2
+      },
+      "state": {
+        "type": "string",
+        "required": false,
+        "label": "State",
+        "max": 100
+      },
+      "postal_pattern": {
+        "type": "string",
+        "required": false,
+        "label": "Postal Pattern",
+        "max": 100
+      },
+      "status": {
+        "type": "b",
+        "required": true,
+        "label": "Status"
+      }
+    },
+    "unique": [
+      "name"
+    ],
+    "checks": [],
+    "list": [
+      "name",
+      "country_code",
+      "state",
+      "postal_pattern",
+      "status"
+    ]
+  },
+  "shipping_rates": {
+    "title": "Shipping Rates",
+    "group": "Shipping",
+    "mode": "crud",
+    "fields": {
+      "shipping_method_id": {
+        "type": "i",
+        "required": true,
+        "label": "Shipping Method Id",
+        "ref": "shipping_methods"
+      },
+      "shipping_zone_id": {
+        "type": "i",
+        "required": true,
+        "label": "Shipping Zone Id",
+        "ref": "shipping_zones"
+      },
+      "min_weight": {
+        "type": "m",
+        "required": true,
+        "label": "Min Weight"
+      },
+      "max_weight": {
+        "type": "m",
+        "required": false,
+        "label": "Max Weight"
+      },
+      "rate": {
+        "type": "m",
+        "required": true,
+        "label": "Rate"
+      },
+      "free_shipping_threshold": {
+        "type": "m",
+        "required": false,
+        "label": "Free Shipping Threshold"
+      },
+      "status": {
+        "type": "b",
+        "required": true,
+        "label": "Status"
+      }
+    },
+    "unique": [],
+    "checks": [
+      "max_weight IS NULL OR max_weight >= min_weight"
+    ],
+    "list": [
+      "shipping_method_id",
+      "shipping_zone_id",
+      "min_weight",
+      "max_weight",
+      "rate"
+    ]
+  },
+  "shipments": {
+    "title": "Shipments",
+    "group": "Shipping",
+    "mode": "read",
+    "fields": {
+      "order_id": {
+        "type": "i",
+        "required": true,
+        "label": "Order Id",
+        "ref": "orders"
+      },
+      "shipping_method_id": {
+        "type": "i",
+        "required": false,
+        "label": "Shipping Method Id",
+        "ref": "shipping_methods"
+      },
+      "carrier": {
+        "type": "string",
+        "required": true,
+        "label": "Carrier",
+        "max": 100
+      },
+      "tracking_number": {
+        "type": "string",
+        "required": false,
+        "label": "Tracking Number",
+        "max": 150
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "label": "Status",
+        "options": [
+          "pending",
+          "dispatched",
+          "in_transit",
+          "delivered",
+          "returned"
+        ]
+      },
+      "shipped_at": {
+        "type": "dt",
+        "required": false,
+        "label": "Shipped At"
+      },
+      "delivered_at": {
+        "type": "dt",
+        "required": false,
+        "label": "Delivered At"
+      }
+    },
+    "unique": [],
+    "checks": [],
+    "list": [
+      "order_id",
+      "shipping_method_id",
+      "carrier",
+      "tracking_number",
+      "status"
+    ]
+  },
+  "tax_classes": {
+    "title": "Tax Classes",
+    "group": "Tax",
+    "mode": "crud",
+    "fields": {
+      "name": {
+        "type": "string",
+        "required": true,
+        "label": "Name",
+        "max": 100
+      },
+      "description": {
+        "type": "t",
+        "required": false,
+        "label": "Description"
+      },
+      "status": {
+        "type": "b",
+        "required": true,
+        "label": "Status"
+      }
+    },
+    "unique": [
+      "name"
+    ],
+    "checks": [],
+    "list": [
+      "name",
+      "description",
+      "status"
+    ]
+  },
+  "tax_rates": {
+    "title": "Tax Rates",
+    "group": "Tax",
+    "mode": "crud",
+    "fields": {
+      "tax_class_id": {
+        "type": "i",
+        "required": true,
+        "label": "Tax Class Id",
+        "ref": "tax_classes"
+      },
+      "country_code": {
+        "type": "string",
+        "required": true,
+        "label": "Country Code",
+        "max": 2
+      },
+      "state": {
+        "type": "string",
+        "required": false,
+        "label": "State",
+        "max": 100
+      },
+      "tax_name": {
+        "type": "string",
+        "required": true,
+        "label": "Tax Name",
+        "max": 100
+      },
+      "rate": {
+        "type": "p",
+        "required": true,
+        "label": "Rate"
+      },
+      "status": {
+        "type": "b",
+        "required": true,
+        "label": "Status"
+      }
+    },
+    "unique": [],
+    "checks": [],
+    "list": [
+      "tax_class_id",
+      "country_code",
+      "state",
+      "tax_name",
+      "rate"
+    ]
+  },
+  "hsn_codes": {
+    "title": "HSN Codes",
+    "group": "Tax",
+    "mode": "crud",
+    "fields": {
+      "code": {
+        "type": "string",
+        "required": true,
+        "label": "Code",
+        "max": 8
+      },
+      "description": {
+        "type": "t",
+        "required": true,
+        "label": "Description"
+      },
+      "tax_class_id": {
+        "type": "i",
+        "required": false,
+        "label": "Tax Class Id",
+        "ref": "tax_classes"
+      },
+      "status": {
+        "type": "b",
+        "required": true,
+        "label": "Status"
+      }
+    },
+    "unique": [
+      "code"
+    ],
+    "checks": [],
+    "list": [
+      "code",
+      "description",
+      "tax_class_id",
+      "status"
+    ]
+  },
+  "order_returns": {
+    "title": "Order Returns",
+    "group": "Returns",
+    "mode": "read",
+    "fields": {
+      "order_id": {
+        "type": "i",
+        "required": true,
+        "label": "Order Id",
+        "ref": "orders"
+      },
+      "return_number": {
+        "type": "string",
+        "required": true,
+        "label": "Return Number",
+        "max": 50
+      },
+      "reason": {
+        "type": "string",
+        "required": true,
+        "label": "Reason",
+        "max": 255
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "label": "Status",
+        "options": [
+          "requested",
+          "approved",
+          "rejected",
+          "received",
+          "refunded"
+        ]
+      }
+    },
+    "unique": [
+      "return_number"
+    ],
+    "checks": [],
+    "list": [
+      "order_id",
+      "return_number",
+      "reason",
+      "status"
+    ]
+  },
+  "order_return_items": {
+    "title": "Order Return Items",
+    "group": "Returns",
+    "mode": "read",
+    "fields": {
+      "order_return_id": {
+        "type": "i",
+        "required": true,
+        "label": "Order Return Id",
+        "ref": "order_returns"
+      },
+      "order_item_id": {
+        "type": "i",
+        "required": true,
+        "label": "Order Item Id",
+        "ref": "order_items"
+      },
+      "quantity": {
+        "type": "i",
+        "required": true,
+        "label": "Quantity"
+      },
+      "reason": {
+        "type": "string",
+        "required": false,
+        "label": "Reason",
+        "max": 255
+      },
+      "condition_notes": {
+        "type": "t",
+        "required": false,
+        "label": "Condition Notes"
+      }
+    },
+    "unique": [
+      "order_return_id,order_item_id"
+    ],
+    "checks": [],
+    "list": [
+      "order_return_id",
+      "order_item_id",
+      "quantity",
+      "reason",
+      "condition_notes"
+    ]
+  },
+  "suppliers": {
+    "title": "Suppliers",
+    "group": "Suppliers",
+    "mode": "crud",
+    "fields": {
+      "name": {
+        "type": "string",
+        "required": true,
+        "label": "Name",
+        "max": 150
+      },
+      "contact_name": {
+        "type": "string",
+        "required": false,
+        "label": "Contact Name",
+        "max": 100
+      },
+      "email": {
+        "type": "email",
+        "required": false,
+        "label": "Email"
+      },
+      "phone": {
+        "type": "string",
+        "required": false,
+        "label": "Phone",
+        "max": 30
+      },
+      "address": {
+        "type": "t",
+        "required": false,
+        "label": "Address"
+      },
+      "gstin": {
+        "type": "string",
+        "required": false,
+        "label": "Gstin",
+        "max": 15
+      },
+      "status": {
+        "type": "b",
+        "required": true,
+        "label": "Status"
+      }
+    },
+    "unique": [],
+    "checks": [],
+    "list": [
+      "name",
+      "contact_name",
+      "email",
+      "phone",
+      "address"
+    ]
+  },
+  "purchase_orders": {
+    "title": "Purchase Orders",
+    "group": "Suppliers",
+    "mode": "read",
+    "fields": {
+      "supplier_id": {
+        "type": "i",
+        "required": true,
+        "label": "Supplier Id",
+        "ref": "suppliers"
+      },
+      "po_number": {
+        "type": "string",
+        "required": true,
+        "label": "Po Number",
+        "max": 50
+      },
+      "order_date": {
+        "type": "date",
+        "required": true,
+        "label": "Order Date"
+      },
+      "expected_date": {
+        "type": "date",
+        "required": false,
+        "label": "Expected Date"
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "label": "Status",
+        "options": [
+          "draft",
+          "ordered",
+          "received",
+          "cancelled"
+        ]
+      },
+      "total_amount": {
+        "type": "m",
+        "required": true,
+        "label": "Total Amount"
+      },
+      "currency": {
+        "type": "string",
+        "required": true,
+        "label": "Currency",
+        "max": 3
+      }
+    },
+    "unique": [
+      "po_number"
+    ],
+    "checks": [],
+    "list": [
+      "supplier_id",
+      "po_number",
+      "order_date",
+      "expected_date",
+      "status"
+    ]
+  },
+  "purchase_order_items": {
+    "title": "Purchase Order Items",
+    "group": "Suppliers",
+    "mode": "read",
+    "fields": {
+      "purchase_order_id": {
+        "type": "i",
+        "required": true,
+        "label": "Purchase Order Id",
+        "ref": "purchase_orders"
+      },
+      "variant_id": {
+        "type": "i",
+        "required": true,
+        "label": "Variant Id",
+        "ref": "product_variants"
+      },
+      "quantity": {
+        "type": "i",
+        "required": true,
+        "label": "Quantity"
+      },
+      "unit_cost": {
+        "type": "m",
+        "required": true,
+        "label": "Unit Cost"
+      },
+      "received_quantity": {
+        "type": "q",
+        "required": true,
+        "label": "Received Quantity"
+      }
+    },
+    "unique": [
+      "purchase_order_id,variant_id"
+    ],
+    "checks": [
+      "received_quantity <= quantity"
+    ],
+    "list": [
+      "purchase_order_id",
+      "variant_id",
+      "quantity",
+      "unit_cost",
+      "received_quantity"
+    ]
+  },
+  "sliders": {
+    "title": "Sliders",
+    "group": "CMS",
+    "mode": "crud",
+    "fields": {
+      "title": {
+        "type": "string",
+        "required": true,
+        "label": "Title",
+        "max": 150
+      },
+      "description": {
+        "type": "t",
+        "required": false,
+        "label": "Description"
+      },
+      "image": {
+        "type": "string",
+        "required": true,
+        "label": "Image",
+        "max": 255
+      },
+      "link_url": {
+        "type": "string",
+        "required": false,
+        "label": "Link Url",
+        "max": 500
+      },
+      "sort_order": {
+        "type": "q",
+        "required": true,
+        "label": "Sort Order"
+      },
+      "status": {
+        "type": "b",
+        "required": true,
+        "label": "Status"
+      }
+    },
+    "unique": [],
+    "checks": [],
+    "list": [
+      "title",
+      "description",
+      "image",
+      "link_url",
+      "sort_order"
+    ]
+  },
+  "banners": {
+    "title": "Banners",
+    "group": "CMS",
+    "mode": "crud",
+    "fields": {
+      "title": {
+        "type": "string",
+        "required": true,
+        "label": "Title",
+        "max": 150
+      },
+      "image": {
+        "type": "string",
+        "required": true,
+        "label": "Image",
+        "max": 255
+      },
+      "link_url": {
+        "type": "string",
+        "required": false,
+        "label": "Link Url",
+        "max": 500
+      },
+      "placement": {
+        "type": "string",
+        "required": true,
+        "label": "Placement",
+        "max": 100
+      },
+      "sort_order": {
+        "type": "q",
+        "required": true,
+        "label": "Sort Order"
+      },
+      "status": {
+        "type": "b",
+        "required": true,
+        "label": "Status"
+      }
+    },
+    "unique": [],
+    "checks": [],
+    "list": [
+      "title",
+      "image",
+      "link_url",
+      "placement",
+      "sort_order"
+    ]
+  },
+  "menus": {
+    "title": "Menus",
+    "group": "CMS",
+    "mode": "crud",
+    "fields": {
+      "name": {
+        "type": "string",
+        "required": true,
+        "label": "Name",
+        "max": 100
+      },
+      "code": {
+        "type": "string",
+        "required": true,
+        "label": "Code",
+        "max": 50
+      },
+      "status": {
+        "type": "b",
+        "required": true,
+        "label": "Status"
+      }
+    },
+    "unique": [
+      "code"
+    ],
+    "checks": [],
+    "list": [
+      "name",
+      "code",
+      "status"
+    ]
+  },
+  "menu_items": {
+    "title": "Menu Items",
+    "group": "CMS",
+    "mode": "crud",
+    "fields": {
+      "menu_id": {
+        "type": "i",
+        "required": true,
+        "label": "Menu Id",
+        "ref": "menus"
+      },
+      "parent_id": {
+        "type": "i",
+        "required": false,
+        "label": "Parent Id",
+        "ref": "menu_items"
+      },
+      "label": {
+        "type": "string",
+        "required": true,
+        "label": "Label",
+        "max": 100
+      },
+      "url": {
+        "type": "string",
+        "required": false,
+        "label": "Url",
+        "max": 500
+      },
+      "page_id": {
+        "type": "i",
+        "required": false,
+        "label": "Page Id",
+        "ref": "pages"
+      },
+      "sort_order": {
+        "type": "q",
+        "required": true,
+        "label": "Sort Order"
+      },
+      "status": {
+        "type": "b",
+        "required": true,
+        "label": "Status"
+      }
+    },
+    "unique": [],
+    "checks": [],
+    "list": [
+      "menu_id",
+      "parent_id",
+      "label",
+      "url",
+      "page_id"
+    ]
+  },
+  "pages": {
+    "title": "Pages",
+    "group": "CMS",
+    "mode": "crud",
+    "fields": {
+      "title": {
+        "type": "string",
+        "required": true,
+        "label": "Title",
+        "max": 150
+      },
+      "slug": {
+        "type": "string",
+        "required": true,
+        "label": "Slug",
+        "max": 150
+      },
+      "content": {
+        "type": "t",
+        "required": true,
+        "label": "Content"
+      },
+      "status": {
+        "type": "b",
+        "required": true,
+        "label": "Status"
+      }
+    },
+    "unique": [
+      "slug"
+    ],
+    "checks": [],
+    "list": [
+      "title",
+      "slug",
+      "content",
+      "status"
+    ]
+  },
+  "page-sections": {
+    "title": "Page Sections",
+    "group": "CMS",
+    "mode": "crud",
+    "fields": {
+      "title": {
+        "type": "string",
+        "required": true,
+        "label": "Title",
+        "max": 150
+      },
+      "slug": {
+        "type": "string",
+        "required": true,
+        "label": "Slug",
+        "max": 150
+      },
+      "content": {
+        "type": "t",
+        "required": true,
+        "label": "Content"
+      },
+      "status": {
+        "type": "b",
+        "required": true,
+        "label": "Status"
+      }
+    },
+    "unique": [
+      "slug"
+    ],
+    "checks": [],
+    "list": [
+      "title",
+      "slug",
+      "content",
+      "status"
+    ]
+  },
+  "blog": {
+    "title": "Blog",
+    "group": "CMS",
+    "mode": "crud",
+    "fields": {
+      "title": {
+        "type": "string",
+        "required": true,
+        "label": "Title",
+        "max": 150
+      },
+      "slug": {
+        "type": "string",
+        "required": true,
+        "label": "Slug",
+        "max": 150
+      },
+      "content": {
+        "type": "t",
+        "required": true,
+        "label": "Content"
+      },
+      "image": {
+        "type": "string",
+        "required": false,
+        "label": "Image",
+        "max": 255
+      },
+      "tags": {
+        "type": "string",
+        "required": false,
+        "label": "Tags",
+        "max": 255
+      },
+      "published_at": {
+        "type": "dt",
+        "required": false,
+        "label": "Published At"
+      },
+      "status": {
+        "type": "b",
+        "required": true,
+        "label": "Status"
+      }
+    },
+    "unique": [
+      "slug"
+    ],
+    "checks": [],
+    "list": [
+      "title",
+      "slug",
+      "content",
+      "image",
+      "tags"
+    ]
+  },
+  "blog_comment": {
+    "title": "Blog Comment",
+    "group": "CMS",
+    "mode": "moderate",
+    "fields": {
+      "blog_id": {
+        "type": "i",
+        "required": true,
+        "label": "Blog Id",
+        "ref": "blog"
+      },
+      "customer_id": {
+        "type": "i",
+        "required": false,
+        "label": "Customer Id",
+        "ref": "customers"
+      },
+      "author_name": {
+        "type": "string",
+        "required": true,
+        "label": "Author Name",
+        "max": 100
+      },
+      "comment": {
+        "type": "t",
+        "required": true,
+        "label": "Comment"
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "label": "Status",
+        "options": [
+          "pending",
+          "approved",
+          "rejected"
+        ]
+      }
+    },
+    "unique": [],
+    "checks": [],
+    "list": [
+      "blog_id",
+      "customer_id",
+      "author_name",
+      "comment",
+      "status"
+    ]
+  },  
+  "product_reviews": {
+    "title": "Product Reviews",
+    "group": "Reviews",
+    "mode": "moderate",
+    "fields": {
+      "product_id": {
+        "type": "i",
+        "required": true,
+        "label": "Product Id",
+        "ref": "product"
+      },
+      "customer_id": {
+        "type": "i",
+        "required": true,
+        "label": "Customer Id",
+        "ref": "customers"
+      },
+      "title": {
+        "type": "string",
+        "required": false,
+        "label": "Title",
+        "max": 150
+      },
+      "review": {
+        "type": "t",
+        "required": true,
+        "label": "Review"
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "label": "Status",
+        "options": [
+          "pending",
+          "approved",
+          "rejected"
+        ]
+      }
+    },
+    "unique": [
+      "product_id,customer_id"
+    ],
+    "checks": [],
+    "list": [
+      "product_id",
+      "customer_id",
+      "title",
+      "review",
+      "status"
+    ]
+  },
+  "product_ratings": {
+    "title": "Product Ratings",
+    "group": "Reviews",
+    "mode": "moderate",
+    "fields": {
+      "product_id": {
+        "type": "i",
+        "required": true,
+        "label": "Product Id",
+        "ref": "product"
+      },
+      "customer_id": {
+        "type": "i",
+        "required": true,
+        "label": "Customer Id",
+        "ref": "customers"
+      },
+      "rating": {
+        "type": "r",
+        "required": true,
+        "label": "Rating"
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "label": "Status",
+        "options": [
+          "pending",
+          "approved",
+          "rejected"
+        ]
+      }
+    },
+    "unique": [
+      "product_id,customer_id"
+    ],
+    "checks": [],
+    "list": [
+      "product_id",
+      "customer_id",
+      "rating",
+      "status"
+    ]
+  },
+  "seo_metadata": {
+    "title": "SEO Metadata",
+    "group": "SEO",
+    "mode": "crud",
+    "fields": {
+      "entity_type": {
+        "type": "enum",
+        "required": true,
+        "label": "Entity Type",
+        "options": [
+          "product",
+          "category",
+          "page",
+          "blog"
+        ]
+      },
+      "entity_id": {
+        "type": "i",
+        "required": true,
+        "label": "Entity Id"
+      },
+      "meta_title": {
+        "type": "string",
+        "required": true,
+        "label": "Meta Title",
+        "max": 150
+      },
+      "meta_description": {
+        "type": "string",
+        "required": false,
+        "label": "Meta Description",
+        "max": 320
+      },
+      "canonical_url": {
+        "type": "string",
+        "required": false,
+        "label": "Canonical Url",
+        "max": 500
+      },
+      "robots": {
+        "type": "string",
+        "required": false,
+        "label": "Robots",
+        "max": 100
+      },
+      "status": {
+        "type": "b",
+        "required": true,
+        "label": "Status"
+      }
+    },
+    "unique": [
+      "entity_type,entity_id"
+    ],
+    "checks": [],
+    "list": [
+      "entity_type",
+      "entity_id",
+      "meta_title",
+      "meta_description",
+      "canonical_url"
+    ]
+  },
+  "url_redirects": {
+    "title": "Url Redirects",
+    "group": "SEO",
+    "mode": "crud",
+    "fields": {
+      "source_path": {
+        "type": "string",
+        "required": true,
+        "label": "Source Path",
+        "max": 255
+      },
+      "target_url": {
+        "type": "string",
+        "required": true,
+        "label": "Target Url",
+        "max": 500
+      },
+      "redirect_type": {
+        "type": "enum",
+        "required": true,
+        "label": "Redirect Type",
+        "options": [
+          "301",
+          "302"
+        ]
+      },
+      "status": {
+        "type": "b",
+        "required": true,
+        "label": "Status"
+      }
+    },
+    "unique": [
+      "source_path"
+    ],
+    "checks": [],
+    "list": [
+      "source_path",
+      "target_url",
+      "redirect_type",
+      "status"
+    ]
+  },
+  "admin_users": {
+    "title": "Admin Users",
+    "group": "Security",
+    "mode": "crud",
+    "fields": {
+      "login_id": {
+        "type": "i",
+        "required": true,
+        "label": "Login Id"
+      },
+      "display_name": {
+        "type": "string",
+        "required": true,
+        "label": "Display Name",
+        "max": 100
+      },
+      "email": {
+        "type": "email",
+        "required": true,
+        "label": "Email"
+      },
+      "status": {
+        "type": "b",
+        "required": true,
+        "label": "Status"
+      }
+    },
+    "unique": [
+      "login_id",
+      "email"
+    ],
+    "checks": [],
+    "list": [
+      "login_id",
+      "display_name",
+      "email",
+      "status"
+    ]
+  },
+  "roles": {
+    "title": "Roles",
+    "group": "Security",
+    "mode": "crud",
+    "fields": {
+      "name": {
+        "type": "string",
+        "required": true,
+        "label": "Name",
+        "max": 100
+      },
+      "code": {
+        "type": "string",
+        "required": true,
+        "label": "Code",
+        "max": 100
+      },
+      "description": {
+        "type": "t",
+        "required": false,
+        "label": "Description"
+      },
+      "status": {
+        "type": "b",
+        "required": true,
+        "label": "Status"
+      }
+    },
+    "unique": [
+      "code"
+    ],
+    "checks": [],
+    "list": [
+      "name",
+      "code",
+      "description",
+      "status"
+    ]
+  },
+  "permissions": {
+    "title": "Permissions",
+    "group": "Security",
+    "mode": "read",
+    "fields": {
+      "code": {
+        "type": "string",
+        "required": true,
+        "label": "Code",
+        "max": 150
+      },
+      "description": {
+        "type": "string",
+        "required": true,
+        "label": "Description",
+        "max": 255
+      }
+    },
+    "unique": [
+      "code"
+    ],
+    "checks": [],
+    "list": [
+      "code",
+      "description"
+    ]
+  },
+  "role_permissions": {
+    "title": "Role Permissions",
+    "group": "Security",
+    "mode": "crud",
+    "fields": {
+      "role_id": {
+        "type": "i",
+        "required": true,
+        "label": "Role Id",
+        "ref": "roles"
+      },
+      "permission_id": {
+        "type": "i",
+        "required": true,
+        "label": "Permission Id",
+        "ref": "permissions"
+      }
+    },
+    "unique": [
+      "role_id,permission_id"
+    ],
+    "checks": [],
+    "list": [
+      "role_id",
+      "permission_id"
+    ]
+  },
+  "admin_user_roles": {
+    "title": "Admin User Roles",
+    "group": "Security",
+    "mode": "crud",
+    "fields": {
+      "admin_user_id": {
+        "type": "i",
+        "required": true,
+        "label": "Admin User Id",
+        "ref": "admin_users"
+      },
+      "role_id": {
+        "type": "i",
+        "required": true,
+        "label": "Role Id",
+        "ref": "roles"
+      }
+    },
+    "unique": [
+      "admin_user_id,role_id"
+    ],
+    "checks": [],
+    "list": [
+      "admin_user_id",
+      "role_id"
+    ]
+  },
+  "store_settings": {
+    "title": "Store Settings",
+    "group": "Settings",
+    "mode": "crud",
+    "fields": {
+      "setting_key": {
+        "type": "string",
+        "required": true,
+        "label": "Setting Key",
+        "max": 150
+      },
+      "setting_value": {
+        "type": "t",
+        "required": false,
+        "label": "Setting Value"
+      },
+      "value_type": {
+        "type": "enum",
+        "required": true,
+        "label": "Value Type",
+        "options": [
+          "string",
+          "number",
+          "boolean",
+          "json"
+        ]
+      },
+      "description": {
+        "type": "t",
+        "required": false,
+        "label": "Description"
+      }
+    },
+    "unique": [
+      "setting_key"
+    ],
+    "checks": [],
+    "list": [
+      "setting_key",
+      "setting_value",
+      "value_type",
+      "description"
+    ]
+  },
+  "email_templates": {
+    "title": "Email Templates",
+    "group": "Settings",
+    "mode": "crud",
+    "fields": {
+      "code": {
+        "type": "string",
+        "required": true,
+        "label": "Code",
+        "max": 100
+      },
+      "subject": {
+        "type": "string",
+        "required": true,
+        "label": "Subject",
+        "max": 255
+      },
+      "body": {
+        "type": "t",
+        "required": true,
+        "label": "Body"
+      },
+      "status": {
+        "type": "b",
+        "required": true,
+        "label": "Status"
+      }
+    },
+    "unique": [
+      "code"
+    ],
+    "checks": [],
+    "list": [
+      "code",
+      "subject",
+      "body",
+      "status"
+    ]
+  },
+  "notification_log": {
+    "title": "Notification Log",
+    "group": "Settings",
+    "mode": "read",
+    "fields": {
+      "channel": {
+        "type": "enum",
+        "required": true,
+        "label": "Channel",
+        "options": [
+          "email",
+          "sms",
+          "push"
+        ]
+      },
+      "recipient": {
+        "type": "string",
+        "required": true,
+        "label": "Recipient",
+        "max": 255
+      },
+      "template_code": {
+        "type": "string",
+        "required": false,
+        "label": "Template Code",
+        "max": 100
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "label": "Status",
+        "options": [
+          "queued",
+          "sent",
+          "failed"
+        ]
+      },
+      "reference_type": {
+        "type": "string",
+        "required": false,
+        "label": "Reference Type",
+        "max": 50
+      },
+      "reference_id": {
+        "type": "i",
+        "required": false,
+        "label": "Reference Id"
+      },
+      "sent_at": {
+        "type": "dt",
+        "required": false,
+        "label": "Sent At"
+      }
+    },
+    "unique": [],
+    "checks": [],
+    "list": [
+      "channel",
+      "recipient",
+      "template_code",
+      "status",
+      "reference_type"
+    ]
+  },
+  "activity_logs": {
+    "title": "Activity Logs",
+    "group": "Logs",
+    "mode": "read",
+    "fields": {
+      "admin_id": {
+        "type": "i",
+        "required": false,
+        "label": "Admin Id"
+      },
+      "module": {
+        "type": "string",
+        "required": true,
+        "label": "Module",
+        "max": 100
+      },
+      "action": {
+        "type": "string",
+        "required": true,
+        "label": "Action",
+        "max": 30
+      },
+      "record_id": {
+        "type": "i",
+        "required": false,
+        "label": "Record Id"
+      },
+      "details": {
+        "type": "j",
+        "required": false,
+        "label": "Details"
+      }
+    },
+    "unique": [],
+    "checks": [],
+    "list": [
+      "admin_id",
+      "module",
+      "action",
+      "record_id",
+      "details"
+    ]
+  },
+  "api_logs": {
+    "title": "API Logs",
+    "group": "Logs",
+    "mode": "read",
+    "fields": {
+      "method": {
+        "type": "string",
+        "required": true,
+        "label": "Method",
+        "max": 10
+      },
+      "endpoint": {
+        "type": "string",
+        "required": true,
+        "label": "Endpoint",
+        "max": 255
+      },
+      "status_code": {
+        "type": "q",
+        "required": true,
+        "label": "Status Code"
+      },
+      "duration_ms": {
+        "type": "q",
+        "required": true,
+        "label": "Duration Ms"
+      },
+      "request_id": {
+        "type": "string",
+        "required": false,
+        "label": "Request Id",
+        "max": 100
+      }
+    },
+    "unique": [],
+    "checks": [],
+    "list": [
+      "method",
+      "endpoint",
+      "status_code",
+      "duration_ms",
+      "request_id"
+    ]
+  },
+  "error_logs": {
+    "title": "Error Logs",
+    "group": "Logs",
+    "mode": "read",
+    "fields": {
+      "level": {
+        "type": "enum",
+        "required": true,
+        "label": "Level",
+        "options": [
+          "debug",
+          "info",
+          "warning",
+          "error",
+          "critical"
+        ]
+      },
+      "message": {
+        "type": "t",
+        "required": true,
+        "label": "Message"
+      },
+      "context": {
+        "type": "j",
+        "required": false,
+        "label": "Context"
+      },
+      "request_id": {
+        "type": "string",
+        "required": false,
+        "label": "Request Id",
+        "max": 100
+      }
+    },
+    "unique": [],
+    "checks": [],
+    "list": [
+      "level",
+      "message",
+      "context",
+      "request_id"
+    ]
+  }
+}

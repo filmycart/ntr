@@ -1,0 +1,21 @@
+// Add these entries to your existing route-to-filename allowlist:
+'menus'         => 'menus.php',
+'menu-items'    => 'menu-items.php',
+'pages'         => 'pages.php',
+'page-sections' => 'page-sections.php',
+
+// If admin.php uses a switch statement instead, add these cases:
+case 'menus':
+    require __DIR__ . '/menus.php';
+    break;
+case 'menu-items':
+    require __DIR__ . '/menu-items.php';
+    break;
+case 'pages':
+    require __DIR__ . '/pages.php';
+    break;
+case 'page-sections':
+    require __DIR__ . '/page-sections.php';
+    break;
+
+// Use only the variant matching your existing routing system.

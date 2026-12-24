@@ -1,0 +1,26 @@
+<?php
+$cmsRoute = $_GET['pg-url'] ?? '';
+$cmsLinks = [
+    'menus' => ['Menus', 'bars'],
+    'menu-items' => ['Menu Items', 'sitemap'],
+    'pages' => ['Pages', 'file-alt'],
+    'page-sections' => ['Page Sections', 'layer-group'],
+];
+$cmsOpen = is_string($cmsRoute) && isset($cmsLinks[$cmsRoute]);
+?>
+<li class="nav-item has-treeview <?= $cmsOpen ? 'menu-open' : '' ?>">
+    <a href="#" class="nav-link <?= $cmsOpen ? 'active' : '' ?>">
+        <i class="nav-icon fas fa-edit"></i>
+        <p>CMS Management <i class="right fas fa-angle-left"></i></p>
+    </a>
+    <ul class="nav nav-treeview">
+        <?php foreach ($cmsLinks as $key => [$text, $icon]): ?>
+        <li class="nav-item">
+            <a href="admin.php?pg-url=<?= $key ?>" class="nav-link <?= $cmsRoute === $key ? 'active' : '' ?>">
+                <i class="nav-icon fas fa-<?= $icon ?>"></i>
+                <p><?= $text ?></p>
+            </a>
+        </li>
+        <?php endforeach; ?>
+    </ul>
+</li>
