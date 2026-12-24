@@ -655,4 +655,4 @@
 		function viewProduct(productId) {
 		    window.location.href = 'product-detail.php?id=' + productId;
 		}
-	</script>>
+	</script>
