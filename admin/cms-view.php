@@ -60,8 +60,9 @@ if (!$data) { echo '<div class="alert alert-danger">Unable to load records.</div
                                 <?php if ($key === 'status'): ?>
                                 <span class="badge badge-<?= (int)$row['status'] === 1 ? 'success' : 'secondary' ?>"><?= (int)$row['status'] === 1 ? 'Active' : 'In-Active' ?></span>
                                 <?php elseif ($key === 'image'): ?>
-                                    <?php if (cmsImageName($row['image']) && is_file(__DIR__.'/image/page-sections/'.$row['image'])): ?>
-                                    <img src="image/page-sections/<?= cmsEscape(rawurlencode($row['image'])) ?>" class="img-thumbnail" style="width:65px;height:50px;object-fit:contain" alt="Section image" loading="lazy">
+                                    <?php $imageFolder = $config['table'] === 'pages' ? 'pages' : 'page-sections'; ?>
+                                    <?php if (cmsImageName($row['image'] ?? null) && is_file(__DIR__.'/image/'.$imageFolder.'/'.$row['image'])): ?>
+                                    <img src="image/<?= $imageFolder ?>/<?= cmsEscape(rawurlencode($row['image'])) ?>" class="img-thumbnail" style="width:65px;height:50px;object-fit:contain" alt="CMS image" loading="lazy">
                                     <?php else: ?>—<?php endif; ?>
                                 <?php else: ?><?= cmsEscape($row[$key] ?? '—') ?><?php endif; ?>
                             </td>
@@ -89,6 +90,9 @@ if (!$data) { echo '<div class="alert alert-danger">Unable to load records.</div
                     <input type="hidden" name="csrf_token" value="<?= cmsEscape($_SESSION['cms_csrf']) ?>">
                     <input type="hidden" name="cmsId" id="cmsId">
                     <input type="hidden" name="cmsAction" id="cmsAction">
+                    <?php if ($config['table'] === 'pages'): ?>
+                    <input type="hidden" name="bannerToken" id="cmsBannerToken" value="">
+                    <?php endif; ?>
                     <div class="row">
                         <?php foreach ($config['fields'] as $key => [$label,$type,$max,$required]): ?>
                         <div class="<?= in_array($type,['textarea','image'],true) ? 'col-12' : 'col-md-6' ?>">
@@ -105,6 +109,7 @@ if (!$data) { echo '<div class="alert alert-danger">Unable to load records.</div
                                 <?php elseif ($type === 'image'): ?>
                                 <input type="file" class="form-control" id="cms_image" name="image" accept="image/jpeg,image/png,image/webp">
                                 <small class="text-muted">JPG, PNG or WEBP, maximum 2 MB. A new upload replaces the current image.</small>
+                                <?php if ($config['table'] === 'pages'): ?><div id="cmsUploadStatus" class="small mt-1" role="status" aria-live="polite"></div><?php endif; ?>
                                 <div id="cmsImagePreview" class="mt-2"></div>
                                 <div id="cmsRemoveWrap" class="mt-2"><label><input type="checkbox" name="removeImage" value="1" id="cmsRemoveImage"> Remove existing image</label></div>
                                 <?php else: ?>

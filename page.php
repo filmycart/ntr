@@ -58,6 +58,12 @@
 	$stmt->close();
 
 	$pageTitle = $page['title'];
+    // Use the uploaded page banner when available.
+    $bannerName = $page['image'] ?? '';
+    $bannerUrl = is_string($bannerName) && preg_match('/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,249}\.(?:jpg|jpeg|png|webp)$/iD', $bannerName)
+        ? 'admin/image/pages/' . rawurlencode($bannerName)
+        : 'images/bg-01.jpg';
+
 
 	//require_once 'header.php';
 
@@ -90,7 +96,7 @@
 	$row = mysqli_fetch_assoc($data);
  ?>
 	<!-- Title page -->
-	<section class="bg-img1 txt-center p-lr-15 p-tb-92" style="background-image: url('images/bg-01.jpg');">
+	<section class="bg-img1 txt-center p-lr-15 p-tb-92" style="background-image: url('<?= menuEscape($bannerUrl) ?>');">
 		<h2 class="ltext-105 cl0 txt-center">
 			<?=$pageTitle?>
 		</h2>

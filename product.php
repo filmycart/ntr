@@ -143,7 +143,7 @@
 	$previous = $page_no-1;
 	$next = $page_no+1;
 
-	$categoryJoin = "";
+	$sql_select = $categoryJoin = "";
 
 	if(isset($_SESSION['short'])){
 
@@ -332,7 +332,7 @@
 
 		$search_pro = $_GET['search_product'];
 
-		$sql_select_data = "select * from `product` where `stock`='In Stock' AND (`name` like '%$search_pro%' OR `category` like '%$search_pro%' OR `tag` like '%$search_pro%' OR `type` like '%$search_pro%' OR `one_line_title` like '%$search_pro%' OR `size` like '%$search_pro%' OR `color` like '%$search_pro%' OR `description` like '%$search_pro%' OR `weight` like '%$search_pro%' OR `dimension` like '%$search_pro%' OR `material` like '%$search_pro%')";
+		$sql_select_data = "select * from `product` where (`name` like '%$search_pro%' OR `category` like '%$search_pro%' OR `tag` like '%$search_pro%' OR `type` like '%$search_pro%' OR `one_line_title` like '%$search_pro%' OR `size` like '%$search_pro%' OR `color` like '%$search_pro%' OR `description` like '%$search_pro%' OR `weight` like '%$search_pro%' OR `dimension` like '%$search_pro%' OR `material` like '%$search_pro%')";
 
 		$data_data = mysqli_query($conn,$sql_select_data);
 		$data_count = mysqli_num_rows($data_data);
