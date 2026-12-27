@@ -1,11 +1,9 @@
 <?php 
 	include_once('site_connection.php'); 
 ?>
-<header class="header-v4">
 <?php 
 	include_once('header.php'); 
 ?>
-</header>
 <?php
 	$_SESSION['short']='default';
 
@@ -413,14 +411,12 @@
 				</div>				
 				<!-- Search product -->
 				<div class="dis-none panel-search w-full p-t-10 p-b-15">
-					<div class="bor8 dis-flex p-l-15">
-						<button class="size-113 flex-c-m fs-16 cl2 hov-cl1 trans-04">
-							<i class="zmdi zmdi-search"></i>
-						</button>
-						<form method="get">
-							<input class="mtext-107 cl2 size-114 plh2 p-r-15 search-product" type="text" name="search_product" placeholder="Search" id="search_product_text">
-						</form>
-					</div>					
+					<form method="get" action="product.php" class="bor8 dis-flex p-l-15">
+                        <button type="submit" aria-label="Search products" class="size-113 flex-c-m fs-16 cl2 hov-cl1 trans-04">
+                            <i class="zmdi zmdi-search"></i>
+                        </button>
+                        <input class="mtext-107 cl2 size-114 plh2 p-r-15 search-product" type="search" name="search_product" placeholder="Search" id="search_product_text">
+                    </form>
 				</div>
 				<!-- Filter -->
 				<div class="dis-none panel-filter w-full p-t-10">

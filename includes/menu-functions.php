@@ -276,7 +276,7 @@ function renderMenu(
                     class="btn btn-sm menu-toggle"
                     aria-label="Toggle submenu"
                     aria-expanded="false">
-                    <i class="fas fa-angle-down"></i>
+                    <i class="fa fa-angle-down"></i>
                   </button>';
 
             echo '<ul class="dropdown-menu">';
@@ -287,5 +287,24 @@ function renderMenu(
             echo '</ul>';
         }
         echo '</li>';
+    }
+}
+
+/** Render the header menu as touch-friendly, native expandable lists. */
+function renderMobileMenu(array $items): void
+{
+    foreach ($items as $item) {
+        $label = menuEscape($item['label']);
+        $url = menuEscape(getMenuUrl($item));
+        if (!empty($item['children'])) {
+            echo '<li><details><summary>' . $label . '</summary><ul>';
+            if (getMenuUrl($item) !== '#') {
+                echo '<li><a href="' . $url . '">View ' . $label . '</a></li>';
+            }
+            renderMobileMenu($item['children']);
+            echo '</ul></details></li>';
+        } else {
+            echo '<li><a href="' . $url . '">' . $label . '</a></li>';
+        }
     }
 }

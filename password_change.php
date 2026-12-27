@@ -75,6 +75,7 @@ if (isset($_POST['submit']))
 <!--===============================================================================================-->
 	<link rel="stylesheet" type="text/css" href="css/util.css">
 	<link rel="stylesheet" type="text/css" href="css/main_css.css">
+	<link rel="stylesheet" href="css/storefront-responsive.css">
 <!--===============================================================================================-->
 
 </head>

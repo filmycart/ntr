@@ -108,45 +108,6 @@
 	    'header'
 	);
 ?>
-<style>
-	.navbar-nav .nav-item,
-		.dropdown-submenu {
-		    position: relative;
-		}
-
-		.menu-toggle {
-		    position: absolute;
-		    right: 0;
-		    top: 4px;
-		}
-
-		.dropdown > .nav-link,
-		.dropdown > .dropdown-item {
-		    padding-right: 35px;
-		}
-
-		.dropdown-menu {
-		    min-width: 220px;
-		    margin-top: 0;
-		}
-
-		.dropdown-menu.show {
-		    display: block;
-		}
-
-		.dropdown-submenu > .dropdown-menu {
-		    top: 0;
-		    left: 100%;
-		}
-
-		@media (max-width: 991px) {
-		    .dropdown-submenu > .dropdown-menu {
-		        position: static;
-		        padding-left: 15px;
-		        border: 0;
-		    }
-		}
-</style>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -208,6 +169,7 @@
 	<link rel="stylesheet" type="text/css" href="css/main_css.css">
 	<!--===============================================================================================-->
 	<link rel="stylesheet" type="text/css" href="css/custom.css">
+	<link rel="stylesheet" type="text/css" href="css/storefront-responsive.css">
 	<!--===============================================================================================-->
 </head>
 <body class="animsition">
@@ -345,134 +307,94 @@
 					</div>
 					<!-- Icon header -->
 					<div class="wrap-icon-header flex-w flex-r-m" id="cart_data_count">
-						<div class="icon-header-item cl2 hov-cl1 trans-04 p-l-22 p-r-11 js-show-modal-search">
+						<button type="button" aria-label="Search" class="icon-header-item cl2 hov-cl1 trans-04 p-l-22 p-r-11 js-show-modal-search">
 							<i class="zmdi zmdi-search"></i>
-						</div>
-						<div class="icon-header-item cl2 hov-cl1 trans-04 p-l-22 p-r-11 icon-header-noti js-show-cart" data-notify="
-							<?php 
-								if (isset($_SESSION['login'])) { 
-									echo $data_count; 
-								} else {
-									echo "0";
-								}
-							?>">
+						</button>
+						<button type="button" aria-label="Open cart" class="icon-header-item cl2 hov-cl1 trans-04 p-l-22 p-r-11 icon-header-noti js-show-cart" data-notify="
+							<?= (int)$data_count ?>">
 							<i class="zmdi zmdi-shopping-cart"></i>
-						</div>
+						</button>
 					</div>
 				</nav>
 			</div>	
 		</div>
-		<!-- Header Mobile -->
-		<div class="wrap-header-mobile">
-			<!-- Logo moblie -->		
-			<div class="logo-mobile">
-				<a href="index.php"><img src="images/icons/logo-01.png" alt="IMG-LOGO"></a>
-			</div>
-			<!-- Icon header -->
-			<div class="wrap-icon-header flex-w flex-r-m m-r-15">
-				<div class="icon-header-item cl2 hov-cl1 trans-04 p-r-11 js-show-modal-search">
-					<i class="zmdi zmdi-search"></i>
-				</div>
-				<div class="icon-header-item cl2 hov-cl1 trans-04 p-r-11 p-l-10 icon-header-noti js-show-cart" data-notify="
-					<?php 
-						if (isset($_SESSION['login'])){ 
-							echo $data_count; 
-						} else {
-								echo "0";
-						} 
-					?>">
-					<i class="zmdi zmdi-shopping-cart"></i>
-				</div>				
-			</div>
-			<!-- Button show menu -->
-			<div class="btn-show-menu-mobile hamburger hamburger--squeeze">
-				<span class="hamburger-box">
-					<span class="hamburger-inner"></span>
-				</span>
-			</div>
-		</div>
-		<!-- Menu Mobile -->
-		<div class="menu-mobile">
-			<ul class="topbar-mobile">				
-				<li>
-					<div class="right-top-bar flex-w h-full">
-						<?php 
-							if(isset($_SESSION['login'])) {
-						?>
-								<div class="profile-main-menu-m">
-								<a href="#" class="flex-c-m trans-04 p-lr-25" style="border-left: 0">My Account</a>
-									<ul class="profile-sub-menu-m">
-										<li><h5><?php echo sfEscape($row_login['name'] ?? ''); ?></h5></li>
-										<li><a href="index.php" class="right-top-bar-2">My Profile</a></li>
-										<li><a href="index.php">Order List</a></li>
-										<li><a href="shoping-cart.php">My Cart</a></li>
-										<li><a href="logout.php">Logout</a></li>
-									</ul>
-								</div>
-						<?php 
-							} else { 
-						?>
-								<a href="login_home.php" class="flex-c-m trans-04 p-lr-25">
-									Sign-in
-								</a>
-						<?php 
-							} 
-							if (isset($_SESSION['login'])) {
-						?>
-								<a style="color: #b2b2b2;" class="flex-c-m trans-04 p-lr-15">
-									Hello... <?php echo sfEscape($row_login['name'] ?? ''); ?>!
-								</a>
-						<?php 
-							} 
-						?>
-					</div>
-				</li>
-			</ul>
-			<ul class="main-menu-m">
-				<li>
-					<a href="index.php">Home</a>
-					<span class="arrow-main-menu-m">
-						<i class="fa fa-angle-right" aria-hidden="true"></i>
-					</span>
-				</li>
-				<li>
-					<a href="product.php">Shop</a>
-				</li>
-				<li>
-					<a href="about.php">About</a>
-				</li>
-				<?php 
-					foreach ($menus as $menu){
-				?>
-				    <div class="menu-container mb-4">
-				        <h4><?= menuEscape($menu['name']) ?></h4>
-				        <ul class="nav flex-column">
-				            <?php
-					            renderMenu(
-					                buildMenuTree($menu['items'])
-					            );
-				            ?>
-				        </ul>
-				    </div>
-				<?php 
-					}
-				?>
-				<li>
-					<a href="contact.php">Contact Us</a>
-				</li>
-			</ul>
-		</div>
+        <!-- Mobile header and navigation -->
+        <div class="wrap-header-mobile">
+            <a class="logo-mobile" href="index.php">
+                <img src="<?= sfEscape($mobileLogoUrl ?: ($logoUrl ?: 'images/icons/logo-01.png')) ?>" alt="<?= sfEscape($siteName ?: 'Home') ?>">
+            </a>
+            <div class="mobile-header-actions">
+                <button type="button" class="mobile-icon-button js-show-modal-search" aria-label="Search">
+                    <i class="zmdi zmdi-search" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="mobile-icon-button js-show-cart icon-header-noti" aria-label="Open cart"
+                    data-notify="<?= (int)$data_count ?>">
+                    <i class="zmdi zmdi-shopping-cart" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="mobile-icon-button hamburger hamburger--squeeze btn-show-menu-mobile" aria-label="Open menu"
+                    aria-controls="storefront-mobile-nav" aria-expanded="false">
+                    <span class="hamburger-box"><span class="hamburger-inner"></span></span>
+                </button>
+            </div>
+        </div>
+        <nav class="menu-mobile" id="storefront-mobile-nav" aria-label="Mobile navigation" hidden>
+            <ul class="mobile-nav-list">
+                <li><a href="index.php">Home</a></li>
+                <?php renderMobileMenu($headerMenu); ?>
+                <li>
+                    <details>
+                        <summary>Shop</summary>
+                        <ul>
+                            <li><a href="product.php">All products</a></li>
+                            <?php foreach ($categories as $parent): ?>
+                            <li>
+                                <?php if ($parent['children']): ?>
+                                <details>
+                                    <summary><?= menuEscape($parent['name']) ?></summary>
+                                    <ul>
+                                        <li><a href="product.php?cat=<?= rawurlencode($parent['slug']) ?>">View category</a></li>
+                                        <?php foreach ($parent['children'] as $child): ?>
+                                        <li><a href="product.php?cat=<?= rawurlencode($child['slug']) ?>"><?= menuEscape($child['name']) ?></a></li>
+                                        <?php endforeach; ?>
+                                    </ul>
+                                </details>
+                                <?php else: ?>
+                                <a href="product.php?cat=<?= rawurlencode($parent['slug']) ?>"><?= menuEscape($parent['name']) ?></a>
+                                <?php endif; ?>
+                            </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </details>
+                </li>
+                <li><a href="contact.php">Contact Us</a></li>
+                <?php if (!empty($_SESSION['login'])): ?>
+                <li>
+                    <details>
+                        <summary>My Account</summary>
+                        <ul>
+                            <li><a href="my_profile.php">My Profile</a></li>
+                            <li><a href="order-list.php">Order List</a></li>
+                            <li><a href="shoping-cart.php">My Cart</a></li>
+                            <li><a href="logouts.php">Logout</a></li>
+                        </ul>
+                    </details>
+                </li>
+                <?php else: ?>
+                <li><a href="login_home.php">Sign-in</a></li>
+                <?php endif; ?>
+            </ul>
+        </nav>
 		<!-- Modal Search -->
 		<div class="modal-search-header flex-c-m trans-04 js-hide-modal-search">
 			<div class="container-search-header">
-				<button class="flex-c-m btn-hide-modal-search trans-04 js-hide-modal-search">
+				<button type="button" aria-label="Close search" class="flex-c-m btn-hide-modal-search trans-04 js-hide-modal-search">
 					<img src="images/icons/icon-close2.png" alt="CLOSE">
 				</button>
-				<form class="wrap-search-header flex-w p-l-15">
-					<button class="flex-c-m trans-04">
+				<form action="product.php" method="get" class="wrap-search-header flex-w p-l-15" role="search">
+					<button type="submit" aria-label="Submit search" class="flex-c-m trans-04">
 						<i class="zmdi zmdi-search"></i>
 					</button>
-					<input class="plh3" type="text" name="search" placeholder="Search...">
+					<input class="plh3" type="text" name="search_product" placeholder="Search products..." aria-label="Search products">
 				</form>
 			</div>
 		</div>

@@ -1,8 +1,6 @@
 <?php include_once 'site_connection.php'; ?>
 
-<header class="header-v4">
 <?php include_once 'header.php'; ?>
-</header>
 
 <?php 
 

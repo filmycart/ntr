@@ -1,11 +1,9 @@
-<?php 
+<?php
 	include_once('site_connection.php'); 
 ?>
-<header class="header-v4">
-	<?php 
+<?php
 		include_once('header.php');
 	?>
-</header>
 	<?php
 		if (isset($_POST['submit_msg'])){
 			$name = $_POST['name'];

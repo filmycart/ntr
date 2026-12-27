@@ -34,7 +34,7 @@
 					    <ul>
 					        <?php foreach ($policyItemsVal as $item) { ?>
 					            <li class="p-b-10">
-					                <a href="page.php?slug=<?= urlencode($item['page_slug']) ?>" class="stext-107 cl7 hov-cl1 trans-04">
+					                <a href="<?= menuEscape(getMenuUrl($item)) ?>" class="stext-107 cl7 hov-cl1 trans-04">
 					                    <?= htmlspecialchars($item['label']) ?>
 					                </a>
 					            </li>
@@ -51,7 +51,7 @@
 					<p class="stext-107 cl7 size-201">
 						<!-- Email -->
 						<i class="fa fa-envelope"></i>
-						<a href="mailto:info@example.com">
+						<a href="mailto:<?= menuEscape($contactEmail ?? '') ?>">
 						    <?=$contactEmail?>
 						</a>
 					</p>
@@ -96,6 +96,17 @@
 						?>
 					</div>
 				</div>
+                <div class="col-sm-6 col-lg-3 p-b-50">
+                    <?php foreach ($helpItems as $group => $items): ?>
+                        <h4 class="stext-301 cl0 p-b-30"><?= menuEscape($group) ?></h4>
+                        <ul>
+                            <?php foreach ($items as $item): ?>
+                                <li class="p-b-10"><a class="stext-107 cl7 hov-cl1 trans-04"
+                                    href="<?= menuEscape(getMenuUrl($item)) ?>"><?= menuEscape($item['label']) ?></a></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    <?php endforeach; ?>
+                </div>
 				<div class="col-sm-6 col-lg-3 p-b-50">
 					<?php 
 						foreach ($pageItems as $group => $pageItemsVal) { 
@@ -104,7 +115,7 @@
 					    <ul>
 					        <?php foreach ($pageItemsVal as $item) { ?>
 					            <li class="p-b-10">
-					                <a href="page.php?slug=<?= urlencode($item['page_slug']) ?>" class="stext-107 cl7 hov-cl1 trans-04">
+					                <a href="<?= menuEscape(getMenuUrl($item)) ?>" class="stext-107 cl7 hov-cl1 trans-04">
 					                    <?= htmlspecialchars($item['label']) ?>
 					                </a>
 					            </li>
