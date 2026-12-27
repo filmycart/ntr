@@ -258,7 +258,7 @@ $data = $conn->query("
                     <div class="form-group">
                         <label for="productDesc">Description<span class="text-danger">*</span>
                         </label>
-                        <textarea class="form-control" id="productDesc" name="productDesc" rows="5" maxlength="500" required>
+                        <textarea class="form-control" id="productDesc" name="productDesc" rows="5" maxlength="5000" required>
                         </textarea>
                     </div>
                     <div id="productAudit" class="text-muted mb-3">
@@ -460,7 +460,7 @@ $data = $conn->query("
             productDesc: {
                 required: true,
                 minlength: 10,
-                maxlength: 500
+                maxlength: 5000
             },
             'productCategory[]': {
                 required: true
@@ -502,7 +502,7 @@ $data = $conn->query("
           productDesc: {
               required: "Please enter description",
               minlength: "Minimum 10 characters required",
-              maxlength: "Maximum 500 characters allowed"
+              maxlength: "Maximum 5000 characters allowed"
           },
           'productCategory[]': {
             required: 'Please select at least one category'/*,
