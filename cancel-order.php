@@ -30,7 +30,7 @@ try {
 } catch (Throwable $e) { $sfError = sfPublicError($e); }
 include_once __DIR__.'/header.php';
 ?>
-<main class="container p-t-35 p-b-70">
+<main class="container nt-commerce p-t-35 p-b-70">
     <h1 class="mtext-109">Cancel previous order</h1>
     <?php if ($sfError): ?><div class="alert alert-warning"><?= sfEscape($sfError) ?></div>
     <?php elseif ($sfLegacyOrder): ?>

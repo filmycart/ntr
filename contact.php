@@ -1,124 +1,39 @@
 <?php
-	include_once('site_connection.php'); 
+require_once __DIR__.'/site_connection.php';
+require_once __DIR__.'/includes/commerce/commerce.php';
+$ntSeller = ($_GET['subject'] ?? '') === 'seller';
+$ntError = null;
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    try {
+        sfCheckCsrf($_POST['csrf'] ?? null);
+        $name = trim(is_string($_POST['name'] ?? null) ? $_POST['name'] : '');
+        $email = trim(is_string($_POST['email'] ?? null) ? $_POST['email'] : '');
+        $msg = trim(is_string($_POST['msg'] ?? null) ? $_POST['msg'] : '');
+        if (!$name || strlen($name)>100 || !filter_var($email,FILTER_VALIDATE_EMAIL) || strlen($email)>254 || !$msg || strlen($msg)>500)
+            throw new SfError('Enter a valid name, email and message (up to 500 characters).');
+        if ($ntSeller) {
+            if (strlen($msg)>484) throw new SfError('Keep seller messages within 484 characters.');
+            $msg = 'Seller inquiry: '.$msg;
+        }
+        sfWrite($conn,'INSERT INTO contact (name,email,msg,time) VALUES (?,?,?,NOW())',[$name,$email,$msg]);
+        sfFlash('Your message has been submitted.');
+        sfRedirect('contact.php'.($ntSeller ? '?subject=seller' : ''));
+    } catch (Throwable $e) { $ntError = sfPublicError($e); }
+}
+$ntFlash = sfTakeFlash();
+include_once __DIR__.'/header.php';
 ?>
-<?php
-		include_once('header.php');
-	?>
-	<?php
-		if (isset($_POST['submit_msg'])){
-			$name = $_POST['name'];
-			$email = $_POST['email'];
-			$msg = $_POST['msg'];
-			date_default_timezone_set('Asia/Kolkata');
-			$time = date('Y-m-d H:i:s');
-
-			$sql_insert = "insert into `contact`(`name`,`email`,`msg`,`time`)values('$name','$email','$msg','$time')";
-			mysqli_query($conn,$sql_insert);
-		}
-
-		$contact = getWebsiteSettingMultiple($website_settings, 'contact') ?? [];
-	 ?>
-	<!-- Title page -->
-	<section class="bg-img1 txt-center p-lr-15 p-tb-92" style="background-image: url('images/bg-01.jpg');">
-		<h2 class="ltext-105 cl0 txt-center">
-			Contact
-		</h2>
-	</section>
-	<!-- Content page -->
-	<section class="bg0 p-t-104 p-b-116">
-		<div class="container">
-			<div class="flex-w flex-tr">
-				<div class="size-210 bor10 p-lr-70 p-t-55 p-b-70 p-lr-15-lg w-full-md">
-					<form method="post">
-						<h4 class="mtext-105 cl2 txt-center p-b-30">
-							Send Us A Message
-						</h4>
-						<div class="bor8 m-b-20 how-pos4-parent">
-							<input class="stext-111 cl2 plh3 size-116 p-l-62 p-r-30" type="text" name="name" placeholder="Your Name" required maxlength="20">
-							<img class="how-pos4 pointer-none" src="images/icons/icon-heart-01.png" alt="ICON">
-						</div>
-						<div class="bor8 m-b-20 how-pos4-parent">
-							<input class="stext-111 cl2 plh3 size-116 p-l-62 p-r-30" type="email" name="email" placeholder="Your Email Address" required maxlength="25">
-							<img class="how-pos4 pointer-none" src="images/icons/icon-email.png" alt="ICON">
-						</div>
-						<div class="bor8 m-b-30">
-							<textarea class="stext-111 cl2 plh3 size-120 p-lr-28 p-tb-25" name="msg" placeholder="How Can We Help?" required maxlength="500"></textarea>
-						</div>
-						<button class="flex-c-m stext-101 cl0 size-121 bg3 bor1 hov-btn3 p-lr-15 trans-04 pointer" name="submit_msg">
-							Submit
-						</button>
-					</form>
-				</div>
-				<div class="size-210 bor10 flex-w flex-col-m p-lr-90 p-tb-30 p-lr-15-lg w-full-md">
-					<div class="flex-w w-full p-b-42">
-						<span class="fs-18 cl5 txt-center size-211">
-							<span class="lnr lnr-map-marker"></span>
-						</span>
-						<div class="size-212 p-t-2">
-							<span class="mtext-110 cl2">
-								Address
-							</span>
-							<p class="stext-115 cl6 size-213 p-t-18">
-								<?=$contact['contact_address']?$contact['contact_address']:''?>
-							</p>
-						</div>
-					</div>
-					<div class="flex-w w-full p-b-42">
-						<span class="fs-18 cl5 txt-center size-211">
-							<span class="lnr lnr-phone-handset"></span>
-						</span>
-						<div class="size-212 p-t-2">
-							<span class="mtext-110 cl2">
-								Lets Talk
-							</span>
-							<p class="stext-115 cl1 size-213 p-t-18">
-								<?=$contact['contact_phone']?$contact['contact_phone']:''?>
-							</p>
-						</div>
-					</div>
-					<div class="flex-w w-full">
-						<span class="fs-18 cl5 txt-center size-211">
-							<span class="lnr lnr-envelope"></span>
-						</span>
-						<div class="size-212 p-t-2">
-							<span class="mtext-110 cl2">
-								Sale Support
-							</span>
-							<p class="stext-115 cl1 size-213 p-t-18">
-								<?=$contact['contact_email']?$contact['contact_email']:''?>
-							</p>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	</section>
-	<!-- Map -->
-	<!--<div style="width: 100%;">-->
-		<!-- <div class="size-303" id="google_map" data-map-x="40.691446" data-map-y="-73.886787" data-pin="images/icons/pin.png" data-scrollwhell="0" data-draggable="1" data-zoom="11"></div> -->
-		<!-- <iframe style="width: 100%;" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d238132.67289598443!2d72.65748678122783!3d21.159440562025313!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3be04e59411d1563%3A0xfe4558290938b042!2sSurat%2C%20Gujarat!5e0!3m2!1sen!2sin!4v1699700470532!5m2!1sen!2sin" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe> -->
-	<!--</div>-->
-	<?php
-	    $mapUrl = "https://maps.google.com/maps?q=" 
-	              . urlencode($contact['contact_address']?$contact['contact_address']:'') 
-	              . "&t=&z=17&ie=UTF8&iwloc=&output=embed";
-	?>
-	<div style="width: 100%;">
-	    <iframe
-	        src="<?=htmlspecialchars($mapUrl, ENT_QUOTES, 'UTF-8')?>"
-	        width="100%"
-	        height="450"
-	        style="border: 0;"
-	        allowfullscreen
-	        loading="lazy"
-	        referrerpolicy="no-referrer-when-downgrade">
-	    </iframe>
-	</div>
-	<?php
-		/*echo $contact['contact_address']?$contact['contact_address']:'';
-		exit;*/
-	?>
-<?php 
-	include_once('footer.php'); 
-	include_once('scripts.php');
-?>
+<main class="nt-shell nt-account-page"><section class="nt-form-panel">
+  <span class="nt-kicker">GET IN TOUCH</span><h1><?= $ntSeller ? 'Sell with us' : 'Contact us' ?></h1>
+  <?php if ($ntFlash): ?><p class="alert alert-success" role="status"><?= sfEscape($ntFlash[0]) ?></p><?php endif; ?>
+  <?php if ($ntError): ?><p class="alert alert-danger" role="alert"><?= sfEscape($ntError) ?></p><?php endif; ?>
+  <form method="post" class="nt-form">
+    <input type="hidden" name="csrf" value="<?= sfEscape(sfCsrf()) ?>">
+    <label>Name<input name="name" autocomplete="name" maxlength="100" required></label>
+    <label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+    <label>Message<textarea name="msg" rows="5" maxlength="500" required></textarea></label>
+    <button class="nt-button" type="submit">Send message</button>
+  </form>
+  <?php if (!empty($contactEmail)): ?><p>Support <a href="mailto:<?= sfEscape($contactEmail) ?>"><?= sfEscape($contactEmail) ?></a></p><?php endif; ?>
+</section></main>
+<?php include_once __DIR__.'/footer.php'; include_once __DIR__.'/scripts.php'; ?>
