@@ -89,17 +89,37 @@ function sfPostalMatches(?string $pattern, string $postal): bool {
     }
     return !str_contains($pattern, '*') && $pattern === $postal;
 }
+// Product weight and rate bounds are in kilograms. Keep the same units in admin.
+function sfRegionName(?string $value): string {
+    return strtolower(preg_replace('/\s+/u', ' ', trim((string)$value)) ?? '');
+}
+function sfShippingMatchReason(array $rate, array $address, float $weight): ?string {
+    if (!is_finite($weight) || $weight <= 0) return 'invalid_weight';
+    if (strtoupper(trim((string)$rate['zone_country_code'])) !== strtoupper(trim((string)$address['country_code']))) return 'country';
+    $state = sfRegionName($rate['state'] ?? null);
+    if ($state !== '' && $state !== sfRegionName($address['state'] ?? null)) return 'state';
+    if (!sfPostalMatches($rate['postal_pattern'] ?? null, (string)$address['postal_code'])) return 'postal';
+    // Avoid rejecting a boundary because of floating-point multiplication.
+    $epsilon = 0.000000001;
+    if ($weight + $epsilon < (float)$rate['min_weight'] ||
+        ($rate['max_weight'] !== null && $weight - $epsilon > (float)$rate['max_weight'])) return 'weight';
+    return null;
+}
 function sfShipping(mysqli $db, array $address, float $weight, int $discounted): array {
-    $rows = sfRows($db, 'SELECT r.*,m.name AS method_name,z.state,z.postal_pattern FROM shipping_rates r
+    $rows = sfRows($db, 'SELECT r.*,m.name AS method_name,z.country_code AS zone_country_code,z.state,z.postal_pattern FROM shipping_rates r
         JOIN shipping_methods m ON m.id=r.shipping_method_id AND m.status=1
         JOIN shipping_zones z ON z.id=r.shipping_zone_id AND z.status=1
-        WHERE r.status=1 AND UPPER(z.country_code)=? ORDER BY r.id', [$address['country_code']]);
+        WHERE r.status=1 AND UPPER(TRIM(z.country_code))=? ORDER BY r.id',
+        [strtoupper(trim((string)$address['country_code']))]);
     $choices = [];
+    $rejected = [];
     foreach ($rows as $r) {
-        $state = trim((string)$r['state']);
-        if ($state !== '' && strcasecmp($state, $address['state']) !== 0) continue;
-        if (!sfPostalMatches($r['postal_pattern'], $address['postal_code'])) continue;
-        if ($weight < (float)$r['min_weight'] || ($r['max_weight'] !== null && $weight > (float)$r['max_weight'])) continue;
+        $reason = sfShippingMatchReason($r, $address, $weight);
+        if ($reason !== null) {
+            $rejected[$reason] = ($rejected[$reason] ?? 0) + 1;
+            continue;
+        }
+        $state = sfRegionName($r['state']);
         $pattern = trim((string)$r['postal_pattern']);
         $specificity = ($state !== '' ? 1 : 0) + ($pattern !== '' && $pattern !== '*' ? 2 : 0);
         $rank = [$specificity, (float)$r['min_weight']];
@@ -108,6 +128,11 @@ function sfShipping(mysqli $db, array $address, float $weight, int $discounted):
         $cost = sfMinor($r['rate']);
         if ($r['free_shipping_threshold'] !== null && $discounted >= sfMinor($r['free_shipping_threshold'])) $cost = 0;
         $choices[$method] = ['id'=>(string)$r['id'],'method_id'=>$method,'name'=>$r['method_name'],'amount'=>$cost,'rank'=>$rank];
+    }
+    if (!$choices) {
+        // Log counts only. Customer address and PIN must not be written to logs.
+        error_log('Storefront shipping: no matching rate; active country rates='.count($rows).
+            '; rejections='.json_encode($rejected));
     }
     return array_values($choices);
 }
@@ -182,7 +207,7 @@ function sfQuote(mysqli $db, array $cart, array $address, bool $lock = false): a
     }
     unset($line);
     $shipping = sfShipping($db, $address, $weight, $subtotal - $discount);
-    if (!$shipping) throw new SfError('No delivery method is configured for this address and cart weight.');
+    if (!$shipping) throw new SfError('Delivery is currently unavailable for this address or cart weight. Check your address or contact the store.');
     $methods = [];
     foreach ($shipping as $s) {
         $total = $subtotal - $discount + $tax + $s['amount'];

@@ -99,13 +99,13 @@
 	</script>
 <!--===============================================================================================-->
 	<script src="js/main.js"></script>
+	<script src="js/storefront-mobile.js"></script>
+	<script src="js/nt-storefront.js"></script>
 
 <!--===============================================================================================-->
-	<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAKFWBqlKAGCeS1rMVoaNlwyayu0e0YRes"></script>
-	<script src="js/map-custom.js"></script>
 
 <!--==============================================================================================-->
-	<script type="text/javascript" src="js/code.jquery.com_jquery-3.7.0.min.js"></script>
+
 	<script type="text/javascript">
 		
 		$(document).ready(function(){

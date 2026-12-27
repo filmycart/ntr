@@ -152,49 +152,75 @@ function cmsSave($conn, array $config, array $values, ?string $id = null): strin
     cmsQuery($conn, "UPDATE `$table` SET $set WHERE id=?", ...$params);
     return $id;
 }
-function cmsImageDir(): string { return __DIR__ . '/image/page-sections/'; }
-function cmsEnsureImageDir(): void
+function cmsImageDir(string $table = 'page_sections'): string
 {
-    $dir = cmsImageDir();
+    if (!in_array($table, ['pages', 'page_sections'], true)) { throw new LogicException('Invalid image directory'); }
+    return __DIR__ . '/image/' . ($table === 'pages' ? 'pages' : 'page-sections') . '/';
+}
+function cmsEnsureImageDir(string $table = 'page_sections'): void
+{
+    $dir = cmsImageDir($table);
     if (!is_dir($dir) && !mkdir($dir, 0755, true) && !is_dir($dir)) { throw new RuntimeException('Image directory unavailable'); }
 }
-function cmsUpload(array &$newFiles): ?string
+function cmsUpload(array &$newFiles, string $table = 'page_sections'): ?string
 {
     $file = $_FILES['image'] ?? null;
     if ($file === null) { return null; }
     if (!is_array($file) || !isset($file['error']) || !is_int($file['error'])) { throw new InvalidArgumentException('Invalid image upload'); }
     if ($file['error'] === UPLOAD_ERR_NO_FILE) { return null; }
-    if ($file['error'] !== UPLOAD_ERR_OK || !isset($file['tmp_name'], $file['size']) || !is_string($file['tmp_name']) || $file['size'] > 2097152 || !is_uploaded_file($file['tmp_name'])) { throw new InvalidArgumentException('Upload a valid image up to 2 MB'); }
+    if ($file['error'] !== UPLOAD_ERR_OK || !isset($file['tmp_name'], $file['size']) || !is_string($file['tmp_name']) || $file['size'] > 22097152 || !is_uploaded_file($file['tmp_name'])) { throw new InvalidArgumentException('Upload a valid image up to 22 MB'); }
     $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
     $extensions = ['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp'];
     if (!isset($extensions[$mime]) || !@getimagesize($file['tmp_name'])) { throw new InvalidArgumentException('Only valid JPG, PNG and WEBP images are allowed'); }
-    cmsEnsureImageDir();
+    cmsEnsureImageDir($table);
     $name = bin2hex(random_bytes(16)) . '.' . $extensions[$mime];
-    if (!move_uploaded_file($file['tmp_name'], cmsImageDir() . $name)) { throw new RuntimeException('Image upload failed'); }
+    if (!move_uploaded_file($file['tmp_name'], cmsImageDir($table) . $name)) { throw new RuntimeException('Image upload failed'); }
     $newFiles[] = $name;
     return $name;
 }
-function cmsCopyImage($name, array &$newFiles): ?string
+function cmsCopyImage($name, array &$newFiles, string $table = 'page_sections'): ?string
 {
     if ($name === null || $name === '') { return null; }
-    if (!cmsImageName($name) || !is_file(cmsImageDir() . $name) || is_link(cmsImageDir() . $name)) { throw new InvalidArgumentException('Cannot clone: source section image is missing or invalid'); }
-    $source = cmsImageDir() . $name;
+    if (!cmsImageName($name) || !is_file(cmsImageDir($table) . $name) || is_link(cmsImageDir($table) . $name)) { throw new InvalidArgumentException('Cannot clone: source image is missing or invalid'); }
+    $source = cmsImageDir($table) . $name;
     $mime = (new finfo(FILEINFO_MIME_TYPE))->file($source);
     $extensions = ['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp'];
     if (!isset($extensions[$mime]) || !@getimagesize($source)) { throw new InvalidArgumentException('Cannot clone: invalid source image'); }
     $copy = bin2hex(random_bytes(16)) . '.' . $extensions[$mime];
     $newFiles[] = $copy;
-    if (!copy($source, cmsImageDir() . $copy)) { throw new RuntimeException('Unable to copy section image'); }
+    if (!copy($source, cmsImageDir($table) . $copy)) { throw new RuntimeException('Unable to copy image'); }
     return $copy;
 }
-function cmsRemoveFiles(array $files): void
+function cmsRemoveFiles(array $files, string $table = 'page_sections'): void
 {
     foreach (array_unique($files) as $name) {
-        // Only module-owned generated filenames are removed automatically.
         if (!is_string($name) || !preg_match('/^[a-f0-9]{32}\.(jpg|png|webp)$/D', $name)) { continue; }
-        $path = cmsImageDir() . $name;
-        if (is_file($path) && !@unlink($path)) { error_log('Unable to remove section image: ' . $path); }
+        $path = cmsImageDir($table) . $name;
+        if (is_file($path) && !is_link($path) && !@unlink($path)) { error_log('Unable to remove CMS image: ' . $path); }
     }
+}
+// Staged banners are owned by this login session and cannot be selected by filename.
+function cmsDiscardBanner($conn, string $token): void
+{
+    $entry = $_SESSION['cms_banners'][$token] ?? null;
+    if (!$entry) { return; }
+    $name = $entry['name'];
+    // A save may have committed before its response reached the browser.
+    if (!cmsQuery($conn, 'SELECT id FROM pages WHERE image=? LIMIT 1', $name)->fetch_assoc()) {
+        cmsRemoveFiles([$name], 'pages');
+    }
+    unset($_SESSION['cms_banners'][$token]);
+}
+function cmsBannerFromToken($conn): ?string
+{
+    $token = $_POST['bannerToken'] ?? '';
+    if ($token === '') { return null; }
+    if (!is_string($token) || !preg_match('/^[a-f0-9]{64}$/D', $token)) { throw new InvalidArgumentException('Invalid banner upload'); }
+    $entry = $_SESSION['cms_banners'][$token] ?? null;
+    if (!$entry || time() - $entry['time'] > 3600) { throw new InvalidArgumentException('Banner upload expired. Select the image again.'); }
+    $name = $entry['name'];
+    if (!cmsImageName($name) || !is_file(cmsImageDir('pages') . $name) || is_link(cmsImageDir('pages') . $name)) { throw new InvalidArgumentException('Banner image is unavailable'); }
+    return $name;
 }
 function cmsCloneValues(array $config, array $row, bool $inactive = true): array
 {
@@ -202,7 +228,7 @@ function cmsCloneValues(array $config, array $row, bool $inactive = true): array
     if ($inactive) { $v['status'] = '2'; }
     return $v;
 }
-function cmsClone($conn, array $config, array $row, array &$newFiles): string
+function cmsClone($conn, array $config, array $row, array &$newFiles, array &$sectionCopies): string
 {
     $table = $config['table'];
     $v = cmsCloneValues($config, $row);
@@ -215,7 +241,7 @@ function cmsClone($conn, array $config, array $row, array &$newFiles): string
         $base = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($row[$key])), '-');
         $v[$key] = rtrim(substr($base ?: 'item', 0, $config['fields'][$key][2] - strlen($suffix)), '-') . $suffix;
     }
-    if ($table === 'page_sections') { $v['image'] = cmsCopyImage($row['image'], $newFiles); }
+    if ($table === 'page_sections' || $table === 'pages') { $v['image'] = cmsCopyImage($row['image'], $newFiles, $table); }
     cmsRelations($conn, $config, $v, null, null);
     $id = cmsSave($conn, $config, $v);
     if ($table === 'pages') {
@@ -224,7 +250,7 @@ function cmsClone($conn, array $config, array $row, array &$newFiles): string
         foreach ($sections as $section) {
             $child = cmsCloneValues($childConfig, $section, false);
             $child['page_id'] = $id;
-            $child['image'] = cmsCopyImage($section['image'], $newFiles);
+            $child['image'] = cmsCopyImage($section['image'], $sectionCopies);
             cmsSave($conn, $childConfig, $child);
         }
     } elseif ($table === 'menus') {
@@ -254,7 +280,7 @@ $config = cmsConfig($cmsModule);
 $table = $config['table'];
 $transaction = false;
 $lockName = null;
-$newFiles = $oldFiles = [];
+$newFiles = $oldFiles = $sectionFiles = $sectionCopies = [];
 try {
     if (empty($_SESSION['login_id'])) { cmsResponse('error','Login required',null,401); }
     require_once __DIR__ . '/connection.php';
@@ -270,6 +296,24 @@ try {
     if ($method !== 'POST') { cmsResponse('error','Method not allowed',null,405); }
     if (!is_string($_POST['csrf_token'] ?? null) || empty($_SESSION['cms_csrf']) || !hash_equals($_SESSION['cms_csrf'], $_POST['csrf_token'])) { cmsResponse('error','Invalid security token. Reload the page.',null,403); }
     $action = $_POST['cmsAction'] ?? '';
+    if ($table === 'pages' && $action === 'upload_image') {
+        // Expire abandoned uploads on the next upload from this session.
+        foreach ($_SESSION['cms_banners'] ?? [] as $token => $entry) {
+            if (time() - $entry['time'] > 3600) { cmsDiscardBanner($conn, $token); }
+        }
+        if (count($_SESSION['cms_banners'] ?? []) >= 10) { throw new InvalidArgumentException('Too many pending uploads. Close unused forms and try again later.'); }
+        $uploaded = cmsUpload($newFiles, 'pages');
+        if (!$uploaded) { throw new InvalidArgumentException('Select a banner image'); }
+        $token = bin2hex(random_bytes(32));
+        $_SESSION['cms_banners'][$token] = ['name'=>$uploaded, 'time'=>time()];
+        cmsResponse('success', 'Banner uploaded', ['token'=>$token, 'image'=>$uploaded]);
+    }
+    if ($table === 'pages' && $action === 'discard_image') {
+        $token = $_POST['bannerToken'] ?? '';
+        if (!is_string($token) || !preg_match('/^[a-f0-9]{64}$/D', $token)) { throw new InvalidArgumentException('Invalid banner upload'); }
+        cmsDiscardBanner($conn, $token);
+        cmsResponse('success', 'Banner discarded');
+    }
     if (!in_array($action, ['create','update','delete','clone'], true)) { throw new InvalidArgumentException('Invalid action'); }
     $id = $action === 'create' ? null : cmsId($_POST['cmsId'] ?? '');
     // Serialize these CMS endpoints per database, including hierarchy moves and image cleanup.
@@ -282,11 +326,11 @@ try {
     $old = $id === null ? null : cmsRow($conn, $table, $id, true);
     if ($id !== null && !$old) { throw new InvalidArgumentException('Record not found'); }
     if ($action === 'clone') {
-        $id = cmsClone($conn, $config, $old, $newFiles);
+        $id = cmsClone($conn, $config, $old, $newFiles, $sectionCopies);
     } elseif ($action === 'delete') {
-        if ($table === 'page_sections') { $oldFiles[] = $old['image']; }
+        if ($table === 'page_sections' || $table === 'pages') { $oldFiles[] = $old['image']; }
         if ($table === 'pages') {
-            $oldFiles = array_column(cmsQuery($conn, 'SELECT image FROM page_sections WHERE page_id=? FOR UPDATE', $id)->fetch_all(MYSQLI_ASSOC), 'image');
+            $sectionFiles = array_column(cmsQuery($conn, 'SELECT image FROM page_sections WHERE page_id=? FOR UPDATE', $id)->fetch_all(MYSQLI_ASSOC), 'image');
         }
         // RESTRICT blocks deletion of referenced menus, parent items and linked pages.
         // Deleting an unlinked page cascades to its sections per the supplied schema.
@@ -294,6 +338,13 @@ try {
     } else {
         $v = cmsValues($config);
         cmsRelations($conn, $config, $v, $id, $old);
+        if ($table === 'pages') {
+            $upload = cmsBannerFromToken($conn);
+            $previous = $old['image'] ?? null;
+            $v['image'] = $upload ?? $previous;
+            if (!$v['image']) { throw new InvalidArgumentException('Page banner image is required'); }
+            if ($previous && $previous !== $v['image']) { $oldFiles[] = $previous; }
+        }
         if ($table === 'page_sections') {
             $upload = cmsUpload($newFiles);
             $previous = $old['image'] ?? null;
@@ -305,19 +356,32 @@ try {
     }
     $conn->commit();
     $transaction = false;
+    if ($table === 'pages' && in_array($action, ['create','update'], true) && !empty($_POST['bannerToken'])) {
+        unset($_SESSION['cms_banners'][$_POST['bannerToken']]);
+    }
     // Remove old generated images only when no section still references them.
     foreach (array_unique($oldFiles) as $name) {
         if (!$name) { continue; }
         try {
-            if (!cmsQuery($conn, 'SELECT id FROM page_sections WHERE image=? LIMIT 1', $name)->fetch_assoc()) { cmsRemoveFiles([$name]); }
+            if ($table === 'pages') {
+                if (!cmsQuery($conn, 'SELECT id FROM pages WHERE image=? LIMIT 1', $name)->fetch_assoc()) { cmsRemoveFiles([$name], 'pages'); }
+            } else {
+                if (!cmsQuery($conn, 'SELECT id FROM page_sections WHERE image=? LIMIT 1', $name)->fetch_assoc()) { cmsRemoveFiles([$name]); }
+            }
         } catch (Throwable $e) { error_log('CMS image cleanup: ' . $e->getMessage()); }
+    }
+    foreach (array_unique($sectionFiles) as $name) {
+        if (!$name) { continue; }
+        try {
+            if (!cmsQuery($conn, 'SELECT id FROM page_sections WHERE image=? LIMIT 1', $name)->fetch_assoc()) { cmsRemoveFiles([$name]); }
+        } catch (Throwable $e) { error_log('CMS section image cleanup: ' . $e->getMessage()); }
     }
     $status = 'success';
     $message = $config['title'] . ' ' . ['create'=>'created','update'=>'updated','delete'=>'deleted','clone'=>'cloned'][$action] . ' successfully';
     $payload = ['id'=>$id]; $httpCode = 200;
 } catch (Throwable $e) {
     if ($transaction) {
-        try { $conn->rollback(); cmsRemoveFiles($newFiles); }
+        try { $conn->rollback(); cmsRemoveFiles($newFiles, $table === 'pages' ? 'pages' : 'page_sections'); cmsRemoveFiles($sectionCopies); }
         catch (Throwable $rollbackError) { error_log('CMS rollback: ' . $rollbackError->getMessage()); }
     }
     $status = 'error'; $payload = null;

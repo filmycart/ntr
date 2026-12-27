@@ -1,175 +1,192 @@
-	<?php
-		$menus = getMenus($conn);
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const dialog = document.getElementById('nt-location-dialog');
+    if (!dialog) return;
 
-		$policyMenus = getMenuByCode($menus, 'footer', 'Policy');
+    // Close automatically on page load
+    if (dialog.open) {
+        dialog.close();
+    }
 
-		$policyItems = array();
-		foreach($policyMenus as $policyMenuVal){
-			$policyItems[$policyMenuVal['group']][] = $policyMenuVal;
-		}
+    // Fix close icon
+    dialog.querySelector('[data-nt-close]')?.addEventListener('click', function (event) {
+        event.preventDefault();
+        dialog.close();
+    });
+  });
 
-		$helpMenus = getMenuByCode($menus, 'footer', 'Help');
+  document.addEventListener('DOMContentLoaded', function () {
+    const dialog = document.getElementById('nt-location-dialog');
 
-		$helpItems = array();
-		foreach($helpMenus as $helpMenusVal){
-			$helpItems[$helpMenusVal['group']][] = $helpMenusVal;
-		}
+    if (!dialog) return;
 
-		$pageMenus = getMenuByCode($menus, 'footer','About');
+    dialog.querySelectorAll('[data-nt-close]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            dialog.close();
+        });
+    });
+  });
+</script>
+<?php
+    $policyMenus = getMenuByCode($menus, 'footer', 'Policy');
 
-		$pageItems = array();
-		foreach($pageMenus as $pageMenusVal){
-			$pageItems[$pageMenusVal['group']][] = $pageMenusVal;
-		}
-	?>
-	<!-- Footer -->
-	<footer class="bg3 p-t-75 p-b-32">
-		<div class="container">
-			<div class="row">
-				<div class="col-sm-6 col-lg-3 p-b-50">
-					<?php 
-						foreach ($policyItems as $group => $policyItemsVal) { 
-					?>
-				    	<h4 class="stext-301 cl0 p-b-30"><?= htmlspecialchars($group) ?></h4>
-					    <ul>
-					        <?php foreach ($policyItemsVal as $item) { ?>
-					            <li class="p-b-10">
-					                <a href="page.php?slug=<?= urlencode($item['page_slug']) ?>" class="stext-107 cl7 hov-cl1 trans-04">
-					                    <?= htmlspecialchars($item['label']) ?>
-					                </a>
-					            </li>
-					        <?php } ?>
-					    </ul>
-					<?php 
-						}
-					?>
-				</div>
-				<div class="col-sm-6 col-lg-3 p-b-50">
-					<h4 class="stext-301 cl0 p-b-30">
-						CONTACTS
-					</h4>
-					<p class="stext-107 cl7 size-201">
-						<!-- Email -->
-						<i class="fa fa-envelope"></i>
-						<a href="mailto:info@example.com">
-						    <?=$contactEmail?>
-						</a>
-					</p>
-					<p class="stext-107 cl7 size-201">
-						<!-- Mobile Number -->
-						<i class="fa fa-mobile"></i>
-						<a href="tel:<?=$contactPhone?>">
-						    <?=$contactPhone?>
-						</a>	
-					</p>
-					<p class="stext-107 cl7 size-201">
-						<i class="fa fa-map-marker"></i>
-						<?=$contactAddress?>
-					</p>
-					<div class="p-t-27">
-						<?php
-							$platforms = [
-							    'facebook',
-							    'instagram',
-							    'youtube',
-							    'x',
-							    'linkedin'
-							];
+    $policyItems = array();
+    foreach($policyMenus as $policyMenuVal){
+      $policyItems[$policyMenuVal['group']][] = $policyMenuVal;
+    }
 
-							foreach ($platforms as $platform) {
+    $helpMenus = getMenuByCode($menus, 'footer', 'Help');
 
-							    $url = $social[$platform . '_url'] ?? '';
-							    $icon = $social[$platform . '_fa_class'] ?? '';
+    $helpItems = array();
+    foreach($helpMenus as $helpMenusVal){
+      $helpItems[$helpMenusVal['group']][] = $helpMenusVal;
+    }
 
-							    if (!wcHttpUrl($url) || !wcValidFaClass($icon)) {
-							        continue;
-							    }
-							?>
-							    <a href="<?=wcEscape($url)?>" class="fs-18 cl7 hov-cl1 trans-04 m-r-16"
-							    	target="_blank"
-							        rel="noopener noreferrer"
-							        aria-label="<?=wcEscape(ucfirst($platform))?>">
-									<i class="<?=wcEscape($icon)?>"></i>
-								</a>
-						<?php	    
-							}
-						?>
-					</div>
-					<!-- <div class="p-t-27">
-						<a href="#" class="fs-18 cl7 hov-cl1 trans-04 m-r-16">
-							<i class="fa fa-facebook"></i>
-						</a>
-						<a href="#" class="fs-18 cl7 hov-cl1 trans-04 m-r-16">
-							<i class="fa fa-instagram"></i>
-						</a>
-						<a href="#" class="fs-18 cl7 hov-cl1 trans-04 m-r-16">
-							<i class="fa fa-pinterest-p"></i>
-						</a>
-					</div> -->
-				</div>
-				<div class="col-sm-6 col-lg-3 p-b-50">
-					<?php 
-						foreach ($pageItems as $group => $pageItemsVal) { 
-					?>
-				    	<h4 class="stext-301 cl0 p-b-30"><?= htmlspecialchars($group) ?></h4>
-					    <ul>
-					        <?php foreach ($pageItemsVal as $item) { ?>
-					            <li class="p-b-10">
-					                <a href="page.php?slug=<?= urlencode($item['page_slug']) ?>" class="stext-107 cl7 hov-cl1 trans-04">
-					                    <?= htmlspecialchars($item['label']) ?>
-					                </a>
-					            </li>
-					        <?php } ?>
-					    </ul>
-					<?php 
-						}
-					?>
-				</div>
-				<!-- <div class="col-sm-6 col-lg-3 p-b-50">
-					<h4 class="stext-301 cl0 p-b-30">
-						Newsletter
-					</h4>
-					<form>
-						<div class="wrap-input1 w-full p-b-4">
-							<input class="input1 bg-none plh1 stext-107 cl7" type="text" name="email" placeholder="email@example.com">
-							<div class="focus-input1 trans-04"></div>
-						</div>
+    $pageMenus = getMenuByCode($menus, 'footer','CMS');
 
-						<div class="p-t-18">
-							<a href="contact.php" class="flex-c-m stext-101 cl0 size-103 bg1 bor1 hov-btn2 p-lr-15 trans-04">
-								Subscribe
-							</a>
-						</div>
-					</form>
-				</div> -->
-			</div>
-			<div class="p-t-40">
-				<div class="flex-c-m flex-w p-b-18">
-					<a href="#" class="m-all-1">
-						<img src="images/icons/icon-pay-01.png" alt="ICON-PAY">
-					</a>
-					<a href="#" class="m-all-1">
-						<img src="images/icons/icon-pay-02.png" alt="ICON-PAY">
-					</a>
-					<a href="#" class="m-all-1">
-						<img src="images/icons/icon-pay-03.png" alt="ICON-PAY">
-					</a>
-					<a href="#" class="m-all-1">
-						<img src="images/icons/icon-pay-04.png" alt="ICON-PAY">
-					</a>
-					<a href="#" class="m-all-1">
-						<img src="images/icons/icon-pay-05.png" alt="ICON-PAY">
-					</a>
-				</div>
-				<p class="stext-107 cl6 txt-center">
-					Copyright &copy;<script>document.write(new Date().getFullYear());</script> All rights reserved <b><?=$footerCopyright?></b>
-				</p>
-			</div>
-		</div>
-	</footer>
-	<!-- Back to top -->
-	<div class="btn-back-to-top" id="myBtn">
-		<span class="symbol-btn-back-to-top">
-			<i class="zmdi zmdi-chevron-up"></i>
-		</span>
-	</div>
+    $pageItems = array();
+    foreach($pageMenus as $pageMenusVal){
+      $pageItems[$pageMenusVal['group']][] = $pageMenusVal;
+    }
+?>
+<style>
+  .nt-footer .nt-footer-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 24px;
+      align-items: start;
+  }
+
+  .nt-footer .nt-footer-grid > div {
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
+  }
+
+  .nt-footer ul {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 16px;
+  }
+
+  .nt-footer li {
+      margin-bottom: 8px;
+  }
+
+  .nt-footer a {
+      overflow-wrap: anywhere;
+      white-space: normal;
+  }
+
+  /* Tablet */
+  @media (max-width: 991px) {
+      .nt-footer .nt-footer-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+  }
+
+  /* Mobile */
+  @media (max-width: 575px) {
+      .nt-footer .nt-footer-grid {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 20px;
+      }
+  }
+</style>  
+<footer class="nt-footer">
+    <div class="nt-shell nt-footer-grid">
+        <div class="nt-footer-policy">
+          <?php 
+            foreach ($policyItems as $group => $policyItemsVal) { 
+          ?>
+              <h4 class="stext-301"><?= htmlspecialchars($group) ?></h4>
+              <ul>
+                  <?php foreach ($policyItemsVal as $item) { ?>
+                      <li>
+                          <a href="page.php?slug=<?= urlencode($item['page_slug']) ?>" class="stext-107 cl7 hov-cl1 trans-04">
+                              <?=htmlspecialchars($item['label'])?>
+                          </a>
+                      </li>
+                  <?php } ?>
+              </ul>
+          <?php 
+            }
+          ?>    
+        </div>  
+
+        <!-- Account -->
+        <div>
+            <?php
+              $accountItems = [
+                  'My Profile'  => 'my_profile.php',
+                  'My Orders'   => 'order-list.php',
+                  'Sell With Us'=> 'contact.php?subject=seller',
+              ];
+            ?>
+            <h4 class="stext-301">Account</h4>
+            <ul class="account-menu">
+                <?php 
+                  foreach ($accountItems as $label => $url) { 
+                ?>
+                    <li>
+                        <a href="<?= htmlspecialchars($url, ENT_QUOTES, 'UTF-8') ?>" class="stext-107 cl7 hov-cl1 trans-04">
+                            <?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>
+                        </a>
+                    </li>
+                <?php 
+                  }
+                ?>
+            </ul>
+        </div>
+
+        <!-- Help -->
+        <div>
+            <?php 
+              foreach ($pageItems as $group => $pageItemsVal) { 
+            ?>
+                <h4 class="stext-301"><?=htmlspecialchars($group)?></h4>
+                <ul>
+                    <?php foreach ($pageItemsVal as $item) { ?>
+                        <li>
+                            <a href="page.php?slug=<?= urlencode($item['page_slug']) ?>" class="stext-107 cl7 hov-cl1 trans-04">
+                                <?= htmlspecialchars($item['label']) ?>
+                            </a>
+                        </li>
+                    <?php } ?>
+                </ul>
+            <?php 
+              }
+            ?>
+            <ul>
+              <li>  
+                <a href="contact.php" class="stext-107 cl7 hov-cl1 trans-04">Contact Us</a>
+              </li>
+              <li>
+                <a href="blog.php" class="stext-107 cl7 hov-cl1 trans-04">Blog</a>
+              </li>
+            </ul>    
+        </div>
+        <!-- Contact Info -->
+        <div>
+            <h4 class="stext-301">Contacts</h4>
+            <?php if (!empty($contactEmail)){ ?>
+                <a href="mailto:<?= sfEscape($contactEmail) ?>">
+                    <?=sfEscape($contactEmail) ?>
+                </a>
+            <?php } ?>
+            <?php if (!empty($contactPhone)){ ?>
+                <a href="tel:<?= sfEscape($contactPhone) ?>">
+                    <?=sfEscape($contactPhone) ?>
+                </a>
+            <?php } ?>
+            <?php if (!empty($contactAddress)){ ?>
+                <?=sfEscape($contactAddress)?>
+            <?php } ?>
+        </div>       
+    </div>
+    <!-- Copyright -->
+    <div class="nt-shell nt-footer-copy">
+        &copy; <?= date('Y') ?>
+        <?= sfEscape($footerCopyright ?: ($siteName ?: 'Nachiyaar Traders')) ?>
+    </div>
+</footer>

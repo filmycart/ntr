@@ -1,37 +1,16 @@
-<?php include_once 'site_connection.php'; ?>
-<header class="header-v4">
-<?php include_once 'header.php'; ?>
-</header>
 <?php
-	$sql_select = "select * from `about`";
-	$data = mysqli_query($conn,$sql_select);
-	$row = mysqli_fetch_assoc($data);
- ?>
-	<!-- Title page -->
-	<section class="bg-img1 txt-center p-lr-15 p-tb-92" style="background-image: url('images/bg-01.jpg');">
-		<h2 class="ltext-105 cl0 txt-center">
-			About Us
-		</h2>
-	</section>
-	<!-- Content page -->
-	<section class="bg0 p-t-75 p-b-120">
-		<div class="container">
-			<div class="row p-b-148">
-				<div class="col-md-12 col-lg-12">
-					<div class="p-t-7 p-r-85 p-r-15-lg p-r-0-md">
-						<h3 class="mtext-111 cl2 p-b-16">
-							About Us
-						</h3>
-						<p class="stext-113 cl6 p-b-26">
-							<?php echo $row['story_detail']; ?>
-						</p>
-					</div>
-				</div>				
-			</div>
-		</div>
-	</section>	
-
-<?php include_once 'footer.php'; ?>
-
-
-<?php include_once 'scripts.php'; ?>
+require_once __DIR__.'/site_connection.php';
+require_once __DIR__.'/includes/commerce/commerce.php';
+require_once __DIR__.'/includes/storefront-ui.php';
+$ntAbout = sfOne($conn,'SELECT * FROM about LIMIT 1');
+include_once __DIR__.'/header.php';
+?>
+<main class="nt-shell nt-catalog">
+  <nav class="nt-breadcrumb"><a href="index.php">Home</a> / About</nav>
+  <article class="nt-reading"><span class="nt-kicker">OUR STORE</span>
+    <h1>About <?= sfEscape($siteName ?: 'Nachiyaar Traders') ?></h1>
+    <div><?= ntArticleText($ntAbout['story_detail'] ?? '') ?></div>
+    <p><a class="nt-button" href="contact.php">Contact us</a></p>
+  </article>
+</main>
+<?php include_once __DIR__.'/footer.php'; include_once __DIR__.'/scripts.php'; ?>

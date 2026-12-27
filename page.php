@@ -58,41 +58,20 @@
 	$stmt->close();
 
 	$pageTitle = $page['title'];
+    // Use the uploaded page banner when available.
+    $bannerName = $page['image'] ?? '';
+    $bannerUrl = is_string($bannerName) && preg_match('/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,249}\.(?:jpg|jpeg|png|webp)$/iD', $bannerName)
+        ? 'admin/image/pages/' . rawurlencode($bannerName)
+        : 'images/bg-01.jpg';
 
-	//require_once 'header.php';
 
 ?>
+<?php include_once __DIR__.'/header.php'; ?>
 
-<!-- <div class="container py-5">
-    <div class="page-content mb-4">
-        <?= nl2br(menuEscape($page['content'])) ?>
-    </div> -->
-    <?php //foreach ($sections as $section): ?>
-        <?php //include 'includes/page-section.php'; ?>
-    <?php //endforeach; ?>
-<!-- </div> -->
-<?php //require_once 'footer.php'; ?>
-<?php //include_once 'scripts.php'; ?>
-
-
-
-
-
-
-
-<?php include_once 'site_connection.php'; ?>
-<header class="header-v4">
-<?php include_once 'header.php'; ?>
-</header>
-<?php
-	$sql_select = "select * from `about`";
-	$data = mysqli_query($conn,$sql_select);
-	$row = mysqli_fetch_assoc($data);
- ?>
 	<!-- Title page -->
-	<section class="bg-img1 txt-center p-lr-15 p-tb-92" style="background-image: url('images/bg-01.jpg');">
+	<section class="bg-img1 txt-center p-lr-15 p-tb-92" style="background-image: url('<?= menuEscape($bannerUrl) ?>');">
 		<h2 class="ltext-105 cl0 txt-center">
-			<?=$pageTitle?>
+			<?= menuEscape($pageTitle) ?>
 		</h2>
 	</section>
 	<!-- Content page -->
@@ -102,12 +81,13 @@
 				<div class="col-md-12 col-lg-12">
 					<div class="p-t-7 p-r-85 p-r-15-lg p-r-0-md">
 						<h3 class="mtext-111 cl2 p-b-16">
-							<?=$pageTitle?>
+							<?= menuEscape($pageTitle) ?>
 						</h3>
 						<div class="section-content">
                 			<div class="p-4 bg-white rounded shadow-sm overflow-hidden mw-100 text-left"> 
 								<?php 
-									foreach ($sections as $section) {
+									if (!$sections) { echo nl2br(menuEscape($page['content'] ?? '')); }
+                                    foreach ($sections as $section) {
 										include('includes/page-section.php');
 									}
 								?>

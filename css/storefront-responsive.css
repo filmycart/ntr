@@ -1,0 +1,210 @@
+/* Shared storefront navigation and responsive layout */
+.header-v4 .navbar-nav .nav-item,
+.header-v4 .dropdown-submenu { position: relative; }
+.menu-desktop .dropdown > .nav-link,
+.menu-desktop .dropdown > .dropdown-item { padding-right: 35px; }
+.menu-desktop .menu-toggle { position: absolute; right: 0; top: 4px; }
+.menu-desktop .dropdown-menu { min-width: 220px; margin-top: 0; }
+.menu-desktop .dropdown-menu.show { display: block; }
+.menu-desktop .dropdown-submenu > .dropdown-menu { top: 0; left: 100%; }
+.menu-desktop .dropdown-menu .nav-link { color: #333; }
+
+/* Keep the closed navigation out of both the visual and keyboard flow. */
+.menu-mobile[hidden] { display: none !important; }
+.mobile-header-actions { display: flex; align-items: center; flex-shrink: 0; }
+.mobile-icon-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: #222;
+  font-size: 25px;
+  border: 0;
+  background: transparent;
+}
+.mobile-icon-button.hamburger { transform: none; }
+.mobile-icon-button .hamburger-box { transform: scale(.78); }
+.mobile-icon-button.icon-header-noti::after { top: 2px; right: 1px; }
+.mobile-icon-button:focus-visible, .menu-mobile a:focus-visible,
+.menu-mobile summary:focus-visible, .menu-desktop button:focus-visible {
+  outline: 2px solid #3648ae;
+  outline-offset: -2px;
+}
+@media (max-width: 991px) {
+  .header-v4 {
+    position: sticky;
+    top: 0;
+    z-index: 1100;
+  }
+  .header-v4 .wrap-header-mobile {
+    display: flex;
+    height: 64px;
+    padding: 6px 12px;
+    justify-content: space-between;
+    gap: 8px;
+    background: #fff;
+  }
+  .wrap-header-mobile .logo-mobile {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    min-width: 0;
+    padding: 0;
+    flex: 1 1 auto;
+  }
+  .wrap-header-mobile .logo-mobile img {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    margin: 0;
+    object-fit: contain;
+  }
+  .menu-mobile {
+    display: block;
+    position: absolute;
+    top: 64px;
+    left: 0;
+    width: 100%;
+    max-height: calc(100vh - 64px);
+    max-height: calc(100dvh - 64px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #fff;
+    box-shadow: 0 5px 14px rgba(0,0,0,.18);
+  }
+  .menu-mobile ul { list-style: none; margin: 0; padding: 0; }
+  .menu-mobile .mobile-nav-list { padding: 4px 12px max(12px, env(safe-area-inset-bottom)); }
+  .menu-mobile .mobile-nav-list > li { border-bottom: 1px solid #e5e7eb; }
+  .menu-mobile a, .menu-mobile summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 10px 12px;
+    color: #242938;
+    font: 500 15px/1.4 Poppins-Medium, Arial, sans-serif;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  .menu-mobile summary { list-style: none; justify-content: space-between; gap: 10px; }
+  .menu-mobile summary::-webkit-details-marker { display: none; }
+  .menu-mobile summary::after {
+    content: '';
+    width: 9px;
+    height: 9px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg);
+    flex: 0 0 9px;
+    margin-right: 4px;
+  }
+  .menu-mobile details[open] > summary::after { transform: rotate(45deg); }
+  .menu-mobile details > ul { padding-left: 14px; background: #f5f6fb; }
+  .menu-mobile details > ul a, .menu-mobile details > ul summary { font-size: 14px; }
+  .menu-mobile a:hover, .menu-mobile summary:hover { background: #e9ecfa; }
+  .container-menu-desktop { display: none !important; }
+  .modal-search-header { padding: 50px 16px; }
+  .container-search-header, .wrap-search-header { width: 100%; }
+  .wrap-search-header { flex-wrap: nowrap; padding-left: 0 !important; }
+  .wrap-search-header input { min-width: 0; width: 100%; padding-right: 10px; }
+  .wrap-search-header button { flex: 0 0 44px; }
+  .header-cart {
+    height: 100vh;
+    height: 100dvh;
+    width: min(390px, 100%);
+    max-width: 100%;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+  .header-cart-title { width: 100%; min-height: 60px; height: auto; padding-top: 12px; }
+  .header-cart-content { min-height: 0; overflow-y: auto !important; }
+  .header-cart::after { display: none; }
+  .header-cart-buttons { gap: 8px; }
+  .header-cart-buttons a { margin: 0 !important; }
+  .section-slide .item-slick1 {
+    height: clamp(190px, 48vw, 420px);
+    background-size: contain;
+    background-position: center;
+  }
+  .section-slide .respon5 { padding: 12px !important; justify-content: flex-end; }
+  .section-slide .layer-slick1 a { min-height: 40px; }
+  .arrow-slick1 { font-size: 36px; top: 50%; }
+  .block2-pic { height: auto; aspect-ratio: 4 / 5; }
+  .block2-pic img { width: 100%; height: 100%; object-fit: cover; }
+  .wrap-slick3, .slick3, .slick3 .slick-slide, .slick3 .wrap-pic-w { min-width: 0; max-width: 100%; }
+  .slick3 .wrap-pic-w img { width: 100%; height: auto; }
+  .size-210 { width: 100%; }
+  .size-212 { min-width: 0; overflow-wrap: anywhere; }
+  .respon7 { padding-left: 0; }
+  .page-section img, .section-content img, .section-content video { max-width: 100%; height: auto; }
+  .section-content { overflow-wrap: anywhere; }
+  .section-content table { display: block; max-width: 100%; overflow-x: auto; }
+  .wrap-filter { padding-left: 15px !important; padding-right: 15px !important; }
+  .filter-col1, .filter-col2, .filter-col3 { max-width: 100%; }
+  .bread-crumb { overflow-wrap: anywhere; }
+  .btn-back-to-top { bottom: max(8px, env(safe-area-inset-bottom)); right: 12px; }
+}
+@media (max-width: 575px) {
+  .header-v4 .wrap-header-mobile { padding-left: 8px; padding-right: 6px; gap: 4px; }
+  .mobile-icon-button { width: 40px; height: 44px; }
+  .container { width: 100%; padding-left: 12px; padding-right: 12px; }
+  .container .row { margin-left: -12px; margin-right: -12px; }
+  .container .row > [class*="col-"] { padding-left: 12px; padding-right: 12px; }
+  .sec-banner, .sec-product-detail { padding-top: 24px !important; padding-bottom: 24px !important; }
+  .block1-txt { padding: 16px !important; }
+  .block1-name { font-size: 22px; line-height: 1.3; }
+  .block1-info { font-size: 13px; }
+  .block2-txt { gap: 4px; }
+  .block2-txt-child1 { min-width: 0; overflow-wrap: anywhere; }
+  .wrap-slick3-arrows { position: static; }
+  .nav-tabs { flex-wrap: wrap; }
+  .form-inline { gap: 8px; }
+  .form-inline .form-control { max-width: 100%; }
+  .size-210 { padding-left: 15px !important; padding-right: 15px !important; }
+  .size-213 { width: 100%; }
+  main.container .border.rounded { padding: 16px !important; }
+  main.container form.d-flex { flex-wrap: wrap; gap: 6px; }
+  main.container .float-right { float: none !important; display: inline-block; }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  select, textarea { font-size: 16px !important; max-width: 100%; }
+  .panel-search .bor8 { width: 100%; }
+  .panel-search form { flex: 1; min-width: 0; }
+  .panel-search .search-product { width: 100%; }
+}
+@media (hover: none), (pointer: coarse) {
+  .block2-pic .block2-btn { bottom: 10px; }
+  .block2-pic .block2-btn:focus { bottom: 10px; }
+  .block1-txt .block1-txt-child2 { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .header-v4 *, .menu-mobile * { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
+
+.modal-search-header { visibility: hidden; }
+.modal-search-header.show-modal-search { visibility: visible; }
+
+.wrap-icon-header button.icon-header-item { border: 0; background: transparent; }
+.wrap-icon-header button.icon-header-item:focus-visible { outline: 2px solid #3648ae; }
+
+@media (max-width: 991px) {
+  .block2-pic .block2-btn { bottom: 10px; }
+}
+@media (min-width: 360px) and (max-width: 575px) {
+  .isotope-grid > .isotope-item {
+    width: 50%;
+    max-width: 50%;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  .isotope-grid > .isotope-item .block2-btn {
+    min-width: 60px;
+    height: 34px;
+    padding: 0 8px;
+  }
+}

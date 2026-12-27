@@ -35,10 +35,11 @@ function cmsConfig(string $module): array
             'fields' => [
                 'title' => ['Title', 'text', 150, true],
                 'slug' => ['Slug', 'slug', 150, true],
+                'image' => ['Page Banner Image', 'image', 0, true],
                 'content' => ['Content', 'textarea', 0, true],
                 'status' => ['Status', 'status', 0, true],
             ],
-            'columns' => ['id'=>'ID','title'=>'Title','slug'=>'Slug','section_count'=>'Sections','status'=>'Status'],
+            'columns' => ['id'=>'ID','title'=>'Title','slug'=>'Slug','image'=>'Banner','section_count'=>'Sections','status'=>'Status'],
             'list' => 'SELECT p.*, (SELECT COUNT(*) FROM page_sections s WHERE s.page_id=p.id) AS section_count FROM pages p ORDER BY p.id DESC',
             'unique' => 'slug', 'source' => 'title',
         ],
