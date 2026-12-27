@@ -16,10 +16,19 @@ include_once __DIR__.'/header.php';
       <article class="nt-hero-slide" <?= $i ? 'hidden' : '' ?>>
         <img class="nt-hero-image" src="admin/image/<?= rawurlencode($slide['image']) ?>" alt="" <?= $i ? 'loading="lazy"' : 'fetchpriority="high"' ?>>
         <div class="nt-hero-copy">
-          <span class="nt-eyebrow">NACHIYAAR TRADERS</span>
-          <h1><?= sfEscape($slide['title'] ?: 'Wholesale essentials') ?></h1>
-          <?php if (!empty($slide['desc'])): ?><p><?= sfEscape($slide['desc']) ?></p><?php endif; ?>
-          <a class="nt-button" href="product.php">Explore products <span aria-hidden="true">→</span></a>
+          <!-- <span class="nt-eyebrow">NACHIYAAR TRADERS</span> -->
+          <h1>&nbsp;</h1>
+          <?php 
+            //if (!empty($slide['desc'])) { 
+          ?>
+            <!-- <p>
+              <?=sfEscape($slide['desc'])?>
+            </p> -->
+            <p>&nbsp;</p>
+          <?php 
+            //}
+          ?>
+          <a class="nt-button" href="product-detail.php?id=3">SHOP NOW<!-- <span aria-hidden="true">→</span> --></a>
         </div>
       </article>
       <?php endforeach; ?>
@@ -47,6 +56,18 @@ include_once __DIR__.'/header.php';
       </article>
     <?php endif; ?>
   </section>
+  <?php foreach ([
+    ['title'=>"Today's offers",'kicker'=>'','items'=>$ntOffers,'sort'=>'offers'],
+    ['title'=>'New arrivals','kicker'=>'','items'=>$ntNew,'sort'=>'new']
+  ] as $section): ?>
+  <section class="nt-section">
+    <div class="nt-section-heading"><div><span class="nt-kicker"><?= sfEscape($section['kicker']) ?></span><h2><?= sfEscape($section['title']) ?></h2></div>
+      <a href="product.php?sort=<?= $section['sort'] ?>">View all →</a></div>
+    <?php if ($section['items']): ?>
+    <div class="nt-product-grid"><?php foreach ($section['items'] as $p) ntProductCard($p); ?></div>
+    <?php else: ?><p class="nt-muted">No products available in this collection yet.</p><?php endif; ?>
+  </section>
+  <?php endforeach; ?>
   <section id="categories" class="nt-section">
     <div class="nt-section-heading"><div><span class="nt-kicker">EXPLORE THE STORE</span><h2>Shop by category</h2></div><a href="product-category.php">View all →</a></div>
     <?php if ($ntCats): ?>
@@ -59,18 +80,6 @@ include_once __DIR__.'/header.php';
       <?php endforeach; ?>
     </div>
     <?php else: ?><p class="nt-muted">Categories will appear here when added to the catalogue.</p><?php endif; ?>
-  </section>
-  <?php foreach ([
-    ['title'=>"Today's offers",'kicker'=>'SPECIAL PRICES','items'=>$ntOffers,'sort'=>'offers'],
-    ['title'=>'New arrivals','kicker'=>'LATEST IN STORE','items'=>$ntNew,'sort'=>'new']
-  ] as $section): ?>
-  <section class="nt-section">
-    <div class="nt-section-heading"><div><span class="nt-kicker"><?= sfEscape($section['kicker']) ?></span><h2><?= sfEscape($section['title']) ?></h2></div>
-      <a href="product.php?sort=<?= $section['sort'] ?>">View all →</a></div>
-    <?php if ($section['items']): ?>
-    <div class="nt-product-grid"><?php foreach ($section['items'] as $p) ntProductCard($p); ?></div>
-    <?php else: ?><p class="nt-muted">No products available in this collection yet.</p><?php endif; ?>
-  </section>
-  <?php endforeach; ?>
+  </section>  
 </main>
 <?php include_once __DIR__.'/footer.php'; include_once __DIR__.'/scripts.php'; ?>

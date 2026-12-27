@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         sfRedirect('product-detail.php?id='.$ntId.'#reviews');
     } catch (Throwable $e) { $ntReviewError = sfPublicError($e); }
 }
-$ntReviews = sfRows($conn,'SELECT name,rating,review FROM product_comment WHERE userid=? ORDER BY id DESC LIMIT 50',[$ntId]);
+$ntReviews = sfRows($conn,'SELECT title,rating,comment FROM product_comment WHERE customer_id=? ORDER BY id DESC LIMIT 50',[$ntId]);
 $ntVariants = sfVariants($conn,$ntId);
 $ntImages = sfRows($conn,'SELECT image FROM product_images WHERE product_id=? ORDER BY is_primary DESC,sort_order ASC,id ASC',[$ntId]);
 $ntImages = array_values(array_unique(array_filter(array_map(fn($i) => sfImage($i['image'] ?? null),$ntImages))));

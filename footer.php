@@ -1,3 +1,32 @@
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const dialog = document.getElementById('nt-location-dialog');
+    if (!dialog) return;
+
+    // Close automatically on page load
+    if (dialog.open) {
+        dialog.close();
+    }
+
+    // Fix close icon
+    dialog.querySelector('[data-nt-close]')?.addEventListener('click', function (event) {
+        event.preventDefault();
+        dialog.close();
+    });
+  });
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const dialog = document.getElementById('nt-location-dialog');
+
+    if (!dialog) return;
+
+    dialog.querySelectorAll('[data-nt-close]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            dialog.close();
+        });
+    });
+  });
+</script>
 <footer class="nt-footer">
   <div class="nt-shell nt-footer-grid">
     <div><h2><?= sfEscape($siteName ?: 'Nachiyaar Traders') ?></h2><p>Explore our catalogue and manage your orders online.</p></div>

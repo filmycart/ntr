@@ -195,14 +195,14 @@
   </div>
   <div class="nt-nav-bar">
     <nav class="nt-shell nt-nav" aria-label="Store navigation">
-      <button type="button" class="nt-location" data-nt-location>
+      <!-- <button type="button" class="nt-location" data-nt-location>
         <?=ntIcon('pin') ?>
         <span>
             <strong>Deliver to</strong>
             <small data-nt-pin-label>Select delivery PIN</small>
         </span>
         <?=ntIcon('chevron') ?>
-      </button>
+      </button> -->
       <details class="nt-category-menu">
         <summary><?= ntIcon('grid') ?> All categories <?= ntIcon('chevron') ?></summary>
         <div class="nt-category-dropdown">
@@ -222,15 +222,14 @@
     </nav>
   </div>
 </header>
-<dialog class="nt-location-dialog" id="nt-location-dialog"
+<!-- <dialog class="nt-location-dialog" id="nt-location-dialog"
         aria-labelledby="nt-location-title">
     <form id="nt-location-form">
         <div class="nt-dialog-heading">
             <h2 id="nt-location-title">Delivery PIN</h2>
             <button type="button" data-nt-close aria-label="Close">×</button>
         </div>
-
-        <p>Save a PIN for your shopping preferences. Delivery options are confirmed at checkout.</p>
+        <p>Save PIN for your shopping preferences. Delivery options are confirmed at checkout.</p>
 
         <label for="nt-pin">Indian PIN code</label>
         <input id="nt-pin" name="pin"
@@ -241,10 +240,9 @@
                maxlength="6"
                required
                placeholder="6-digit PIN">
-
-        <button class="nt-button" type="submit">Save PIN</button>
+        <button class="nt-button" type="submit">Submit</button>
     </form>
-</dialog>
+</dialog> -->
 <nav class="nt-bottom-nav" aria-label="Mobile shopping navigation">
   <a href="index.php"><?= ntIcon('home') ?><span>Home</span></a>
   <a href="index.php#categories"><?= ntIcon('grid') ?><span>Categories</span></a>
