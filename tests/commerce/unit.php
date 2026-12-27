@@ -30,6 +30,16 @@ $a = ['name'=>'Test','email'=>'test@example.com','phone'=>'9876543210','address1
 check(sfAddress($a)['country_code'], 'IN', 'country normalization');
 rejects(fn()=>sfAddress(array_merge($a,['postal_code'=>'123'])), 'invalid Indian PIN');
 rejects(fn()=>sfAddress(array_merge($a,['email'=>'bad'])), 'invalid email');
+$rate = ['zone_country_code'=>'IN','state'=>null,'postal_pattern'=>null,'min_weight'=>'0.00','max_weight'=>null];
+check(sfShippingMatchReason($rate,$a,2.5), null, 'nationwide open range');
+check(sfShippingMatchReason(array_merge($rate,['state'=>' Karnataka ']),$a,2.5), null, 'state trim');
+check(sfShippingMatchReason(array_merge($rate,['state'=>'Tamil Nadu']),$a,2.5), 'state', 'state mismatch');
+check(sfShippingMatchReason(array_merge($rate,['postal_pattern'=>'56*']),$a,2.5), null, 'zone prefix');
+check(sfShippingMatchReason(array_merge($rate,['postal_pattern'=>'60*']),$a,2.5), 'postal', 'zone postal mismatch');
+check(sfShippingMatchReason(array_merge($rate,['min_weight'=>'0.30','max_weight'=>'0.30']),$a,0.1*3), null, 'weight boundary');
+check(sfShippingMatchReason(array_merge($rate,['max_weight'=>'2.00']),$a,2.5), 'weight', 'weight limit');
+check(sfShippingMatchReason(array_merge($rate,['zone_country_code'=>'US']),$a,2.5), 'country', 'country mismatch');
+check(sfShippingMatchReason($rate,$a,0), 'invalid_weight', 'invalid weight');
 $cart=['id'=>'1','coupon_id'=>null];
 $q=['lines'=>[['item'=>['variant_id'=>'3'],'quantity'=>1,'price'=>100,'discount'=>0,'tax'=>0]],
     'shipping'=>[['id'=>'2','method_id'=>'4','name'=>'Standard','amount'=>100]],'methods'=>['2'=>[]]];

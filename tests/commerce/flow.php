@@ -22,6 +22,16 @@ $a = sfAddress(['name'=>'Test User','email'=>'test@example.com','phone'=>'987654
 $q = sfQuote($db, $cart, $a);
 flowCheck($q['subtotal'] === 18000 && $q['discount'] === 1800 && $q['tax'] === 810, 'prices, coupon and tax');
 flowCheck($q['shipping'][0]['amount'] === 2000, 'delivery');
+// A missing or inactive rate must never result in free or unrestricted shipping.
+sfWrite($db, 'UPDATE shipping_rates SET status=2 WHERE id=?', ['1']);
+flowReject(fn()=>sfQuote($db, $cart, $a), 'inactive delivery rate');
+sfWrite($db, 'UPDATE shipping_rates SET status=1,max_weight=1 WHERE id=?', ['1']);
+flowReject(fn()=>sfQuote($db, $cart, $a), 'cart exceeds delivery weight');
+sfWrite($db, 'UPDATE shipping_rates SET max_weight=NULL WHERE id=?', ['1']);
+sfWrite($db, 'UPDATE shipping_zones SET postal_pattern=? WHERE id=?', ['60*','1']);
+flowReject(fn()=>sfQuote($db, $cart, $a), 'PIN outside zone');
+sfWrite($db, 'UPDATE shipping_zones SET postal_pattern=NULL WHERE id=?', ['1']);
+
 $hash = sfQuoteHash($cart, $a, $q);
 sfWrite($db, 'UPDATE product_variants SET sale_price=? WHERE id=?', ['95.00','1']);
 flowReject(fn()=>sfPlace($db, $a, $q['shipping'][0]['id'], '1', $hash), 'changed price');
