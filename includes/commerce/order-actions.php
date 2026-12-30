@@ -1,8 +1,12 @@
 <?php
 require_once __DIR__.'/commerce.php';
+require_once __DIR__.'/shiprocket.php';
 
 // The caller must hold the order row lock in an open transaction.
 function sfCancelOrderLocked(mysqli $db, array $order, ?string $adminId = null): void {
+    if (sfShiprocketRow($db, (string)$order['id'])) {
+        throw new SfError('This order has a Shiprocket shipment or pending request. Review it in Shiprocket before cancellation.');
+    }
     $snapshot = json_decode((string)($order['shipping_snapshot'] ?? ''), true);
     if (!is_array($snapshot) || !in_array($snapshot['mode'] ?? '', ['offline','online'], true) ||
         !in_array($order['status'], ['pending','confirmed'], true)) {

@@ -88,6 +88,12 @@
                 <h3 class="card-title"><?=amEscape($cfg['title'])?></h3>
             </div>
             <div class="card-body">
+                <?php if (in_array($module, ['orders','shipments'], true) && amCan($identity, 'orders', 'manage')): ?>
+                    <p><a class="btn btn-outline-primary btn-sm" href="shiprocket.php">Shiprocket fulfilment</a></p>
+                <?php endif; ?>
+                <?php if ($module === 'today_offers'): ?>
+                    <p>Select a variant and set its offer price and inclusive dates in India time. Each variant can have one offer record.</p>
+                <?php endif; ?>
                 <div id="amMessage" role="alert"></div>
                 <?php 
                     if (isset($_GET['msg']) && in_array($_GET['msg'], ['1', '2'], true)): 
@@ -229,7 +235,15 @@
                                                <?= in_array($type, ['i', 'q', 'm', 'p'], true)
                                                    ? 'inputmode="' . (in_array($type, ['m', 'p'], true) ? 'decimal' : 'numeric') . '"'
                                                    : '' ?>
-                                               <?= $type === 'dt' ? 'step="1"' : '' ?>>
+                                               <?= $type === 'dt' ? 'step="1"' : '' ?>
+                                               <?= $module === 'today_offers' && $col === 'variant_id' ? 'list="amVariantOptions"' : '' ?>>
+                                        <?php if ($module === 'today_offers' && $col === 'variant_id'): ?>
+                                            <datalist id="amVariantOptions">
+                                                <?php foreach (amRows($conn,'SELECT v.id,v.sku,p.name FROM product_variants v JOIN product p ON p.id=v.product_id ORDER BY p.name,v.id') as $variant): ?>
+                                                    <option value="<?= amEscape($variant['id']) ?>"><?= amEscape($variant['name'].' · '.$variant['sku']) ?></option>
+                                                <?php endforeach; ?>
+                                            </datalist>
+                                        <?php endif; ?>
                                     <?php endif; ?>
 
                                     <?php if (isset($f['ref'])): ?>
