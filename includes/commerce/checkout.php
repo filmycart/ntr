@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__.'/commerce.php';
+require_once __DIR__.'/shiprocket.php';
 
 function sfToday(): string {
     return (new DateTimeImmutable('now', new DateTimeZone('Asia/Kolkata')))->format('Y-m-d');
@@ -212,7 +213,19 @@ function sfQuote(mysqli $db, array $cart, array $address, bool $lock = false): a
     foreach ($shipping as $s) {
         $total = $subtotal - $discount + $tax + $s['amount'];
         sfDecimal($total);
-        $methods[$s['id']] = sfPayments($db, $total);
+        $payments = sfPayments($db, $total);
+        if (sfConfig('SHIPROCKET_LIVE_CHECKOUT', '0') === '1' && SfShiprocket::enabled()) {
+            $payments = array_values(array_filter($payments, function ($p) use ($address,$weight,$total) {
+                $provider = strtolower(str_replace([' ','-'], '_', trim((string)$p['provider'])));
+                $cod = $p['mode'] === 'offline' && in_array($provider, ['cod','cash_on_delivery'], true);
+                return sfShiprocketEligible($address, $weight, $cod, $total);
+            }));
+        }
+        $methods[$s['id']] = $payments;
+    }
+    if (sfConfig('SHIPROCKET_LIVE_CHECKOUT', '0') === '1' && SfShiprocket::enabled()) {
+        $shipping = array_values(array_filter($shipping, fn($s) => !empty($methods[$s['id']])));
+        if (!$shipping) throw new SfError('No payment and delivery combination is currently available for this address.');
     }
     return compact('lines','subtotal','discount','tax','shipping','methods','coupon');
 }

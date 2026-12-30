@@ -88,6 +88,9 @@
                 <h3 class="card-title"><?=amEscape($cfg['title'])?></h3>
             </div>
             <div class="card-body">
+                <?php if (in_array($module, ['orders','shipments'], true) && amCan($identity, 'orders', 'manage')): ?>
+                    <p><a class="btn btn-outline-primary btn-sm" href="shiprocket.php">Shiprocket fulfilment</a></p>
+                <?php endif; ?>
                 <div id="amMessage" role="alert"></div>
                 <?php 
                     if (isset($_GET['msg']) && in_array($_GET['msg'], ['1', '2'], true)): 

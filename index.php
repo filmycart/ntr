@@ -37,7 +37,7 @@ include_once __DIR__.'/header.php';
         <button type="button" data-nt-prev aria-label="Previous promotion">‹</button>
         <div class="nt-hero-dots" data-nt-dots></div>
         <button type="button" data-nt-next aria-label="Next promotion">›</button>
-        <button type="button" data-nt-pause aria-label="Pause promotions">Ⅱ</button>
+        <!-- <button type="button" data-nt-pause aria-label="Pause promotions">Ⅱ</button> -->
       </div>
       <?php endif; ?>
     <?php else: ?>
