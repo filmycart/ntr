@@ -265,16 +265,26 @@ function sfAdoptGuest(mysqli $db): void
     }
 }
 
+// Shared by catalogue and checkout. Dates are inclusive in India time.
+function sfOfferJoin(): string
+{
+    return ' LEFT JOIN today_offers o ON o.variant_id=v.id AND o.status=1
+        AND DATE(UTC_TIMESTAMP() + INTERVAL 330 MINUTE) BETWEEN o.start_date AND o.end_date
+        AND o.offer_price>0 AND o.offer_price<COALESCE(v.sale_price,v.price) ';
+}
+
 function sfVariantPrice(array $v): int
 {
-    return sfMinor($v['sale_price'] !== null && $v['sale_price'] !== '' ? $v['sale_price'] : $v['price']);
+    $base = sfMinor($v['sale_price'] !== null && $v['sale_price'] !== '' ? $v['sale_price'] : $v['price']);
+    return isset($v['offer_price']) ? min($base, sfMinor($v['offer_price'])) : $base;
 }
 
 function sfVariant(mysqli $db, string $id, bool $lock = false): ?array
 {
-    return sfOne($db, 'SELECT v.*,p.name AS product_name,p.status AS product_status,p.weight,
+    return sfOne($db, 'SELECT v.*,o.offer_price,p.name AS product_name,p.status AS product_status,p.weight,
         (SELECT i.image FROM product_images i WHERE i.product_id=p.id ORDER BY i.is_primary DESC,i.id LIMIT 1) AS image
-        FROM product_variants v JOIN product p ON p.id=v.product_id WHERE v.id=?'.($lock ? ' FOR UPDATE' : ''), [$id]);
+        FROM product_variants v JOIN product p ON p.id=v.product_id'.sfOfferJoin().
+        ' WHERE v.id=?'.($lock ? ' FOR UPDATE' : ''), [$id]);
 }
 
 function sfLines(mysqli $db, string $cartId, bool $lock = false): array
@@ -361,7 +371,8 @@ function sfImage(?string $filename): string
 
 function sfVariants(mysqli $db, string $productId): array
 {
-    $variants = sfRows($db, 'SELECT * FROM product_variants WHERE product_id=? AND status=1 ORDER BY id', [$productId]);
+    $variants = sfRows($db, 'SELECT v.*,o.offer_price FROM product_variants v'.sfOfferJoin().
+        ' WHERE v.product_id=? AND v.status=1 ORDER BY v.id', [$productId]);
     foreach ($variants as &$v) {
         $attrs = sfRows($db, 'SELECT a.name,av.value FROM variant_attribute_values x
             JOIN attributes a ON a.id=x.attribute_id

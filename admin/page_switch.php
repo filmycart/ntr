@@ -303,6 +303,11 @@
        		$viewCouponsActive = 'active';
 		    break;
 
+		case 'today-offers':
+			$pageName = 'today-offers.php';
+			$pgTitle = "Today's Offers";
+			break;
+
 		case 'discount-rules':
 			$pageName = 'discount-rules.php';
 	        $pgTitle = 'Discount Rules';

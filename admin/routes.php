@@ -17,6 +17,7 @@ return [
     'payment-refunds' => 'payment-refunds.php',
     'coupons' => 'coupons.php',
     'coupon-usage' => 'coupon-usage.php',
+    'today-offers' => 'today-offers.php',
     'discount-rules' => 'discount-rules.php',
     'shipping-methods' => 'shipping-methods.php',
     'shipping-zones' => 'shipping-zones.php',
