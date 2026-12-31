@@ -682,7 +682,11 @@
                 var submitBtn = $('#btnSubmit');
 
                 //Disabled inputs are excluded from FormData
-                formData.set('sliderId', $('#sliderId').val());
+                if(sliderAction != "create"){  
+                  formData.set('sliderId', $('#sliderId').val());
+                }
+
+                var sliderAction = $('#sliderAction').val();
 
                 $.ajax({
                     url: 'slider-src.php',
@@ -694,14 +698,22 @@
                     beforeSend: function () {
                         submitBtn.prop('disabled', true)
                                  .text('Updating...');
-                    },
+                   },
                     success: function (response) {
+                      console.log("response",response);
                         if (response.status === 'success') {
+
                             $('#edit-slider-modal').modal('hide');
 
-                            window.location.href =
-                                'admin.php?pg-url=sliders&msg=2';
+                            console.log("sliderAction",sliderAction);
 
+                            if(sliderAction == "create"){
+                              console.log("here1");
+                              window.location.href = 'admin.php?pg-url=sliders&msg=1';
+                            } else{
+                              console.log("here2");
+                              window.location.href = 'admin.php?pg-url=sliders&msg=2';
+                            }
                         } else {
                             alert(response.message || 'Update failed');
                         }
