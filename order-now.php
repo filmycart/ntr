@@ -485,7 +485,8 @@
                             'Total'    => $sfQuoteData['subtotal']
                                 - $sfQuoteData['discount']
                                 + $sfQuoteData['tax']
-                                + $sfSelected['amount'],
+                                + $sfSelected['amount']
+                                + $roundedShippingCharge,
                         ];
                     ?>
 
