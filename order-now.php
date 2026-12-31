@@ -583,9 +583,7 @@
 
                 $('<td>').text(shipping.name ?? '').appendTo(row);
 
-                $('<td>')
-                    .text('₹' + Number(shipping.amount ?? 0).toFixed(2))
-                    .appendTo(row);
+                $('<td>').text('₹' + (Math.ceil(Number(shipping.amount ?? 0) / 100) * 100).toFixed(2)).appendTo(row);
 
                 $('<td>')
                     .text(shipping.etdate ?? '')
