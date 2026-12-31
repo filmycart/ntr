@@ -477,6 +477,7 @@
                     <?php endforeach; ?>
                     <hr>
                     <?php
+                        $finalShippingAmount = (!empty($roundedShippingCharge)?$roundedShippingCharge:$sfSelected['amount']);
                         $sfTotals = [
                             'Subtotal' => $sfQuoteData['subtotal'],
                             'Discount' => -$sfQuoteData['discount'],
@@ -485,7 +486,8 @@
                             'Total'    => $sfQuoteData['subtotal']
                                 - $sfQuoteData['discount']
                                 + $sfQuoteData['tax']
-                                + $sfSelected['amount'],
+                                + $sfSelected['amount']
+                                + $finalShippingAmount,
                         ];
                     ?>
 
@@ -583,9 +585,7 @@
 
                 $('<td>').text(shipping.name ?? '').appendTo(row);
 
-                $('<td>')
-                    .text('₹' + Number(shipping.amount ?? 0).toFixed(2))
-                    .appendTo(row);
+                $('<td>').text('₹' + (Math.ceil(Number(shipping.amount ?? 0) / 100) * 100).toFixed(2)).appendTo(row);
 
                 $('<td>')
                     .text(shipping.etdate ?? '')

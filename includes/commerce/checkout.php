@@ -972,6 +972,8 @@
                     }
                 }
 
+                $finalShippingAmount = (!empty($roundedShippingCharge)?$roundedShippingCharge:$shipping['amount']);
+
                 $oid = sfWrite(
                     $db,
                     "INSERT INTO orders (
@@ -994,8 +996,8 @@
                         sfDecimal($q['subtotal']),
                         sfDecimal($q['discount']),
                         sfDecimal($q['tax']),
-                        sfDecimal((!empty($roundedShippingCharge)?$roundedShippingCharge:$shipping['amount'])),
-                        sfDecimal($total),
+                        sfDecimal($finalShippingAmount),
+                        sfDecimal($total+$finalShippingAmount),
                         $snapshot,
                         $delivery,
                     ]
