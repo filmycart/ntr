@@ -28,8 +28,12 @@
             Object.assign(config, result.config);
             await loadGateway();
             const checkout = new window.Razorpay({
-                key: config.key, order_id: config.order_id, amount: config.amount,
-                currency: config.currency, name: config.name, description: config.description,
+                key: config.key, 
+                order_id: config.order_id, 
+                amount: config.amount,
+                currency: config.currency, 
+                name: config.name, 
+                description: config.description,
                 prefill: config.prefill,
                 modal: {ondismiss: () => { button.disabled = false; message.textContent = 'Payment was not completed.'; }},
                 handler: async response => {

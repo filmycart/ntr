@@ -44,6 +44,12 @@ include_once __DIR__ . '/header.php';
                     >
 
                     <div class="nt-hero-copy">
+                        <a
+                            class="nt-button"
+                            href="product-detail.php?id=3"
+                        >
+                            SHOP NOW
+                        </a>
 
                         <!-- <span class="nt-eyebrow">NACHIYAAR TRADERS</span> -->
 
@@ -65,51 +71,17 @@ include_once __DIR__ . '/header.php';
                         // }
                         ?>
 
-                        <a
+                       <!--  <a
                             class="nt-button"
                             href="product-detail.php?id=3"
                         >
-                            SHOP NOW
+                            SHOP NOW -->
                             <!-- <span aria-hidden="true">→</span> -->
-                        </a>
+                        <!-- </a> -->
 
                     </div>
                 </article>
-            <?php endforeach; ?>
-
-            <?php if (count($ntSlides) > 1): ?>
-                <div class="nt-hero-controls">
-
-                    <button
-                        type="button"
-                        data-nt-prev
-                        aria-label="Previous promotion"
-                    >
-                        ‹
-                    </button>
-
-                    <div class="nt-hero-dots" data-nt-dots></div>
-
-                    <button
-                        type="button"
-                        data-nt-next
-                        aria-label="Next promotion"
-                    >
-                        ›
-                    </button>
-
-                    <!--
-                    <button
-                        type="button"
-                        data-nt-pause
-                        aria-label="Pause promotions"
-                    >
-                        Ⅱ
-                    </button>
-                    -->
-
-                </div>
-            <?php endif; ?>
+            <?php endforeach; ?>            
 
         <?php else: ?>
 
@@ -152,6 +124,40 @@ include_once __DIR__ . '/header.php';
             </article>
 
         <?php endif; ?>
+
+        <?php if (count($ntSlides) > 1): ?>
+            <div class="nt-hero-controls">
+
+                <button
+                    type="button"
+                    data-nt-prev
+                    aria-label="Previous"
+                >
+                    ‹
+                </button>
+
+                <div class="nt-hero-dots" data-nt-dots></div>
+
+                <button
+                    type="button"
+                    data-nt-next
+                    aria-label="Next"
+                >
+                    ›
+                </button>
+
+                <!--
+                <button
+                    type="button"
+                    data-nt-pause
+                    aria-label="Pause promotions"
+                >
+                    Ⅱ
+                </button>
+                -->
+
+            </div>
+        <?php endif; ?>            
     </section>
 
     <?php
