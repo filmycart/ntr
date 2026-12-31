@@ -60,7 +60,7 @@ include_once __DIR__.'/header.php';
                 Status: <?= sfEscape($sfShipment['tracking_status'] ?: 'Awaiting tracking update') ?></p>
         <?php endif; ?>
         <?php if ($sfPayConfig): ?>
-            <button type="button" class="btn btn-dark" id="sf-pay">Pay securely</button>
+            <button type="button" class="btn btn-dark" id="sf-pay">Pay Securely</button>
             <p id="sf-pay-message" class="mt-2" role="status"></p>
             <script id="sf-pay-config" type="application/json"><?= json_encode($sfPayConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR) ?></script>
             <script defer src="js/storefront-payment.js"></script>
