@@ -1,9 +1,28 @@
-<?php 
+<?php
+  $pgMsg = "";
+  if((isset($_GET['msg'])) && (!empty($_GET['msg']))){
+    $pgMsg = $_GET['msg'];
+  }
+
+  $pgid = "";
+  if ((isset($_GET['id'])) && (!empty($_GET['id']))) {
+      $pgid = $_GET['id'];
+  } elseif ((isset($_POST['sliderId'])) && (!empty($_POST['sliderId']))) {
+      $pgid = $_POST['sliderId'];
+  }
+
+  $pgAction = "";
+  if ((isset($_GET['action'])) && (!empty($_GET['action']))) {
+      $pgAction = $_GET['action'];
+  } elseif ((isset($_POST['sliderAction'])) && (!empty($_POST['sliderAction']))) {
+      $pgAction = $_POST['sliderAction'];
+  }
+
   $sql_select = "select * from `slider`";
   $data = mysqli_query($conn,$sql_select);
 
-  if((!empty($pgSlAction)) && (!empty($sid)) && ($pgSlAction == 'delete')){
-      $sql_select_img = "select * from `slider` where `id`='$sid'";
+  if((!empty($pgAction)) && (!empty($pgid)) && ($pgAction == 'delete')){
+      $sql_select_img = "select * from `slider` where `id`='$pgid'";
       $data_img = mysqli_query($conn,$sql_select_img);
       $row = mysqli_fetch_assoc($data_img);
       $delete_img = $row['image'];
@@ -14,7 +33,7 @@
         unlink($delimagePath);
       }
 
-      $sql_delete = "delete from `slider` where `id`='$sid'";
+      $sql_delete = "delete from `slider` where `id`='$pgid'";
       mysqli_query($conn,$sql_delete);
 
       header('location:admin.php?pg-url=sliders&msg=3');
@@ -35,46 +54,28 @@
             </div>
             <!-- /.card-header -->
             <div class="card-body">
-              <?php
-                if ($pgMsg == 1) {
-              ?>
-                    <div class="alert alert-success alert-dismissible fade show" role="alert">
-                        <i class="icon fas fa-check-circle"></i>
-                        <strong>Success!</strong> Slider Created Successfully.
-
-                        <button type="button" class="close"
-                                data-dismiss="alert" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
-              <?php
-                } elseif ($pgMsg == 2) {
-              ?>
-                    <div class="alert alert-success alert-dismissible fade show" role="alert">
-                        <i class="icon fas fa-check-circle"></i>
-                        <strong>Success!</strong> Slider Updated Successfully.
-                        <button type="button" class="close"
-                                data-dismiss="alert" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
-              <?php    
-                } elseif ($pgMsg == 3) {
-              ?>
-                    <div class="alert alert-success alert-dismissible fade show" role="alert">
-                        <i class="icon fas fa-check-circle"></i>
-                        <strong>Success!</strong> Slider Deleted Successfully.
-                        <button type="button" class="close"
-                                data-dismiss="alert" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
-              <?php
-                }
-              ?>
+              <?php if (isset($_GET['msg']) && in_array($_GET['msg'], ['1','2','4'], true)): ?>
+                  <div class="alert alert-success">
+                      <i class="icon fas fa-check-circle"></i>
+                      <?=['1'=>'Slider created successfully','2'=>'Slider updated successfully','4'=>'Slider cloned successfully.'][$_GET['msg']] ?>
+                    <button type="button" class="close"
+                            data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                  </div>
+              <?php endif; ?>
+              <?php if (isset($_GET['msg']) && in_array($_GET['msg'], ['3'], true)): ?>
+                  <div class="alert alert-danger">
+                      <i class="icon fas fa-check-circle"></i>
+                      <?= ['3'=>'Slider deleted successfully'][$_GET['msg']] ?>
+                      <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                          <span aria-hidden="true">&times;</span>
+                      </button>
+                  </div>
+              <?php endif; ?>
               <!-- /.modal -->
               <div class="modal fade" id="add-slider-modal">
-                <div class="modal-dialog">
+                <div class="modal-dialog modal-lg">
                   <div class="modal-content">
                     <div class="modal-header">
                       <h4 class="modal-title"><span id="add-slider-modal-title">Add Slider</span></h4>
@@ -158,7 +159,7 @@
               </div>
               <!-- /.modal -->              
               <div class="modal fade" id="view-slider-modal">
-                  <div class="modal-dialog">
+                  <div class="modal-dialog modal-lg">
                     <div class="modal-content">
                       <div class="modal-header">
                         <h4 class="modal-title"><span id="view-slider-modal-title"></span></h4>
@@ -210,7 +211,7 @@
               </div>
               <!-- /.modal -->
               <div class="modal fade" id="edit-slider-modal">
-                <div class="modal-dialog">
+                <div class="modal-dialog modal-lg">
                   <div class="modal-content">
                     <div class="modal-header">
                       <h4 class="modal-title"><span id="edit-slider-modal-title"></span></h4>
@@ -359,7 +360,7 @@
                             <i class="fas fa-edit"></i>
                           </a>
                           <!-- Delete -->
-                          <a href="admin.php?pg-url=sliders&slAction=delete&sid=<?php echo $row['id']; ?>"
+                          <a href="admin.php?pg-url=sliders&action=delete&id=<?php echo $row['id']; ?>"
                              class="btn btn-danger btn-sm"
                              title="Delete"
                              onclick="return confirm('Are you sure you want to delete this slider?');">
