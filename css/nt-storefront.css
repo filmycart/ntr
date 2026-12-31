@@ -44,6 +44,21 @@ body.nt-storefront {
   border: 1px solid var(--nt-primary);
   border-radius: 7px;
   padding: 3px 7px;
+  font: 650 14px / 1.4 system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.nt-button-slider { 
+  background: var(--nt-primary);
+  color: white !important;
+  border: 1px solid var(--nt-primary);
+  border-radius: 7px;
+  padding: 3px 7px;
   font: 650 10px / 1.2 system-ui, sans-serif;
   text-decoration: none;
   cursor: pointer;
@@ -133,6 +148,14 @@ body.nt-storefront {
 .nt-hero p { color: #e7f3f2; font-size: clamp(15px, 1.4vw, 21px); margin: 0 0 18px; }
 
 .nt-hero .nt-button {
+  background: white;
+  color: var(--nt-primary-dark) !important; 
+  border-color: white;
+  float:right; 
+  margin:100px 0px 0px 10px;
+}
+
+.nt-button-slider {
   background: white;
   color: var(--nt-primary-dark) !important; 
   border-color: white;

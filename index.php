@@ -45,7 +45,7 @@ include_once __DIR__ . '/header.php';
 
                     <div class="nt-hero-copy">
                         <a
-                            class="nt-button"
+                            class="nt-button-slider"
                             href="product-detail.php?id=3"
                         >
                             SHOP NOW
