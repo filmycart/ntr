@@ -477,6 +477,7 @@
                     <?php endforeach; ?>
                     <hr>
                     <?php
+                        $finalShippingAmount = (!empty($roundedShippingCharge)?$roundedShippingCharge:$sfSelected['amount']);
                         $sfTotals = [
                             'Subtotal' => $sfQuoteData['subtotal'],
                             'Discount' => -$sfQuoteData['discount'],
@@ -486,7 +487,7 @@
                                 - $sfQuoteData['discount']
                                 + $sfQuoteData['tax']
                                 + $sfSelected['amount']
-                                + $roundedShippingCharge,
+                                + $finalShippingAmount,
                         ];
                     ?>
 
