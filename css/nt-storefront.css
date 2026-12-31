@@ -37,7 +37,22 @@ body.nt-storefront {
 .nt-search { display: flex; align-items: center; flex: 1 1 auto; min-width: 0; height: 46px; padding: 3px 4px 3px 13px; gap: 10px; border: 1.5px solid #83bfc2; background: #f7fbfb; border-radius: 9px; color: var(--nt-muted); }
 .nt-search:focus-within { border-color: var(--nt-primary); box-shadow: 0 0 0 3px #087f8220; }
 .nt-search input { width: 100%; min-width: 0; border: 0; outline: none !important; background: transparent; color: var(--nt-ink); font: inherit; }
-.nt-search button, .nt-button { background: var(--nt-primary); color: white !important; border: 1px solid var(--nt-primary); border-radius: 7px; padding: 9px 17px; font: 650 14px/1.4 system-ui, sans-serif; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+
+.nt-search button, .nt-button { 
+  background: var(--nt-primary);
+  color: white !important;
+  border: 1px solid var(--nt-primary);
+  border-radius: 7px;
+  padding: 3px 7px;
+  font: 650 10px / 1.2 system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
 .nt-search button:hover, .nt-button:hover { background: var(--nt-primary-dark); color: white !important; }
 .nt-header-actions { display: flex; align-items: center; gap: 8px; }
 .nt-header-action { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 43px; padding: 8px 12px; border: 1px solid var(--nt-line); border-radius: 8px; color: var(--nt-ink) !important; font-weight: 650; text-decoration: none; white-space: nowrap; }
