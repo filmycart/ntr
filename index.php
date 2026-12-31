@@ -163,13 +163,13 @@ include_once __DIR__ . '/header.php';
     <?php
     $sections = [
         [
-            'title' => "Today's offers",
+            'title' => "Today's Offers",
             'kicker' => '',
             'items' => $ntOffers,
             'sort' => 'offers',
         ],
         [
-            'title' => 'New arrivals',
+            'title' => 'New Arrivals',
             'kicker' => '',
             'items' => $ntNew,
             'sort' => 'new',

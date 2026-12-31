@@ -217,7 +217,7 @@
         </div>
       </details>
       <a href="product.php?sort=offers" class="nt-offer-link"><?= ntIcon('tag') ?> Today's offers</a>
-      <a href="product.php?sort=new">New arrivals</a>
+      <a href="product.php?sort=new">New Arrivals</a>
       <a class="nt-mobile-sell" href="contact.php?subject=seller">Sell with us</a>
     </nav>
   </div>

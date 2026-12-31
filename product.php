@@ -28,7 +28,7 @@ include_once __DIR__.'/header.php';
       <?php foreach ($ntCats as $cat): ?><option value="<?= sfEscape($cat['slug']) ?>" <?= $ntFilters['cat'] === $cat['slug'] ? 'selected' : '' ?>><?= sfEscape($cat['name']) ?></option><?php endforeach; ?>
     </select></div>
     <div><label for="nt-sort">Sort by</label><select id="nt-sort" name="sort">
-      <?php foreach ([''=>'Recommended','new'=>'New arrivals','offers'=>'Offers','low'=>'Price: low to high','high'=>'Price: high to low'] as $value=>$label): ?>
+      <?php foreach ([''=>'Recommended','new'=>'New Arrivals','offers'=>'Offers','low'=>'Price: low to high','high'=>'Price: high to low'] as $value=>$label): ?>
       <option value="<?= sfEscape($value) ?>" <?= $ntFilters['sort'] === $value ? 'selected' : '' ?>><?= sfEscape($label) ?></option><?php endforeach; ?>
     </select></div>
     <div class="nt-filter-search"><label for="nt-query">Search</label><input id="nt-query" name="search_product" value="<?= sfEscape($ntFilters['q']) ?>" maxlength="150" placeholder="Product name"></div>
