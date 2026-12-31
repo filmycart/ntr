@@ -17,6 +17,10 @@
       $pgAction = $_POST['sliderAction'];
   }
 
+  /*print"<pre>";
+  print_r($_POST);
+  exit;*/
+
   if($pgAction === 'create') {
     $sliderTitle = $_POST['sliderTitle'];
     $sliderDesc = $_POST['sliderDesc'];
@@ -38,13 +42,13 @@
     (`title`, `desc`, `image`, `status`, `created_by`, `created_at`)
     VALUES
     ('$sliderTitle', '$sliderDesc', '$sliderImage', '$sliderStatus', $createdBy, NOW())";
-    mysqli_query($conn,$sql_insert);
+    $srid = mysqli_query($conn,$sql_insert);
 
     if ($sql_insert) {
         echo json_encode([
             'status' => 'success',
             'message' => 'Slider Created successfully',
-            'data' => $sql_insert
+            'data' => $srid
         ]);
     } else {
         echo json_encode([
