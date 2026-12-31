@@ -106,6 +106,33 @@
         ]);
     }
     mysqli_stmt_close($stmt);
+  } elseif ($pgAction === 'delete' && $pgid) {
+    $stmt = mysqli_prepare(
+        $conn,
+        "SELECT id, title, `desc`, status, image
+         FROM slider
+         WHERE id = ?"
+    );
+
+    mysqli_stmt_bind_param($stmt, "i", $pgid);
+    mysqli_stmt_execute($stmt);
+
+    $result = mysqli_stmt_get_result($stmt);
+    $row = mysqli_fetch_assoc($result);
+
+    if ($row) {
+        echo json_encode([
+            'status' => 'success',
+            'message' => 'Slider fetched successfully',
+            'data' => $row
+        ]);
+    } else {
+        echo json_encode([
+            'status' => 'error',
+            'message' => 'Slider not found'
+        ]);
+    }
+    mysqli_stmt_close($stmt);
   } elseif($pgAction === 'update' && $pgid) {
     $stmt = mysqli_prepare(
         $conn,
