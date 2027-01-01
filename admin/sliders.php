@@ -1,9 +1,40 @@
-<?php 
+<?php
+  $_SESSION['ecommerce_admin_csrf'] ??= bin2hex(random_bytes(32));
+  $pgMsg = "";
+  if((isset($_GET['msg'])) && (!empty($_GET['msg']))){
+    $pgMsg = $_GET['msg'];
+  }
+
+  $pgid = "";
+  if ((isset($_GET['id'])) && (!empty($_GET['id']))) {
+      $pgid = $_GET['id'];
+  } elseif ((isset($_POST['sliderId'])) && (!empty($_POST['sliderId']))) {
+      $pgid = $_POST['sliderId'];
+  }
+
+  $pgAction = "";
+  if ((isset($_GET['action'])) && (!empty($_GET['action']))) {
+      $pgAction = $_GET['action'];
+  } elseif ((isset($_POST['sliderAction'])) && (!empty($_POST['sliderAction']))) {
+      $pgAction = $_POST['sliderAction'];
+  }
+
+  // Product choices are limited to active products.
+  $productResult = mysqli_query($conn, "SELECT id, name FROM product WHERE status = 1 ORDER BY name, id");
+  $sliderProducts = mysqli_fetch_all($productResult, MYSQLI_ASSOC);
+
+  function sliderProductOptions(array $products): void {
+    foreach ($products as $product) {
+      echo '<option value="' . htmlspecialchars((string) $product['id'], ENT_QUOTES, 'UTF-8') . '">'
+        . htmlspecialchars($product['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</option>';
+    }
+  }
+
   $sql_select = "select * from `slider`";
   $data = mysqli_query($conn,$sql_select);
 
-  if((!empty($pgSlAction)) && (!empty($sid)) && ($pgSlAction == 'delete')){
-      $sql_select_img = "select * from `slider` where `id`='$sid'";
+  if((!empty($pgAction)) && (!empty($pgid)) && ($pgAction == 'delete')){
+      $sql_select_img = "select * from `slider` where `id`='$pgid'";
       $data_img = mysqli_query($conn,$sql_select_img);
       $row = mysqli_fetch_assoc($data_img);
       $delete_img = $row['image'];
@@ -14,7 +45,7 @@
         unlink($delimagePath);
       }
 
-      $sql_delete = "delete from `slider` where `id`='$sid'";
+      $sql_delete = "delete from `slider` where `id`='$pgid'";
       mysqli_query($conn,$sql_delete);
 
       header('location:admin.php?pg-url=sliders&msg=3');
@@ -35,46 +66,28 @@
             </div>
             <!-- /.card-header -->
             <div class="card-body">
-              <?php
-                if ($pgMsg == 1) {
-              ?>
-                    <div class="alert alert-success alert-dismissible fade show" role="alert">
-                        <i class="icon fas fa-check-circle"></i>
-                        <strong>Success!</strong> Slider Created Successfully.
-
-                        <button type="button" class="close"
-                                data-dismiss="alert" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
-              <?php
-                } elseif ($pgMsg == 2) {
-              ?>
-                    <div class="alert alert-success alert-dismissible fade show" role="alert">
-                        <i class="icon fas fa-check-circle"></i>
-                        <strong>Success!</strong> Slider Updated Successfully.
-                        <button type="button" class="close"
-                                data-dismiss="alert" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
-              <?php    
-                } elseif ($pgMsg == 3) {
-              ?>
-                    <div class="alert alert-success alert-dismissible fade show" role="alert">
-                        <i class="icon fas fa-check-circle"></i>
-                        <strong>Success!</strong> Slider Deleted Successfully.
-                        <button type="button" class="close"
-                                data-dismiss="alert" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
-              <?php
-                }
-              ?>
+              <?php if (isset($_GET['msg']) && in_array($_GET['msg'], ['1','2','4'], true)): ?>
+                  <div class="alert alert-success">
+                      <i class="icon fas fa-check-circle"></i>
+                      <?=['1'=>'Slider created successfully','2'=>'Slider updated successfully','4'=>'Slider cloned successfully.'][$_GET['msg']] ?>
+                    <button type="button" class="close"
+                            data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                  </div>
+              <?php endif; ?>
+              <?php if (isset($_GET['msg']) && in_array($_GET['msg'], ['3'], true)): ?>
+                  <div class="alert alert-danger">
+                      <i class="icon fas fa-check-circle"></i>
+                      <?= ['3'=>'Slider deleted successfully'][$_GET['msg']] ?>
+                      <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                          <span aria-hidden="true">&times;</span>
+                      </button>
+                  </div>
+              <?php endif; ?>
               <!-- /.modal -->
               <div class="modal fade" id="add-slider-modal">
-                <div class="modal-dialog">
+                <div class="modal-dialog modal-lg">
                   <div class="modal-content">
                     <div class="modal-header">
                       <h4 class="modal-title"><span id="add-slider-modal-title">Add Slider</span></h4>
@@ -84,6 +97,7 @@
                     </div>                        
                     <div class="modal-body">
                       <form name="frmSlider" id="frmSlider" method="POST" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['ecommerce_admin_csrf'], ENT_QUOTES, 'UTF-8') ?>">
                         <input type="hidden" name="sliderAction" id="sliderAction" value="create">
                         <div class="row">
                             <div class="col-md-6 col-12">
@@ -113,6 +127,20 @@
                                 </div>
                             </div>
                         </div>                                                                                 
+                        <div class="form-group">
+                            <label for="sliderProductId">Product</label>
+                            <select class="form-control" id="sliderProductId" name="sliderProductId">
+                                <option value="">Select a product (optional)</option>
+                                <?php sliderProductOptions($sliderProducts); ?>
+                            </select>
+                            <small class="form-text text-muted">A selected product takes priority over the link below.</small>
+                        </div>
+                        <div class="col-md-12 col-12">
+                            <div class="form-group">
+                                <label for="sliderLink">Link</label>
+                                <input type="text" class="form-control" id="sliderLink" name="sliderLink" maxlength="500" placeholder="https://example.com or product-detail.php?id=1">
+                            </div>
+                        </div>
                         <div class="col-md-6 col-12">
                             <div class="form-group">
                                 <label>Status</label>
@@ -158,7 +186,7 @@
               </div>
               <!-- /.modal -->              
               <div class="modal fade" id="view-slider-modal">
-                  <div class="modal-dialog">
+                  <div class="modal-dialog modal-lg">
                     <div class="modal-content">
                       <div class="modal-header">
                         <h4 class="modal-title"><span id="view-slider-modal-title"></span></h4>
@@ -195,6 +223,14 @@
                                   </div>
                               </div>
                           </div>
+                          <div class="form-group">
+                              <label>Link</label>
+                              <p id="viewSliderLink"></p>
+                          </div>
+                          <div class="form-group">
+                              <label>Product</label>
+                              <p id="viewSliderProduct"></p>
+                          </div>
                           <div class="row">
                             <div class="col-md-12 col-12">
                               <div class="form-group">
@@ -210,7 +246,7 @@
               </div>
               <!-- /.modal -->
               <div class="modal fade" id="edit-slider-modal">
-                <div class="modal-dialog">
+                <div class="modal-dialog modal-lg">
                   <div class="modal-content">
                     <div class="modal-header">
                       <h4 class="modal-title"><span id="edit-slider-modal-title"></span></h4>
@@ -220,7 +256,8 @@
                     </div>                        
                     <div class="modal-body">
                       <form name="frmEditSlider" id="frmEditSlider" method="POST" enctype="multipart/form-data">
-                        <input type="hidden" name="sliderAction" id="sliderAction" value="update">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['ecommerce_admin_csrf'], ENT_QUOTES, 'UTF-8') ?>">
+                        <input type="hidden" name="sliderAction" value="update">
                         <div class="row">
                             <div class="col-md-6 col-12">
                                 <div class="form-group">
@@ -242,6 +279,18 @@
                                     <textarea rows="5" class="form-control" name="editSliderDesc" id="editSliderDesc"></textarea>
                                 </div>
                             </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="editSliderProductId">Product</label>
+                            <select class="form-control" id="editSliderProductId" name="editSliderProductId">
+                                <option value="">Select a product (optional)</option>
+                                <?php sliderProductOptions($sliderProducts); ?>
+                            </select>
+                            <small class="form-text text-muted">A selected product takes priority over the link below.</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="editSliderLink">Link</label>
+                            <input type="text" class="form-control" id="editSliderLink" name="editSliderLink" maxlength="500" placeholder="https://example.com or product-detail.php?id=1">
                         </div>
                         <div class="row">
                             <div class="col-md-6 col-6">
@@ -359,7 +408,7 @@
                             <i class="fas fa-edit"></i>
                           </a>
                           <!-- Delete -->
-                          <a href="admin.php?pg-url=sliders&slAction=delete&sid=<?php echo $row['id']; ?>"
+                          <a href="admin.php?pg-url=sliders&action=delete&id=<?php echo $row['id']; ?>"
                              class="btn btn-danger btn-sm"
                              title="Delete"
                              onclick="return confirm('Are you sure you want to delete this slider?');">
@@ -478,8 +527,10 @@
             success: function (response) {
                 if (response.status === 'success') {
                     $('#viewSliderId').html(response.data.id);
-                    $('#viewSliderTitle').html(response.data.title);
-                    $('#viewSliderDesc').html(response.data.desc);
+                    $('#viewSliderTitle').text(response.data.title);
+                    $('#viewSliderDesc').text(response.data.desc);
+                    $('#viewSliderLink').text(response.data.link_url || '-');
+                    $('#viewSliderProduct').text(response.data.product_name || '-');
                       
                     var viewStatus = '';  
                     if(response.data.status == 1){
@@ -489,7 +540,7 @@
                     }
 
                     $('#viewSliderStatus').html(viewStatus);
-                    $('#view-slider-modal-title').html("View "+response.data.title);
+                    $('#view-slider-modal-title').text("View "+response.data.title);
 
                     // Set current slider image
                     var sliderImage = response.data.image;
@@ -536,8 +587,20 @@
                     $('#editSliderId').val(response.data.id);
                     $('#editSliderTitle').val(response.data.title);
                     $('#editSliderDesc').val(response.data.desc);
+                    $('#editSliderLink').val(response.data.link_url || '');
+                    var productSelect = $('#editSliderProductId');
+                    productSelect.find('option[data-inactive]').remove();
+                    var productId = response.data.product_id == null ? '' : String(response.data.product_id);
+                    if (productId && !productSelect.find('option').filter(function () {
+                        return this.value === productId;
+                    }).length) {
+                        $('<option>').attr('data-inactive', '1').val(productId)
+                            .text((response.data.product_name || 'Unavailable product') + ' (inactive — clear or replace)')
+                            .appendTo(productSelect);
+                    }
+                    productSelect.val(productId);
 
-                    $('#edit-slider-modal-title').html(" "+response.data.title);
+                    $('#edit-slider-modal-title').text(" "+response.data.title);
 
                     console.log("response",response);
 
@@ -580,50 +643,17 @@
         });
     }
 
-    function addSlider(sAction) {
-
-        var formData = new FormData(form);
-        var submitBtn = $('#btnAddSubmit');
-
-        //Disabled inputs are excluded from FormData
-        formData.set('sliderTitle', $('#sliderTitle').val());
-        formData.set('sliderDesc', $('#sliderDesc').val());
-        formData.set('sliderStatus', $('#sliderStatus').val());
-        formData.set('sliderFile', $('#sliderFile').val());
-
-        $.ajax({
-          url: 'slider-src.php',
-          type: 'POST',
-          data: formData,
-          dataType: 'json',
-          processData: false,
-          contentType: false,
-          beforeSend: function () {
-              submitBtn.prop('disabled', true)
-                       .text('Updating...');
-          },
-          success: function (response) {
-              if (response.status === 'success') {
-                  $('#add-slider-modal').modal('hide');
-
-                  window.location.href =
-                      'admin.php?pg-url=sliders&msg=1';
-
-              } else {
-                  alert(response.message || 'Update failed');
-              }
-          },
-          complete: function () {
-              submitBtn.prop('disabled', false)
-                       .text('Submit');
-          }
-      });
+    function addSlider() {
+        document.getElementById('frmSlider').reset();
+        $('#frmSlider').validate().resetForm();
+        $('#frmSlider .custom-file-label').text('Choose image');
     }
 
     $(document).ready(function () {
         // Initialize validation once
         $('#frmSlider').validate({
             rules: {
+                sliderLink: { maxlength: 500 },
                 sliderTitle: {
                     required: true,
                     minlength: 3,
@@ -680,8 +710,8 @@
                 var formData = new FormData(form);
                 var submitBtn = $('#btnSubmit');
 
-                //Disabled inputs are excluded from FormData
-                formData.set('sliderId', $('#sliderId').val());
+                // The create form already includes sliderAction and sliderLink.
+                var sliderAction = $(form).find('[name="sliderAction"]').val();
 
                 $.ajax({
                     url: 'slider-src.php',
@@ -693,17 +723,28 @@
                     beforeSend: function () {
                         submitBtn.prop('disabled', true)
                                  .text('Updating...');
-                    },
+                   },
                     success: function (response) {
+                      console.log("response",response);
                         if (response.status === 'success') {
+
                             $('#edit-slider-modal').modal('hide');
 
-                            window.location.href =
-                                'admin.php?pg-url=sliders&msg=2';
+                            console.log("sliderAction",sliderAction);
 
+                            if(sliderAction == "create"){
+                              console.log("here1");
+                              window.location.href = 'admin.php?pg-url=sliders&msg=1';
+                            } else{
+                              console.log("here2");
+                              window.location.href = 'admin.php?pg-url=sliders&msg=2';
+                            }
                         } else {
                             alert(response.message || 'Update failed');
                         }
+                    },
+                    error: function (xhr) {
+                        alert(xhr.responseJSON?.message || 'Unable to save slider.');
                     },
                     complete: function () {
                         submitBtn.prop('disabled', false)
@@ -717,6 +758,7 @@
         // Initialize validation once
         $('#frmEditSlider').validate({
             rules: {
+                editSliderLink: { maxlength: 500 },
                 editSliderTitle: {
                     required: true,
                     minlength: 3,
@@ -771,9 +813,9 @@
                 }
 
                 var formData = new FormData(form);
-                var submitBtn = $('#btnSubmit');
+                var submitBtn = $(form).find('[type="submit"]');
 
-                //Disabled inputs are excluded from FormData
+                // Disabled inputs are excluded from FormData.
                 formData.set('sliderId', $('#editSliderId').val());
 
                 $.ajax({
@@ -797,6 +839,9 @@
                         } else {
                             alert(response.message || 'Update failed');
                         }
+                    },
+                    error: function (xhr) {
+                        alert(xhr.responseJSON?.message || 'Unable to save slider.');
                     },
                     complete: function () {
                         submitBtn.prop('disabled', false)

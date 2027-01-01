@@ -41,15 +41,15 @@ function ntCatalog(mysqli $db, array $filters, int $limit = 12, int $offset = 0)
     }
     $offers = ($filters['sort'] ?? '') === 'offers';
     $variantWhere = 'v.status=1 AND v.stock>0';
-    if ($offers) $variantWhere .= ' AND v.sale_price IS NOT NULL AND v.sale_price<v.price';
+    if ($offers) $variantWhere .= ' AND o.id IS NOT NULL';
     $order = [
         'low'=>'vdata.min_price ASC,p.id DESC', 'high'=>'vdata.min_price DESC,p.id DESC',
         'new'=>'p.id DESC', 'offers'=>'p.id DESC'
     ][$filters['sort'] ?? ''] ?? 'p.id DESC';
     $from = " FROM product p JOIN (
-        SELECT v.product_id, MIN(COALESCE(v.sale_price,v.price)) AS min_price,
-            COUNT(*) AS variant_count, MIN(v.id) AS variant_id, MAX(v.stock) AS max_stock
-        FROM product_variants v WHERE $variantWhere GROUP BY v.product_id
+        SELECT v.product_id, MIN(COALESCE(o.offer_price,v.sale_price,v.price)) AS min_price,
+            COUNT(*) AS variant_count, MIN(v.id) AS variant_id, MAX(v.stock) AS max_stock, MAX(o.id IS NOT NULL) AS has_offer
+        FROM product_variants v ".sfOfferJoin()." WHERE $variantWhere GROUP BY v.product_id
     ) vdata ON vdata.product_id=p.id WHERE ".implode(' AND ', $where);
     $count = sfOne($db, 'SELECT COUNT(*) AS total'.$from, $args);
     $limit = max(1, min(48, $limit));
@@ -68,6 +68,7 @@ function ntProductCard(array $p): void {
       <a class="nt-product-image" href="<?= sfEscape($url) ?>"><img src="<?= sfEscape($image) ?>" alt="<?= sfEscape($p['name']) ?>" loading="lazy"></a>
       <div class="nt-product-body">
         <a class="nt-product-name" href="<?= sfEscape($url) ?>"><?= sfEscape($p['name']) ?></a>
+        <?php if (!empty($p['has_offer'])): ?><span class="nt-kicker">Today's offer</span><?php endif; ?>
         <?php if (!empty($p['one_line_title'])): ?><p class="nt-product-note"><?= sfEscape($p['one_line_title']) ?></p><?php endif; ?>
         <p class="nt-price"><?= (int)$p['variant_count'] > 1 ? 'From ' : '' ?><?= sfEscape(sfMoney(sfMinor($p['min_price']))) ?></p>
         <?php if ((int)$p['variant_count'] === 1): ?>

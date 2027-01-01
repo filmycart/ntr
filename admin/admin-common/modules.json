@@ -1943,7 +1943,7 @@
       "comment",
       "status"
     ]
-  },  
+  },
   "product_reviews": {
     "title": "Product Reviews",
     "group": "Reviews",
@@ -2579,6 +2579,54 @@
       "message",
       "context",
       "request_id"
+    ]
+  },
+  "today_offers": {
+    "title": "Today's Offers",
+    "group": "Marketing",
+    "mode": "crud",
+    "fields": {
+      "title": {
+        "type": "string",
+        "required": true,
+        "label": "Offer title",
+        "max": 150
+      },
+      "variant_id": {
+        "type": "i",
+        "required": true,
+        "label": "Product variant ID",
+        "ref": "product_variants"
+      },
+      "offer_price": {
+        "type": "m",
+        "required": true,
+        "label": "Offer price (INR)"
+      },
+      "start_date": {
+        "type": "date",
+        "required": true,
+        "label": "Start date (IST)"
+      },
+      "end_date": {
+        "type": "date",
+        "required": true,
+        "label": "End date (IST)"
+      },
+      "status": {
+        "type": "b",
+        "required": true,
+        "label": "Status"
+      }
+    },
+    "unique": [],
+    "checks": [],
+    "list": [
+      "title",
+      "variant_id",
+      "offer_price",
+      "start_date",
+      "end_date"
     ]
   }
 }

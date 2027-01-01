@@ -11,7 +11,7 @@
 }
 body.nt-storefront {
   margin: 0;
-  background: var(--nt-bg);
+  /*background: var(--nt-bg);*/
   color: var(--nt-ink);
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 15px;
@@ -37,7 +37,37 @@ body.nt-storefront {
 .nt-search { display: flex; align-items: center; flex: 1 1 auto; min-width: 0; height: 46px; padding: 3px 4px 3px 13px; gap: 10px; border: 1.5px solid #83bfc2; background: #f7fbfb; border-radius: 9px; color: var(--nt-muted); }
 .nt-search:focus-within { border-color: var(--nt-primary); box-shadow: 0 0 0 3px #087f8220; }
 .nt-search input { width: 100%; min-width: 0; border: 0; outline: none !important; background: transparent; color: var(--nt-ink); font: inherit; }
-.nt-search button, .nt-button { background: var(--nt-primary); color: white !important; border: 1px solid var(--nt-primary); border-radius: 7px; padding: 9px 17px; font: 650 14px/1.4 system-ui, sans-serif; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+
+.nt-search button, .nt-button { 
+  background: var(--nt-primary);
+  color: white !important;
+  border: 1px solid var(--nt-primary);
+  border-radius: 7px;
+  padding: 3px 7px;
+  font: 650 14px / 1.4 system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.nt-button-slider { 
+  background: var(--nt-primary);
+  color: white !important;
+  border: 1px solid var(--nt-primary);
+  border-radius: 7px;
+  padding: 3px 7px;
+  font: 650 10px / 1.2 system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
 .nt-search button:hover, .nt-button:hover { background: var(--nt-primary-dark); color: white !important; }
 .nt-header-actions { display: flex; align-items: center; gap: 8px; }
 .nt-header-action { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 43px; padding: 8px 12px; border: 1px solid var(--nt-line); border-radius: 8px; color: var(--nt-ink) !important; font-weight: 650; text-decoration: none; white-space: nowrap; }
@@ -71,17 +101,80 @@ body.nt-storefront {
 .nt-location-dialog input { width: 100%; margin-bottom: 14px; }
 .nt-home, .nt-catalog { padding-block: 20px 42px; }
 .nt-hero { position: relative; overflow: hidden; border-radius: 14px; background: #104d54; color: white; }
-.nt-hero-slide { position: relative; min-height: clamp(260px, 29vw, 430px); display: flex; align-items: center; overflow: hidden; }
+/*.nt-hero-slide { position: relative; min-height: clamp(260px, 29vw, 430px); display: flex; align-items: center; overflow: hidden; }*/
+.nt-hero-slide {
+  position: relative;
+  min-height: clamp(198px, 8.7vw, 129px);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
 .nt-hero-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .nt-hero-slide:has(.nt-hero-image)::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg,#0b303cdd 0%,#0b303ca8 32%,transparent 75%); pointer-events: none; }
-.nt-hero-copy { position: relative; z-index: 1; padding: clamp(24px, 5vw, 75px); width: min(620px, 60%); }
+/*.nt-hero-copy { position: relative; z-index: 1; padding: clamp(24px, 5vw, 75px); width: min(620px, 60%); }*/
+
+/*.nt-hero-copy {
+  position: relative;
+  z-index: 1;
+  padding: clamp(8px, 1.5vw, 22.5px);
+  width: 100%;
+}*/
+
+.nt-hero-copy { 
+  position: relative;
+  z-index: 1;
+  /*padding: clamp(8px, 1.5vw, 22.5px);*/
+  padding:75px 75px 85px 15px;
+  width: 100%;
+  float: left;
+  cursor: pointer;
+}
+
+.nt-hero h1 {
+  color: white;
+  font-size: clamp(16px, 2vw, 30px);
+  line-height: 1.08;
+  margin: 4px 0;
+}
+
+.nt-hero p {
+  color: #e7f3f2;
+  font-size: clamp(11px, 1vw, 15px);
+  margin: 0 0 5px;
+}
+
 .nt-eyebrow, .nt-kicker { display: block; font-size: 11px; letter-spacing: .14em; font-weight: 750; }
 .nt-eyebrow { color: #b6e9e3; }
 .nt-hero h1 { color: white; font-size: clamp(30px, 4.1vw, 64px); line-height: 1.08; letter-spacing: -.045em; font-weight: 750; margin: 10px 0; overflow-wrap: anywhere; }
 .nt-hero p { color: #e7f3f2; font-size: clamp(15px, 1.4vw, 21px); margin: 0 0 18px; }
-.nt-hero .nt-button { background: white; color: var(--nt-primary-dark) !important; border-color: white; }
+
+.nt-hero .nt-button {
+  background: white;
+  color: var(--nt-primary-dark) !important; 
+  border-color: white;
+  float:right; 
+  margin:100px 0px 0px 10px;
+}
+
+.nt-button-slider {
+  background: white;
+  color: var(--nt-primary-dark) !important; 
+  border-color: white;
+  float:right; 
+  margin:100px 0px 0px 10px;
+}
+
 .nt-hero .nt-button:hover { background: #d8f0ed; }
-.nt-hero-controls { position: absolute; z-index: 2; right: 16px; bottom: 14px; display: flex; gap: 8px; align-items: center; }
+/*.nt-hero-controls { position: absolute; z-index: 2; right: 16px; bottom: 14px; display: flex; gap: 8px; align-items: center; }*/
+.nt-hero-controls { 
+  position: absolute; 
+  z-index: 2; 
+  left: 12px; 
+  bottom: 12px; 
+  display: flex;
+  gap: 8px; 
+  align-items: center; 
+}
 .nt-hero-controls button { border: 1px solid #ffffff90; color: white; background: #15373b88; border-radius: 6px; min-width: 32px; height: 32px; cursor: pointer; font-size: 19px; }
 .nt-hero-dots { display: flex; gap: 4px; }
 .nt-hero-dots button { min-width: 12px; width: 12px; height: 12px; padding: 0; border-radius: 20px; background: #ffffff80; }
@@ -280,14 +373,19 @@ body.nt-storefront {
 @media (min-width: 992px) {
   .nt-commerce aside > .border { position: sticky; top: 145px; }
 }
-@media (max-width: 767px) {
-  .nt-storefront .nt-commerce { padding: 13px; }
-  .nt-commerce .float-right { float: none !important; display: inline-block; margin-left: 5px; }
-  .nt-commerce .form-inline { gap: 7px; }
-  .nt-commerce .form-inline .form-control { flex: 1; width: auto; min-width: 0; }
-  .nt-commerce .btn-dark { min-height: 42px; }
-}
+
 .nt-hero-dots button { position: relative; min-width: 26px; width: 26px; height: 32px; border: 0; background: transparent; }
 .nt-hero-dots button::after { content: ''; position: absolute; width: 9px; height: 9px; left: 50%; top: 50%; transform: translate(-50%,-50%); border-radius: 10px; background: #ffffff80; }
 .nt-hero-dots button[aria-current=true] { width: 26px; background: transparent; }
 .nt-hero-dots button[aria-current=true]::after { width: 22px; background: white; }
+
+/* The banner link covers the slide image. */
+.nt-hero-slide .nt-slide-link {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.nt-hero-slide .nt-slide-link:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -4px;
+}

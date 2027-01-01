@@ -1,0 +1,957 @@
+{
+  "info": {
+    "_postman_id": "0cd11cc3-2217-4560-bde4-3ddfd6604fc9",
+    "name": "Shiprocket API – Ecommerce Integration",
+    "description": "Custom Postman collection based on Shiprocket API v1. Set apiEmail and apiPassword to dedicated API-user credentials, then send Generate token. Set pickupLocation to an existing location. Writes are disabled until enableWrites is true. Replace sample order details before creating an order. Requests target your live account and may charge your wallet. Do not export credentials or tokens. Do not run the whole collection blindly. See https://apidocs.shiprocket.in/guides/order-lifecycle/",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "27834069"
+  },
+  "item": [
+    {
+      "name": "01 Authentication",
+      "item": [
+        {
+          "name": "Generate token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let data = {};",
+                  "try { data = pm.response.json(); } catch (_) {}",
+                  "pm.test('Token returned', () => {",
+                  "  pm.expect(pm.response.code).to.equal(200);",
+                  "  pm.expect(data.token).to.be.a('string').and.not.empty;",
+                  "});",
+                  "if (pm.response.code === 200 && typeof data.token === 'string' && data.token) {",
+                  "  pm.collectionVariables.set('token', data.token);",
+                  "} else { pm.collectionVariables.unset('token'); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{apiEmail}}\",\n  \"password\": \"{{apiPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Create a dedicated API user in Shiprocket Settings → API. This saves the token in collection variables.\n\nReference: https://apidocs.shiprocket.in/api/v1/ops/generateAuthToken/"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 Quotes and account",
+      "item": [
+        {
+          "name": "Check serviceability and rates",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/courier/serviceability/?pickup_postcode={{pickupPincode}}&delivery_postcode={{deliveryPincode}}&weight={{weight}}&cod={{cod}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courier",
+                "serviceability",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "pickup_postcode",
+                  "value": "{{pickupPincode}}"
+                },
+                {
+                  "key": "delivery_postcode",
+                  "value": "{{deliveryPincode}}"
+                },
+                {
+                  "key": "weight",
+                  "value": "{{weight}}"
+                },
+                {
+                  "key": "cod",
+                  "value": "{{cod}}"
+                }
+              ]
+            },
+            "description": "Read available_courier_companies for rates and courier IDs. Weight is in kg; cod is 1 for COD and 0 for prepaid.\n\nReference: https://apidocs.shiprocket.in/api/v1/ops/checkServiceability/"
+          },
+          "response": []
+        },
+        {
+          "name": "List pickup locations",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/settings/company/pickup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "settings",
+                "company",
+                "pickup"
+              ]
+            },
+            "description": "Reference: https://apidocs.shiprocket.in/api/v1/ops/listPickupLocations/"
+          },
+          "response": []
+        },
+        {
+          "name": "Wallet balance",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/account/details/wallet-balance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "account",
+                "details",
+                "wallet-balance"
+              ]
+            },
+            "description": "Reference: https://apidocs.shiprocket.in/api/v1/ops/getWalletBalance/"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 Orders",
+      "item": [
+        {
+          "name": "Create custom order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let d = {};",
+                  "try { d = pm.response.json(); } catch (_) {}",
+                  "pm.test('Order created', () => {",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "  pm.expect(d.status_code).to.equal(1);",
+                  "  pm.expect(d.order_id).to.exist;",
+                  "  pm.expect(d.shipment_id).to.exist;",
+                  "});",
+                  "if (pm.response.code < 300 && d.status_code === 1) {",
+                  "  if (d.order_id) pm.collectionVariables.set('shiprocketOrderId', String(d.order_id));",
+                  "  if (d.shipment_id) pm.collectionVariables.set('shipmentId', String(d.shipment_id));",
+                  "  if (d.awb_code) pm.collectionVariables.set('awbCode', String(d.awb_code));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('orderDate')) {",
+                  "  const now = new Date();",
+                  "  const date = [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');",
+                  "  pm.collectionVariables.set('orderDate', date);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": \"{{orderReference}}\",\n  \"order_date\": \"{{orderDate}}\",\n  \"pickup_location\": \"{{pickupLocation}}\",\n  \"billing_customer_name\": \"Test\",\n  \"billing_last_name\": \"Customer\",\n  \"billing_address\": \"12 Example Road\",\n  \"billing_city\": \"Chennai\",\n  \"billing_state\": \"Tamil Nadu\",\n  \"billing_country\": \"India\",\n  \"billing_pincode\": \"{{deliveryPincode}}\",\n  \"billing_email\": \"test@example.com\",\n  \"billing_phone\": \"9999999999\",\n  \"shipping_is_billing\": true,\n  \"order_items\": [\n    {\n      \"name\": \"Sample Grocery\",\n      \"sku\": \"DEMO-001\",\n      \"units\": 1,\n      \"selling_price\": 199\n    }\n  ],\n  \"payment_method\": \"Prepaid\",\n  \"sub_total\": 199,\n  \"length\": 20,\n  \"breadth\": 15,\n  \"height\": 10,\n  \"weight\": {{weight}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders/create/adhoc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "create",
+                "adhoc"
+              ]
+            },
+            "description": "Replace all sample customer and package details. Set orderDate to YYYY-MM-DD and pickupLocation to an existing location. Use a unique orderReference. Account settings may auto-assign an AWB and charge the wallet.\n\nReference: https://apidocs.shiprocket.in/api/v1/ops/createOrder/"
+          },
+          "response": []
+        },
+        {
+          "name": "List orders",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            },
+            "description": "Reference: https://apidocs.shiprocket.in/api/v1/ops/listOrders/"
+          },
+          "response": []
+        },
+        {
+          "name": "Get order",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/show/{{shiprocketOrderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "show",
+                "{{shiprocketOrderId}}"
+              ]
+            },
+            "description": "Reference: https://apidocs.shiprocket.in/api/v1/ops/getOrder/"
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel order",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ids\": [\n    {{shiprocketOrderId}}\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "cancel"
+              ]
+            },
+            "description": "Cancels the live order where eligible.\n\nReference: https://apidocs.shiprocket.in/api/v1/ops/cancelOrders/"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 Shipment",
+      "item": [
+        {
+          "name": "Get shipment",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/shipments/{{shipmentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "shipments",
+                "{{shipmentId}}"
+              ]
+            },
+            "description": "Reference: https://apidocs.shiprocket.in/api/v1/ops/getShipment/"
+          },
+          "response": []
+        },
+        {
+          "name": "Assign courier and AWB",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let d = {};",
+                  "try { d = pm.response.json(); } catch (_) {}",
+                  "pm.test('AWB assigned', () => pm.expect(d.awb_assign_status).to.equal(1));",
+                  "if (d.awb_assign_status === 1 && d.response?.data?.awb_code) {",
+                  "  pm.collectionVariables.set('awbCode', String(d.response.data.awb_code));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shipment_id\": {{shipmentId}},\n  \"courier_id\": {{courierId}},\n  \"is_return\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/courier/assign/awb",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courier",
+                "assign",
+                "awb"
+              ]
+            },
+            "description": "Set courierId from the quote first. Check the shipment for an existing AWB before assigning. This can charge your wallet. To let Shiprocket choose, remove courier_id from the body.\n\nReference: https://apidocs.shiprocket.in/api/v1/ops/assignAwb/"
+          },
+          "response": []
+        },
+        {
+          "name": "Request pickup",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let d = {};",
+                  "try { d = pm.response.json(); } catch (_) {}",
+                  "pm.test('Pickup scheduled', () => pm.expect(d.pickup_status).to.equal(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shipment_id\": [\n    {{shipmentId}}\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/courier/generate/pickup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courier",
+                "generate",
+                "pickup"
+              ]
+            },
+            "description": "Requires an assigned AWB. For applicable high-value shipments, provide required e-way bill details per the pickup reference.\n\nReference: https://apidocs.shiprocket.in/api/v1/ops/requestPickup/"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 Documents",
+      "item": [
+        {
+          "name": "Generate label",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shipment_id\": [\n    {{shipmentId}}\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/courier/generate/label",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courier",
+                "generate",
+                "label"
+              ]
+            },
+            "description": "Requires an assigned AWB. Check label_created and label_url.\n\nReference: https://apidocs.shiprocket.in/api/v1/ops/generateLabel/"
+          },
+          "response": []
+        },
+        {
+          "name": "Generate invoice",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ids\": [\n    {{shiprocketOrderId}}\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders/print/invoice",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                "print",
+                "invoice"
+              ]
+            },
+            "description": "Reference: https://apidocs.shiprocket.in/api/v1/ops/generateInvoice/"
+          },
+          "response": []
+        },
+        {
+          "name": "Generate manifest",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shipment_id\": [\n    {{shipmentId}}\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/manifests/generate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "manifests",
+                "generate"
+              ]
+            },
+            "description": "Requires AWB assignment and pickup request. Check manifest_url.\n\nReference: https://apidocs.shiprocket.in/api/v1/ops/createManifest/"
+          },
+          "response": []
+        },
+        {
+          "name": "Print manifest",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_ids\": [\n    {{shiprocketOrderId}}\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/manifests/print",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "manifests",
+                "print"
+              ]
+            },
+            "description": "Reference: https://apidocs.shiprocket.in/api/v1/ops/printManifest/"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06 Tracking",
+      "item": [
+        {
+          "name": "Track by AWB",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/courier/track/awb/{{awbCode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courier",
+                "track",
+                "awb",
+                "{{awbCode}}"
+              ]
+            },
+            "description": "Check tracking_data.track_status and any error in the response.\n\nReference: https://apidocs.shiprocket.in/api/v1/ops/trackAwb/"
+          },
+          "response": []
+        },
+        {
+          "name": "Track by shipment ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/courier/track/shipment/{{shipmentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courier",
+                "track",
+                "shipment",
+                "{{shipmentId}}"
+              ]
+            },
+            "description": "Reference: https://apidocs.shiprocket.in/api/v1/ops/trackShipment/"
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const login = pm.info.requestName === 'Generate token';",
+          "if (!login && !pm.collectionVariables.get('token')) {",
+          "  console.warn('Run Generate token first.');",
+          "  pm.execution.skipRequest();",
+          "}",
+          "if (!login && pm.request.method !== 'GET' && pm.collectionVariables.get('enableWrites') !== 'true') {",
+          "  console.warn('Live write disabled. Set enableWrites to true to run this request.');",
+          "  pm.execution.skipRequest();",
+          "}",
+          "const required = {",
+          "  'Create custom order': ['pickupLocation', 'orderReference', 'weight'],",
+          "  'Get order': ['shiprocketOrderId'], 'Cancel order': ['shiprocketOrderId'],",
+          "  'Get shipment': ['shipmentId'], 'Assign courier and AWB': ['shipmentId', 'courierId'],",
+          "  'Request pickup': ['shipmentId'], 'Generate label': ['shipmentId'],",
+          "  'Generate invoice': ['shiprocketOrderId'], 'Generate manifest': ['shipmentId'],",
+          "  'Print manifest': ['shiprocketOrderId'], 'Track by AWB': ['awbCode'],",
+          "  'Track by shipment ID': ['shipmentId'], 'Generate token': ['apiEmail', 'apiPassword']",
+          "}[pm.info.requestName] || [];",
+          "if (required.some(k => !pm.collectionVariables.get(k))) {",
+          "  console.warn('Set required collection variables:', required);",
+          "  pm.execution.skipRequest();",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://apiv2.shiprocket.in/v1/external",
+      "type": "string"
+    },
+    {
+      "key": "apiEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "apiPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "enableWrites",
+      "value": "false",
+      "type": "string"
+    },
+    {
+      "key": "pickupLocation",
+      "value": "Primary",
+      "type": "string"
+    },
+    {
+      "key": "pickupPincode",
+      "value": "560001",
+      "type": "string"
+    },
+    {
+      "key": "deliveryPincode",
+      "value": "600001",
+      "type": "string"
+    },
+    {
+      "key": "weight",
+      "value": "0.5",
+      "type": "string"
+    },
+    {
+      "key": "cod",
+      "value": "0",
+      "type": "string"
+    },
+    {
+      "key": "orderReference",
+      "value": "NTR-TEST-1001",
+      "type": "string"
+    },
+    {
+      "key": "orderDate",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "shiprocketOrderId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "shipmentId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "courierId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "awbCode",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

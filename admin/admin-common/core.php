@@ -110,6 +110,7 @@ function amCan(array $user,string $module,string $action): bool {
     return $user['super'] || in_array($module.'.'.$action,$user['permissions'],true);
 }
 function amRequire(array $user,string $module,string $action): void {
+    if ($module==='today_offers' && !amCan($user,$module,$action)) throw new RuntimeException('Permission denied',403);
     //if (!amCan($user,$module,$action)) throw new RuntimeException('Permission denied',403);
 }
 function amActions(array $cfg): array {
@@ -198,6 +199,13 @@ function amBusiness(mysqli $conn,string $module,array $v,?array $old): void {
     foreach(['link_url','url','canonical_url','target_url'] as $key) if(isset($v[$key]) && !amSafeUrl($v[$key])) throw new InvalidArgumentException('Invalid URL: '.$key);
     if(isset($v['image']) && !amSafeUrl($v['image']) && !preg_match('#^[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*/?[a-zA-Z0-9_-]*\.(?:jpg|jpeg|png|webp|gif)$#iD',$v['image'])) throw new InvalidArgumentException('Use a valid image URL or relative image path');
     if($module==='url_redirects' && (!str_starts_with($v['source_path'],'/') || !amSafeUrl($v['source_path']) || $v['source_path']===$v['target_url'])) throw new InvalidArgumentException('Invalid or self-referencing redirect');
+    if($module==='today_offers') {
+        if ((float)$v['offer_price']<=0 || $v['end_date']<$v['start_date'])
+            throw new InvalidArgumentException('Enter a positive price and a valid date range');
+        $variant=amOne($conn,'SELECT price,sale_price FROM product_variants WHERE id=? FOR UPDATE',[$v['variant_id']]);
+        if (!$variant || (float)$v['offer_price'] >= (float)($variant['sale_price'] ?? $variant['price']))
+            throw new InvalidArgumentException('Offer price must be below the current variant price');
+    }
     if($module==='payment_methods' && isset($v['max_amount']) && (float)$v['max_amount']<(float)$v['min_amount']) throw new InvalidArgumentException('Maximum amount must be at least minimum amount');
     if(in_array($module,['coupons','discount_rules'],true) && ((float)$v['discount_value']<=0 || ($v['discount_type']==='percentage' && (float)$v['discount_value']>100) || $v['end_date']<$v['start_date'])) throw new InvalidArgumentException('Check discount value and date range');
     if($module==='shipping_rates' && isset($v['max_weight']) && (float)$v['max_weight']<(float)$v['min_weight']) throw new InvalidArgumentException('Invalid weight range');
