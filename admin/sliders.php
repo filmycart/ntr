@@ -1,4 +1,5 @@
 <?php
+  $_SESSION['ecommerce_admin_csrf'] ??= bin2hex(random_bytes(32));
   $pgMsg = "";
   if((isset($_GET['msg'])) && (!empty($_GET['msg']))){
     $pgMsg = $_GET['msg'];
@@ -85,6 +86,7 @@
                     </div>                        
                     <div class="modal-body">
                       <form name="frmSlider" id="frmSlider" method="POST" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['ecommerce_admin_csrf'], ENT_QUOTES, 'UTF-8') ?>">
                         <input type="hidden" name="sliderAction" id="sliderAction" value="create">
                         <div class="row">
                             <div class="col-md-6 col-12">
@@ -114,6 +116,12 @@
                                 </div>
                             </div>
                         </div>                                                                                 
+                        <div class="col-md-12 col-12">
+                            <div class="form-group">
+                                <label for="sliderLink">Link</label>
+                                <input type="text" class="form-control" id="sliderLink" name="sliderLink" maxlength="500" placeholder="https://example.com or product-detail.php?id=1">
+                            </div>
+                        </div>
                         <div class="col-md-6 col-12">
                             <div class="form-group">
                                 <label>Status</label>
@@ -196,6 +204,10 @@
                                   </div>
                               </div>
                           </div>
+                          <div class="form-group">
+                              <label>Link</label>
+                              <p id="viewSliderLink"></p>
+                          </div>
                           <div class="row">
                             <div class="col-md-12 col-12">
                               <div class="form-group">
@@ -221,7 +233,8 @@
                     </div>                        
                     <div class="modal-body">
                       <form name="frmEditSlider" id="frmEditSlider" method="POST" enctype="multipart/form-data">
-                        <input type="hidden" name="sliderAction" id="sliderAction" value="update">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['ecommerce_admin_csrf'], ENT_QUOTES, 'UTF-8') ?>">
+                        <input type="hidden" name="sliderAction" value="update">
                         <div class="row">
                             <div class="col-md-6 col-12">
                                 <div class="form-group">
@@ -243,6 +256,10 @@
                                     <textarea rows="5" class="form-control" name="editSliderDesc" id="editSliderDesc"></textarea>
                                 </div>
                             </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="editSliderLink">Link</label>
+                            <input type="text" class="form-control" id="editSliderLink" name="editSliderLink" maxlength="500" placeholder="https://example.com or product-detail.php?id=1">
                         </div>
                         <div class="row">
                             <div class="col-md-6 col-6">
@@ -479,8 +496,9 @@
             success: function (response) {
                 if (response.status === 'success') {
                     $('#viewSliderId').html(response.data.id);
-                    $('#viewSliderTitle').html(response.data.title);
-                    $('#viewSliderDesc').html(response.data.desc);
+                    $('#viewSliderTitle').text(response.data.title);
+                    $('#viewSliderDesc').text(response.data.desc);
+                    $('#viewSliderLink').text(response.data.link_url || '-');
                       
                     var viewStatus = '';  
                     if(response.data.status == 1){
@@ -490,7 +508,7 @@
                     }
 
                     $('#viewSliderStatus').html(viewStatus);
-                    $('#view-slider-modal-title').html("View "+response.data.title);
+                    $('#view-slider-modal-title').text("View "+response.data.title);
 
                     // Set current slider image
                     var sliderImage = response.data.image;
@@ -537,8 +555,9 @@
                     $('#editSliderId').val(response.data.id);
                     $('#editSliderTitle').val(response.data.title);
                     $('#editSliderDesc').val(response.data.desc);
+                    $('#editSliderLink').val(response.data.link_url || '');
 
-                    $('#edit-slider-modal-title').html(" "+response.data.title);
+                    $('#edit-slider-modal-title').text(" "+response.data.title);
 
                     console.log("response",response);
 
@@ -581,50 +600,17 @@
         });
     }
 
-    function addSlider(sAction) {
-
-        var formData = new FormData(form);
-        var submitBtn = $('#btnAddSubmit');
-
-        //Disabled inputs are excluded from FormData
-        formData.set('sliderTitle', $('#sliderTitle').val());
-        formData.set('sliderDesc', $('#sliderDesc').val());
-        formData.set('sliderStatus', $('#sliderStatus').val());
-        formData.set('sliderFile', $('#sliderFile').val());
-
-        $.ajax({
-          url: 'slider-src.php',
-          type: 'POST',
-          data: formData,
-          dataType: 'json',
-          processData: false,
-          contentType: false,
-          beforeSend: function () {
-              submitBtn.prop('disabled', true)
-                       .text('Updating...');
-          },
-          success: function (response) {
-              if (response.status === 'success') {
-                  $('#add-slider-modal').modal('hide');
-
-                  window.location.href =
-                      'admin.php?pg-url=sliders&msg=1';
-
-              } else {
-                  alert(response.message || 'Update failed');
-              }
-          },
-          complete: function () {
-              submitBtn.prop('disabled', false)
-                       .text('Submit');
-          }
-      });
+    function addSlider() {
+        document.getElementById('frmSlider').reset();
+        $('#frmSlider').validate().resetForm();
+        $('#frmSlider .custom-file-label').text('Choose image');
     }
 
     $(document).ready(function () {
         // Initialize validation once
         $('#frmSlider').validate({
             rules: {
+                sliderLink: { maxlength: 500 },
                 sliderTitle: {
                     required: true,
                     minlength: 3,
@@ -681,12 +667,8 @@
                 var formData = new FormData(form);
                 var submitBtn = $('#btnSubmit');
 
-                //Disabled inputs are excluded from FormData
-                if(sliderAction != "create"){  
-                  formData.set('sliderId', $('#sliderId').val());
-                }
-
-                var sliderAction = $('#sliderAction').val();
+                // The create form already includes sliderAction and sliderLink.
+                var sliderAction = $(form).find('[name="sliderAction"]').val();
 
                 $.ajax({
                     url: 'slider-src.php',
@@ -718,6 +700,9 @@
                             alert(response.message || 'Update failed');
                         }
                     },
+                    error: function (xhr) {
+                        alert(xhr.responseJSON?.message || 'Unable to save slider.');
+                    },
                     complete: function () {
                         submitBtn.prop('disabled', false)
                                  .text('Submit');
@@ -730,6 +715,7 @@
         // Initialize validation once
         $('#frmEditSlider').validate({
             rules: {
+                editSliderLink: { maxlength: 500 },
                 editSliderTitle: {
                     required: true,
                     minlength: 3,
@@ -784,9 +770,9 @@
                 }
 
                 var formData = new FormData(form);
-                var submitBtn = $('#btnSubmit');
+                var submitBtn = $(form).find('[type="submit"]');
 
-                //Disabled inputs are excluded from FormData
+                // Disabled inputs are excluded from FormData.
                 formData.set('sliderId', $('#editSliderId').val());
 
                 $.ajax({
@@ -810,6 +796,9 @@
                         } else {
                             alert(response.message || 'Update failed');
                         }
+                    },
+                    error: function (xhr) {
+                        alert(xhr.responseJSON?.message || 'Unable to save slider.');
                     },
                     complete: function () {
                         submitBtn.prop('disabled', false)

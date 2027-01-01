@@ -2,6 +2,7 @@
 require_once __DIR__ . '/site_connection.php';
 require_once __DIR__ . '/includes/commerce/commerce.php';
 require_once __DIR__ . '/includes/storefront-ui.php';
+require_once __DIR__ . '/includes/slider-link.php';
 
 $ntCats = ntCategories($conn);
 
@@ -34,39 +35,33 @@ include_once __DIR__ . '/header.php';
         <?php if ($ntSlides): ?>
 
             <?php foreach ($ntSlides as $i => $slide): ?>
+                <?php
+                    try {
+                        $slideLink = ntSliderLink((string) ($slide['link_url'] ?? ''));
+                    } catch (InvalidArgumentException $e) {
+                        $slideLink = '';
+                    }
+                ?>
                 <article class="nt-hero-slide" <?= $i ? 'hidden' : '' ?>>
-
                     <img
                         class="nt-hero-image"
                         src="admin/image/<?= rawurlencode($slide['image']) ?>"
                         alt=""
                         <?= $i ? 'loading="lazy"' : 'fetchpriority="high"' ?>
                     >
-
                     <div class="nt-hero-copy">
-                        <a
-                            class="nt-button-slider"
-                            href="product-detail.php?id=3"
-                        >
-                            SHOP NOW
-                        </a>
-
+                        <a class="nt-button-slider" href="product-detail.php?id=<?=$slideLink?>">SHOP NOW</a>
                         <!-- <span class="nt-eyebrow">NACHIYAAR TRADERS</span> -->
-
-                        <h1>&nbsp;</h1>
-
+                        <!-- <h1>sssss&nbsp;</h1> -->
                         <?php
                         // if (!empty($slide['desc'])) {
                         ?>
-
                         <!--
                         <p>
                             <?= sfEscape($slide['desc']) ?>
                         </p>
                         -->
-
                         <p>&nbsp;</p>
-
                         <?php
                         // }
                         ?>
