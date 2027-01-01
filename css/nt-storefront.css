@@ -11,7 +11,7 @@
 }
 body.nt-storefront {
   margin: 0;
-  background: var(--nt-bg);
+  /*background: var(--nt-bg);*/
   color: var(--nt-ink);
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 15px;
@@ -104,7 +104,7 @@ body.nt-storefront {
 /*.nt-hero-slide { position: relative; min-height: clamp(260px, 29vw, 430px); display: flex; align-items: center; overflow: hidden; }*/
 .nt-hero-slide {
   position: relative;
-  min-height: clamp(78px, 8.7vw, 129px);
+  min-height: clamp(198px, 8.7vw, 129px);
   display: flex;
   align-items: center;
   overflow: hidden;
@@ -124,9 +124,10 @@ body.nt-storefront {
   position: relative;
   z-index: 1;
   /*padding: clamp(8px, 1.5vw, 22.5px);*/
-  padding:15px 75px 75px 15px;
-  width: 20%;
+  padding:75px 75px 85px 15px;
+  width: 100%;
   float: left;
+  cursor: pointer;
 }
 
 .nt-hero h1 {
@@ -168,8 +169,8 @@ body.nt-storefront {
 .nt-hero-controls { 
   position: absolute; 
   z-index: 2; 
-  left: 520px; 
-  bottom: 5px; 
+  left: 12px; 
+  bottom: 12px; 
   display: flex;
   gap: 8px; 
   align-items: center; 
@@ -377,3 +378,14 @@ body.nt-storefront {
 .nt-hero-dots button::after { content: ''; position: absolute; width: 9px; height: 9px; left: 50%; top: 50%; transform: translate(-50%,-50%); border-radius: 10px; background: #ffffff80; }
 .nt-hero-dots button[aria-current=true] { width: 26px; background: transparent; }
 .nt-hero-dots button[aria-current=true]::after { width: 22px; background: white; }
+
+/* The banner link covers the slide image. */
+.nt-hero-slide .nt-slide-link {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.nt-hero-slide .nt-slide-link:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -4px;
+}

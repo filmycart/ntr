@@ -19,6 +19,17 @@
       $pgAction = $_POST['sliderAction'];
   }
 
+  // Product choices are limited to active products.
+  $productResult = mysqli_query($conn, "SELECT id, name FROM product WHERE status = 1 ORDER BY name, id");
+  $sliderProducts = mysqli_fetch_all($productResult, MYSQLI_ASSOC);
+
+  function sliderProductOptions(array $products): void {
+    foreach ($products as $product) {
+      echo '<option value="' . htmlspecialchars((string) $product['id'], ENT_QUOTES, 'UTF-8') . '">'
+        . htmlspecialchars($product['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</option>';
+    }
+  }
+
   $sql_select = "select * from `slider`";
   $data = mysqli_query($conn,$sql_select);
 
@@ -116,6 +127,14 @@
                                 </div>
                             </div>
                         </div>                                                                                 
+                        <div class="form-group">
+                            <label for="sliderProductId">Product</label>
+                            <select class="form-control" id="sliderProductId" name="sliderProductId">
+                                <option value="">Select a product (optional)</option>
+                                <?php sliderProductOptions($sliderProducts); ?>
+                            </select>
+                            <small class="form-text text-muted">A selected product takes priority over the link below.</small>
+                        </div>
                         <div class="col-md-12 col-12">
                             <div class="form-group">
                                 <label for="sliderLink">Link</label>
@@ -208,6 +227,10 @@
                               <label>Link</label>
                               <p id="viewSliderLink"></p>
                           </div>
+                          <div class="form-group">
+                              <label>Product</label>
+                              <p id="viewSliderProduct"></p>
+                          </div>
                           <div class="row">
                             <div class="col-md-12 col-12">
                               <div class="form-group">
@@ -256,6 +279,14 @@
                                     <textarea rows="5" class="form-control" name="editSliderDesc" id="editSliderDesc"></textarea>
                                 </div>
                             </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="editSliderProductId">Product</label>
+                            <select class="form-control" id="editSliderProductId" name="editSliderProductId">
+                                <option value="">Select a product (optional)</option>
+                                <?php sliderProductOptions($sliderProducts); ?>
+                            </select>
+                            <small class="form-text text-muted">A selected product takes priority over the link below.</small>
                         </div>
                         <div class="form-group">
                             <label for="editSliderLink">Link</label>
@@ -499,6 +530,7 @@
                     $('#viewSliderTitle').text(response.data.title);
                     $('#viewSliderDesc').text(response.data.desc);
                     $('#viewSliderLink').text(response.data.link_url || '-');
+                    $('#viewSliderProduct').text(response.data.product_name || '-');
                       
                     var viewStatus = '';  
                     if(response.data.status == 1){
@@ -556,6 +588,17 @@
                     $('#editSliderTitle').val(response.data.title);
                     $('#editSliderDesc').val(response.data.desc);
                     $('#editSliderLink').val(response.data.link_url || '');
+                    var productSelect = $('#editSliderProductId');
+                    productSelect.find('option[data-inactive]').remove();
+                    var productId = response.data.product_id == null ? '' : String(response.data.product_id);
+                    if (productId && !productSelect.find('option').filter(function () {
+                        return this.value === productId;
+                    }).length) {
+                        $('<option>').attr('data-inactive', '1').val(productId)
+                            .text((response.data.product_name || 'Unavailable product') + ' (inactive — clear or replace)')
+                            .appendTo(productSelect);
+                    }
+                    productSelect.val(productId);
 
                     $('#edit-slider-modal-title').text(" "+response.data.title);
 

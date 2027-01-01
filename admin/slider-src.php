@@ -71,7 +71,7 @@ try {
     $id = $action === 'create' ? null : amId($_POST['sliderId'] ?? $_GET['id'] ?? '');
     $row = null;
     if ($id !== null) {
-        $row = amOne($conn, 'SELECT id, title, `desc`, status, image, link_url FROM slider WHERE id = ?', [$id]);
+        $row = amOne($conn, 'SELECT s.id, s.title, s.`desc`, s.status, s.image, s.link_url, s.product_id, p.name AS product_name FROM slider s LEFT JOIN product p ON p.id = s.product_id WHERE s.id = ?', [$id]);
         if (!$row) sliderResponse('error', 'Slider not found.', null, 404);
     }
     if (!$write) sliderResponse('success', 'Slider fetched successfully.', $row);
@@ -82,6 +82,14 @@ try {
     $linkInput = $_POST[$prefix . 'Link'] ?? '';
     if (!is_string($linkInput)) throw new InvalidArgumentException('Invalid slider link.');
     $link = ntSliderLink($linkInput);
+    $productInput = $_POST[$prefix . 'ProductId'] ?? '';
+    if (!is_string($productInput)) throw new InvalidArgumentException('Select a valid product.');
+    $productId = null;
+    if ($productInput !== '') {
+        $productId = amId($productInput);
+        $product = amOne($conn, 'SELECT id FROM product WHERE id = ? AND status = 1', [$productId]);
+        if (!$product) throw new InvalidArgumentException('Select an active product or clear the selection.');
+    }
     $status = $_POST[$prefix . 'Status'] ?? '';
     if (!in_array($status, ['1', '2'], true)) throw new InvalidArgumentException('Select a valid status.');
 
@@ -90,13 +98,13 @@ try {
     $userId = (int) $_SESSION['login_id'];
     if ($action === 'create') {
         $stmt = amQuery($conn,
-            'INSERT INTO slider (title, `desc`, image, link_url, status, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, NOW())',
-            [$title, $desc, $image, $link, $status, $userId]);
+            'INSERT INTO slider (title, `desc`, image, link_url, product_id, status, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, NOW())',
+            [$title, $desc, $image, $link, $productId, $status, $userId]);
         $savedId = $stmt->insert_id;
     } else {
         $stmt = amQuery($conn,
-            'UPDATE slider SET title = ?, `desc` = ?, image = ?, link_url = ?, status = ?, updated_by = ?, updated_at = NOW() WHERE id = ?',
-            [$title, $desc, $image, $link, $status, $userId, $id]);
+            'UPDATE slider SET title = ?, `desc` = ?, image = ?, link_url = ?, product_id = ?, status = ?, updated_by = ?, updated_at = NOW() WHERE id = ?',
+            [$title, $desc, $image, $link, $productId, $status, $userId, $id]);
         $savedId = $id;
     }
     $stmt->close();
