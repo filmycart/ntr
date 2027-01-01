@@ -8,7 +8,7 @@ $ntCats = ntCategories($conn);
 
 $ntSlides = sfRows(
     $conn,
-    'SELECT * FROM slider WHERE status=1 ORDER BY id'
+    'SELECT s.*, p.id AS active_product_id, p.name AS product_name FROM slider s LEFT JOIN product p ON p.id = s.product_id AND p.status = 1 WHERE s.status=1 ORDER BY s.id'
 );
 
 $ntSlides = array_values(
@@ -37,7 +37,9 @@ include_once __DIR__ . '/header.php';
             <?php foreach ($ntSlides as $i => $slide): ?>
                 <?php
                     try {
-                        $slideLink = ntSliderLink((string) ($slide['link_url'] ?? ''));
+                        $slideLink = !empty($slide['active_product_id'])
+                            ? 'product-detail.php?id=' . rawurlencode((string) $slide['active_product_id'])
+                            : ntSliderLink((string) ($slide['link_url'] ?? ''));
                     } catch (InvalidArgumentException $e) {
                         $slideLink = '';
                     }
@@ -49,31 +51,11 @@ include_once __DIR__ . '/header.php';
                         alt=""
                         <?= $i ? 'loading="lazy"' : 'fetchpriority="high"' ?>
                     >
-                    <div class="nt-hero-copy">
-                        <!-- <a class="nt-button-slider" href="product-detail.php?id=<?=$slideLink?>">SHOP NOW</a> -->
-                        <!-- <span class="nt-eyebrow">NACHIYAAR TRADERS</span> -->
-                        <!-- <h1>sssss&nbsp;</h1> -->
-                        <?php
-                        // if (!empty($slide['desc'])) {
-                        ?>
-                        <!--
-                        <p>
-                            <?= sfEscape($slide['desc']) ?>
-                        </p>
-                        -->
-                        <p>&nbsp;</p>
-                        <?php
-                        // }
-                        ?>
-
-                       <!--  <a
-                            class="nt-button"
-                            href="product-detail.php?id=3"
-                        >
-                            SHOP NOW -->
-                            <!-- <span aria-hidden="true">→</span> -->
-                        <!-- </a> -->
-                    </div>
+                    <?php if ($slideLink !== ''): ?>
+                        <a class="nt-slide-link" href="<?= sfEscape($slideLink) ?>"
+                           aria-label="<?= sfEscape(!empty($slide['active_product_id']) ? 'Shop ' . $slide['product_name'] : 'Explore ' . ($slide['title'] ?? 'promotion')) ?>">
+                        </a>
+                    <?php endif; ?>
                 </article>
             <?php endforeach; ?>            
 
