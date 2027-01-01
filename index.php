@@ -50,7 +50,7 @@ include_once __DIR__ . '/header.php';
                         <?= $i ? 'loading="lazy"' : 'fetchpriority="high"' ?>
                     >
                     <div class="nt-hero-copy">
-                        <a class="nt-button-slider" href="product-detail.php?id=<?=$slideLink?>">SHOP NOW</a>
+                        <!-- <a class="nt-button-slider" href="product-detail.php?id=<?=$slideLink?>">SHOP NOW</a> -->
                         <!-- <span class="nt-eyebrow">NACHIYAAR TRADERS</span> -->
                         <!-- <h1>sssss&nbsp;</h1> -->
                         <?php
@@ -73,7 +73,6 @@ include_once __DIR__ . '/header.php';
                             SHOP NOW -->
                             <!-- <span aria-hidden="true">→</span> -->
                         <!-- </a> -->
-
                     </div>
                 </article>
             <?php endforeach; ?>            
